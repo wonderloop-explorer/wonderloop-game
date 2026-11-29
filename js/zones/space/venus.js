@@ -666,10 +666,15 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
     if(sg==='town'&&!SG.done&&!SG.started&&!air&&q.s>GL_S-RES+2.2&&q.d<5){sheepStart(W);return;}
     if(sg==='town'&&!SG.done&&!air&&q.s>BAR_S+2.2&&q.d<6){carryBack(W,[GC[0]-GDIR[0]*.9,GC[1]-GDIR[1]*.9]);return;}
     if(sg==='town'&&!st.dialSaid&&SG.done&&!st.scene&&stopDial&&q.s>sOf(stopDial)-1.4&&q.d<4&&!air){ /* 양을 다 몬 뒤·다른 장면이 끝난 뒤에만(2026-11-21 — 양을 몰다 이 자리를 지나면 장면이 겹쳐 대사 없이 지나간 것으로 표시됐다) */st.dialSaid=true;mark('dial');scene(async()=>{const sx=stopDial[0],sz=stopDial[1];faceTo(gg.root,sx,sz);st.ggMode='point';W.rotation.y=Math.atan2(sx-P.x,sz-P.z);
-        /* 해시계를 보는 구도: 원더룹 등 뒤 위에서 해시계 판(그림자)이 보이게 내려다봄 — 세로 화면은 더 물러남. 만지면 플레이어 것 */
-        {const d0x=P.x-sx,d0z=P.z-sz,L0=Math.hypot(d0x,d0z)||1;if(L0>1.9){const a=[P.x,P.z],to=[sx+d0x/L0*1.7,sz+d0z/L0*1.7],TT=Math.max(.3,(L0-1.7)/3.4),t1=G.clock.t;U.action='걷기';U.at=0;await G.core.until(()=>{const u=Math.min(1,(G.clock.t-t1)/TT),x=lerp(a[0],to[0],u),z=lerp(a[1],to[1],u);W.position.set(x,groundY(x,z),z);return u>=1;},TT+1);U.action='서기';U.at=0;st.lastP=null;}} /* 해시계 1.7m 앞까지 다가섬(2026-11-29 네 번째 — 멀리 선 채면 세로 화면에서 원더룹이 화면 밖) */
-        const dx=P.x-sx,dz=P.z-sz,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,ptc=pk()>1.3,k=ptc?1.5:1,cam=()=>ptc?{at:[sx+ux*1.05,.75,sz+uz*1.05],from:[sx-uz*15.6-ux*.6,5.8,sz+ux*15.6-uz*.6]}:{at:[sx+ux*.7,.8,sz+uz*.7],from:[sx-uz*7.6-ux*1.4,3.1,sz+ux*7.6-uz*1.4]}; /* 2026-11-29 네 번째: 해시계 건너편(거꾸리가 선 쪽의 반대)에서 — 가운데 해시계, 그 뒤에 해시계를 가리키는 거꾸리 얼굴(정면에 가깝게), 옆에 원더룹(3/4). 예전: 원더룹 등 뒤에서 봐 거꾸리가 옆·뒷모습 */G.view.hold(cam); /* 세로 화면(2026-11-28): 옆으로 비켜 보면 좁은 화면에서 원더룹 탈이 거꾸리를 통째로 덮었다 → 원더룹 바로 뒤 위에서 내려다봄(아래 원더룹 · 위 해시계 · 그 옆 거꾸리) */ /* 옆으로 비켜서: 원더룹 뒤 옆얼굴·해시계·그 옆에 온 거꾸리가 한 화면에 */
-        {const to=[sx+uz*1.35+ux*.3,sz-ux*1.35+uz*.3];st.ggTo=to;st.ggMode='walk';await G.core.until(()=>Math.hypot(gg.root.position.x-to[0],gg.root.position.z-to[1])<.15,1.8);st.ggTo=null;}st.ggMode='point';faceTo(gg.root,sx,sz);
+        /* 해시계를 보는 구도(2026-11-29 다섯 번째): 해시계는 화면 앞쪽(길 쪽 카메라 바로 앞 한옆), 거꾸리와 원더룹은 해시계 건너편 양옆(옆 1.0m·뒤 1.0m)에 서서 해시계를 봄 → 둘 다 카메라 쪽 3/4 얼굴,
+           바늘·그림자는 앞에 그대로 보이고 누구도 가리지 않음. 카메라는 원더룹이 걸어온 길 쪽(트인 쪽). 예전: 해시계 건너편에서 봐 바늘이 거꾸리 몸통을 가렸고, 세로 화면은 원더룹이 옆·뒷모습 + 카메라 앞에 흐려진 집 */
+        const d0x=P.x-sx,d0z=P.z-sz,L=Math.hypot(d0x,d0z)||1,ux=d0x/L,uz=d0z/L,nx=uz,nz=-ux,ptc=pk()>1.3; /* u: 해시계 → 길(원더룹이 온 쪽) · n: 거꾸리가 서는 쪽 옆 */
+        const HT=[sx-nx*1.0-ux*1.0,sz-nz*1.0-uz*1.0],GT=[sx+nx*1.0-ux*1.0,sz+nz*1.0-uz*1.0],VIA=[sx-nx*1.55+ux*.5,sz-nz*1.55+uz*.5];
+        const cam=()=>ptc?{at:[sx-ux*.55,.8,sz-uz*.55],from:[sx+ux*14.6+nx*.2,5.4,sz+uz*14.6+nz*.2]}:{at:[sx-ux*.5+nx*.55,.85,sz-uz*.5+nz*.55],from:[sx+ux*6.6+nx*1.5,2.7,sz+uz*6.6+nz*1.5]};G.view.hold(cam);
+        st.ggTo=GT;st.ggMode='walk';
+        for(const to of [VIA,HT]){const a=[P.x,P.z],TT=Math.max(.3,Math.hypot(to[0]-a[0],to[1]-a[1])/3.4),t1=G.clock.t;U.action='걷기';U.at=0;W.rotation.y=Math.atan2(to[0]-a[0],to[1]-a[1]);await G.core.until(()=>{const u=Math.min(1,(G.clock.t-t1)/TT),x=lerp(a[0],to[0],u),z=lerp(a[1],to[1],u);W.position.set(x,groundY(x,z),z);return u>=1;},TT+1);} /* 해시계를 옆으로 돌아 건너편으로 */
+        U.action='서기';U.at=0;st.lastP=null;W.rotation.y=Math.atan2(sx-P.x,sz-P.z);
+        await G.core.until(()=>Math.hypot(gg.root.position.x-GT[0],gg.root.position.z-GT[1])<.15,2.2);st.ggTo=null;st.ggMode='point';faceTo(gg.root,sx,sz);
         await say('거꾸리',T2.dial,3.2,{look:{at:[sx,sz],name:'해시계'}});st.ggMode='idle';if(G.view.req&&G.view.req.fn===cam)G.view.hold(null);},null);return;}
     if(sg==='town'&&dp<5.8&&!air){sunrise(W,U);return;}
     /* 광장 출구: 서쪽 = 맞는 길, 동쪽·남쪽 = 구름이 되돌림 */

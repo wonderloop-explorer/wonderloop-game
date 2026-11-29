@@ -344,12 +344,17 @@ async function deliverA(W,U){faceTo(dung,W.position.x,W.position.z);faceWL(W,dun
   await crossTogether(W,U);
   await hillMeet(W,U);G.state.setFlag(K.told,true);await finale(W,U);}
 /* 삐삐 언덕에 내려서: 삐삐가 둥둥을 반김(듣는 사람 = 둥둥) → 오늘은 한 언덕에서 같이 보자 */
-async function hillMeet(W,U){const P=pipi.root.position,D=dung.root.position;faceTo(pipi,D.x,D.z);faceTo(dung,P.x,P.z);
-  /* 2026-11-29 네 번째: 삐삐와 둥둥 둘 다 얼굴이 보이게 — 카메라는 둘을 잇는 선의 옆(원더룹 반대쪽: 지켜보는 원더룹은 둘 너머에서 카메라 쪽을 봄), 둘은 서로에게서 0.7라디안쯤 카메라로 열어 섬.
-     예전: 셋의 가운데를 비스듬히 봐서 원더룹은 뒷모습, 삐삐는 옆모습 */
-  const sep=Math.hypot(D.x-P.x,D.z-P.z)||1,ax=(D.x-P.x)/sep,az=(D.z-P.z)/sep,hs=((W.position.x-P.x)*-az+(W.position.z-P.z)*ax)>=0?1:-1,qx=az*hs,qz=-ax*hs /* 원더룹 반대쪽 옆 */,op=.84*sep,HP=[D.x+qx*op,D.z+qz*op];
-  faceTo(pipi,HP[0],HP[1]);faceTo(dung,P.x+qx*op,P.z+qz*op);
-  {const mx=(P.x+D.x)/2,mz=(P.z+D.z)/2,my=groundY(mx,mz);st.hillCam=()=>{const c=G.view.camera,asp=c?c.aspect:1.6,tw=.536*asp,Dq=Math.max(6.5,(sep+2.4)/((asp<1?.77:.6)*tw));return {at:[mx,my+1.05,mz],from:[mx+qx*Dq,my+1.5+Dq*.06,mz+qz*Dq]};};G.view.hold(st.hillCam);}
+async function hillMeet(W,U){const P=pipi.root.position,D=dung.root.position,HW=W.position;
+  /* 2026-11-29 다섯 번째(다시 만나는 장면): 둥둥이 삐삐 앞으로 걸어가 가까이 마주 서고(가로 화면 1.8m · 세로 화면 1.0m — 좁은 화면에 둘이 크게 들어오게), 원더룹은 둘 사이가 아니라 둥둥 뒤쪽 옆으로 비켜서 지켜봄.
+     카메라는 둘이 화면 중심 — 둘을 잇는 선의 옆(원더룹 반대쪽), 세로 화면은 둥둥 쪽으로 조금 틀어(0.6라디안) 폭을 줄임. 둘은 카메라 쪽으로 몸을 열어 섬(말하는 삐삐 얼굴이 더 보이게).
+     예전(네 번째): 제자리에서 멀리 선 채라 가운데의 원더룹이 둘 사이를 막고 삐삐가 가장 작았다. 끝나면 finale가 셋을 지금 자리에서 노을 자리로 걷게 함 — 이어지는 위치 그대로 */
+  const cam=G.view.camera,pt=!!(cam&&cam.aspect<1),SEP=pt?1.0:1.8,d0=Math.hypot(D.x-P.x,D.z-P.z)||1,ax=(D.x-P.x)/d0,az=(D.z-P.z)/d0,hs=((HW.x-P.x)*-az+(HW.z-P.z)*ax)>=0?1:-1,hx=-az*hs,hz=ax*hs /* 원더룹 쪽 옆 */,qx=-hx,qz=-hz /* 카메라 쪽 옆 */;
+  const DT=[P.x+ax*SEP,P.z+az*SEP],HT=[P.x+ax*(SEP+1.9)+hx*1.15,P.z+az*(SEP+1.9)+hz*1.15],phi=pt?.6:0,tp=pt?.45:.7,td=pt?1.15:.7; /* 카메라로 여는 각: 삐삐 tp · 둥둥 td */
+  {const a=[D.x,D.z],b=[HW.x,HW.z],t0=G.clock.t,T=Math.max(.7,Math.hypot(DT[0]-a[0],DT[1]-a[1])/2.6);dung.mode='walk';U.action='걷기';U.at=0;faceTo(dung,P.x,P.z);HW&&(W.rotation.y=Math.atan2(HT[0]-b[0],HT[1]-b[1]));
+    await G.core.until(()=>{const u=Math.min(1,(G.clock.t-t0)/T),e=u*u*(3-2*u);place(dung,dungOb,lerp(a[0],DT[0],e),lerp(a[1],DT[1],e));const x=lerp(b[0],HT[0],e),z=lerp(b[1],HT[1],e);W.position.set(x,groundY(x,z),z);return u>=1;},T+1);dung.mode='idle';U.action='서기';U.at=0;}
+  const rot=(vx,vz,t)=>[vx*Math.cos(t)+qx*Math.sin(t),vz*Math.cos(t)+qz*Math.sin(t)],fp=rot(ax,az,tp),fd=rot(-ax,-az,td),HP=[P.x+fp[0]*3,P.z+fp[1]*3];
+  faceTo(pipi,HP[0],HP[1]);faceTo(dung,D.x+fd[0]*3,D.z+fd[1]*3);W.rotation.y=Math.atan2(P.x-HW.x,P.z-HW.z);
+  {const mx=(P.x+D.x)/2,mz=(P.z+D.z)/2,my=groundY(mx,mz);st.hillCam=()=>{const c=G.view.camera,asp=c?c.aspect:1.6,Dq=asp<1?9.2:7.2,cx=qx*Math.cos(phi)+ax*Math.sin(phi),cz=qz*Math.cos(phi)+az*Math.sin(phi);return {at:[mx+ax*(asp<1?.2:.5),my+.95,mz+az*(asp<1?.2:.5)],from:[mx+cx*Dq,my+1.35+Dq*.05,mz+cz*Dq]};};G.view.hold(st.hillCam);}
   pipi.mode='hop';mumble(false,1.6);await say('삐삐','둥둥아! 진짜 왔구나!',2.4,{hear:HP,hearName:'둥둥',pin:'top'}); /* 2026-11-27: 캐릭터가 화면 아래쪽 — 대사창은 계속 위쪽(위·아래로 오갔다) */
   pipi.mode='talk';mumble(false,1.6);await say('삐삐','오늘은 한 언덕에서 같이 보자!',2.6,{hear:HP,hearName:'둥둥',pin:'top'});pipi.mode='idle';if(G.ui.hideDialog)G.ui.hideDialog(); /* 노을 보러 움직일 때 바로 사라짐 */
   if(G.view.req&&G.view.req.fn===st.hillCam)G.view.hold(null);st.hillCam=null;}
