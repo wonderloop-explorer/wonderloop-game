@@ -327,7 +327,7 @@ async function call(W,U){const cam=G.view.camera;faceTo(pipi,ROCKD.c[0],ROCKD.c[
 async function recordA(W,U){{const P=W.position,q=pipi.root.position,dx=P.x-q.x,dz=P.z-q.z,d=Math.hypot(dx,dz)||1;if(d<1.55){const a=[P.x,P.z],to=[q.x+dx/d*1.65,q.z+dz/d*1.65],t0=G.clock.t; /* 바짝 붙어 서 있으면 한 걸음 물러섬(2026-11-28 — 세로 화면에서 큰 탈이 삐삐를 덮었다) */
     await G.core.until(()=>{const u=Math.min(1,(G.clock.t-t0)/.4),e=u*u*(3-2*u),x=lerp(a[0],to[0],e),z=lerp(a[1],to[1],e);W.position.set(x,groundY(x,z),z);return u>=1;},1);}}faceTo(pipi,W.position.x,W.position.z);faceWL(W,pipi);holdCas(W,true);G.sound.sfx('item-pickup',{gain:.7});await wait(.5);
   G.sound.sfx('cassette-click');cas.rec(true);tapeRun(true);await wait(.35);
-  pipi.mode='call';mumble(false,3.4);await say('삐삐 (녹음 중)',LINE_A,4.6,{hear:W,hearName:'카세트(둥둥에게 남기는 말)',cam:'hero'}); /* 세로 화면: 카세트를 든 원더룹 얼굴 쪽에서(뒷모습만 보였다) */ /* 듣는 사람 = 원더룹이 든 카세트 */
+  pipi.mode='call';mumble(false,3.4);await say('삐삐 (녹음 중)',LINE_A,4.6,{hear:W,hearName:'카세트(둥둥에게 남기는 말)',cam:'both'}); /* 세로 화면: 카세트를 든 원더룹 얼굴 쪽에서(뒷모습만 보였다) */ /* 듣는 사람 = 원더룹이 든 카세트 */
   pipi.mode='idle';tapeRun(false);G.sound.sfx('cassette-click');cas.rec(false);await wait(.5);holdCas(W,false);
   G.state.setFlag(K.recA,true);pipi.mode='talk';mumble(false,2);
   await say('삐삐','녹음됐어? 협곡 가를 도는 먼지 회오리를 타면 건너갈 수 있어. 둥둥이한테 꼭 들려줘!',4.2);pipi.mode='idle';} /* 먼지 회오리 지식 안내 문구(S2-037)는 뺌(2026-11-17 — 둥둥 말풍선에 가려졌고, 삐삐가 알려 줌) */

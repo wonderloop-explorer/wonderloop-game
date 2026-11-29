@@ -166,4 +166,10 @@ function tickPieces(dt){if(!PIECES.length||!ctx)return;const T0=pieceHook.target
             if(fz<1&&zb<Math.min(fz,_ph.z)-1e-4&&x1>fx-hw&&x0<fx+hw&&y1>Math.min(fy,_ph.y)&&y0<Math.max(fy,_ph.y)){goal=.18;break;}}}}
       o.v+=(goal-o.v)*k;if(Math.abs(o.v-goal)<.004)o.v=goal;it.U.value[o.id]=o.v;if(o.v<.999)live=true;}
     it.live=live;}}
-export {pieces,pieceHook,tickPieces,add,clearOcclude,cut,cutPaused,hideFaded,prepass,initOcclude,list,overlayPass,prepCut,tickOcclude,xray};
+/* 대화 카메라가 자리를 고를 때(2026-11-29 — 흐려진 소품의 점무늬가 원더룹 얼굴 위에 겹쳐 보였다: 흐리기 전에 각도를 먼저 튼다): 카메라 자리 cam에서 pts(두 사람 머리)로 가는 시선에 걸리는 소품 조각 수.
+   조각 상자를 높이 넷으로 나눈 공(반지름 = 상자 가로 절반 + 12cm)으로 어림, 작은 행성은 그려지는 자리(bentPos)로 */
+function pieceHits(cam,pts){let n=0;const sph=SPHQ();for(const it of PIECES)for(const o of it.list){const b=o.box,r=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)*.5+.12,cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;let hit=false;
+    for(let k=0;k<4&&!hit;k++){_qb.x=cx;_qb.y=b.min.y+(b.max.y-b.min.y)*(k+.5)/4;_qb.z=cz;if(sph)bentPos(_qb);const sx=_qb.x-cam[0],sy=_qb.y-cam[1],sz=_qb.z-cam[2];
+      for(const p of pts){_qb.x=p[0];_qb.y=p[1];_qb.z=p[2];if(sph)bentPos(_qb);const dx=_qb.x-cam[0],dy=_qb.y-cam[1],dz=_qb.z-cam[2],L2=dx*dx+dy*dy+dz*dz||1,t=Math.min(.96,Math.max(0,(sx*dx+sy*dy+sz*dz)/L2));if(Math.hypot(sx-dx*t,sy-dy*t,sz-dz*t)<r){hit=true;break;}}}
+    if(hit)n++;}return n;}
+export {pieceHits,pieces,pieceHook,tickPieces,add,clearOcclude,cut,cutPaused,hideFaded,prepass,initOcclude,list,overlayPass,prepCut,tickOcclude,xray};

@@ -109,7 +109,7 @@ function tickFace(dt){const W=ctx.WL,U=W.userData,P=W.position,k=Math.min(1,(dt|
   if(n&&!look&&!heroSp&&!hs)LAST={n,t:clock.t};
   if(n!==FN){if(FN&&FN.root&&FN._fy!=null)REL.push({root:FN.root,last:FN._fy});if(FN)FN._fy=null;FN=n;}
   const free=!(U.isWalking&&U.isWalking())&&!(U.drive&&Math.abs(U.drive.x)+Math.abs(U.drive.z)>.01)&&!U.riding /* drive는 가만히 있어도 {0,0}으로 늘 있다 — 예전엔 !U.drive라 주민 대화에서 원더룹이 상대를 보지 않았다(2026-11-10) */&&!blocking('itemget')&&!(U.reactFace);
-  if(hs){const xz=hearXZ(hs);if(!xz)return; /* 듣는 사람이 원더룹이 아닌 줄: 말하는 주민은 듣는 쪽을, 원더룹은 말하는 주민(heroLook 'hear'면 조금 뒤 듣는 쪽)을 */
+  if(hs&&!(hs.at===W&&pair&&pair.both&&n&&n.root)){const xz=hearXZ(hs);if(!xz)return; /* 듣는 것이 원더룹이 든 물건(카세트)이고 '둘 다 얼굴' 줄이면 아래 보통 줄처럼 둘이 카메라로 엶 */ /* 듣는 사람이 원더룹이 아닌 줄: 말하는 주민은 듣는 쪽을, 원더룹은 말하는 주민(heroLook 'hear'면 조금 뒤 듣는 쪽)을 */
     let sx=P.x,sz=P.z;if(n&&n.root){n.root.getWorldPosition(_f);sx=_f.x;sz=_f.z;if(n.turn!==false){if(n._fy==null)n._fy=n.root.rotation.y;n._fy+=wrapA(Math.atan2(xz[0]-sx,xz[1]-sz)-n._fy)*k;n.root.rotation.y=n._fy;}}
     if(free){const toHear=!n||(saying.heroLook==='hear'&&clock.t-(saying.t0||0)>.9),tx=toHear?xz[0]:sx,tz=toHear?xz[1]:sz;if(Math.hypot(tx-P.x,tz-P.z)>.2)W.rotation.y+=wrapA(Math.atan2(tx-P.x,tz-P.z)-W.rotation.y)*k*(toHear&&n?.6:1);}return;}
   if(look){if(!look.at)return; /* 보는 곳 표시: 말하는 주민과 원더룹이 그곳을 본다(이름만이면 지금 보는 곳 그대로) */
@@ -119,6 +119,7 @@ function tickFace(dt){const W=ctx.WL,U=W.userData,P=W.position,k=Math.min(1,(dt|
   if(!n||n.face===false||!n.root)return;n.root.getWorldPosition(_f);const dx=_f.x-P.x,dz=_f.z-P.z,L=Math.hypot(dx,dz);if(L<.1)return;const ax=dx/L,az=dz/L;
   let tn=0,th=0,px=0,pz=0;if(pair&&pair.root===n.root){px=-az*pair.side;pz=ax*pair.side;const m=Math.abs(pair.phi||0),sp=Math.min(.75,Math.max(.2,.85-m)); /* 말하는 쪽: 0.85 − 사선(43°까지 — 45° 안), 듣는 쪽: 사선 + 0.15 (라디안, 카메라 쪽으로 여는 각) */
     if(heroSp){th=sp;tn=m+.15;}else{tn=sp;th=m+.15;}
+    if(pair.both&&!heroSp){th=.7;tn=.7;} /* 둘 다 얼굴(첫 만남 첫 줄 등 — 카메라가 바로 옆): 둘이 똑같이 카메라로 엶 */
     if(pair.hf&&!heroSp){th=Math.min(.75,Math.max(.15,.8-Math.max(0,pair.phi)));tn=.2;}} /* 원더룹 얼굴 쪽 줄(세로 화면 — pairCam이 주민 어깨 쪽에서 봄): 원더룹이 카메라로 더 연다 — 붙어 서 있어 사선을 못 틀 때(옆에서 봄)도 3/4 얼굴(2026-11-29) */
   const an=Math.atan2(-ax*Math.cos(tn)+px*Math.sin(tn),-az*Math.cos(tn)+pz*Math.sin(tn)),ah=Math.atan2(ax*Math.cos(th)+px*Math.sin(th),az*Math.cos(th)+pz*Math.sin(th));
   if(n.turn!==false){if(n._fy==null)n._fy=n.root.rotation.y;n._fy+=wrapA(an-n._fy)*k;n.root.rotation.y=n._fy;}
