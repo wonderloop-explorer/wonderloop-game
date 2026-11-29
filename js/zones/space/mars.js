@@ -345,9 +345,13 @@ async function deliverA(W,U){faceTo(dung,W.position.x,W.position.z);faceWL(W,dun
   await hillMeet(W,U);G.state.setFlag(K.told,true);await finale(W,U);}
 /* 삐삐 언덕에 내려서: 삐삐가 둥둥을 반김(듣는 사람 = 둥둥) → 오늘은 한 언덕에서 같이 보자 */
 async function hillMeet(W,U){const P=pipi.root.position,D=dung.root.position;faceTo(pipi,D.x,D.z);faceTo(dung,P.x,P.z);
-  {const mx=(P.x+D.x+W.position.x)/3,mz=(P.z+D.z+W.position.z)/3,my=groundY(mx,mz);st.hillCam=()=>{const k=pk();return {at:[mx,my+1,mz],from:[mx+7.2*k,my+2.6*k,mz+3.4*k]};};G.view.hold(st.hillCam);}
-  pipi.mode='hop';mumble(false,1.6);await say('삐삐','둥둥아! 진짜 왔구나!',2.4,{hear:dung.root,heroLook:'hear',pin:'top'}); /* 2026-11-27: 캐릭터가 화면 아래쪽 — 대사창은 계속 위쪽(위·아래로 오갔다) */
-  pipi.mode='talk';mumble(false,1.6);await say('삐삐','오늘은 한 언덕에서 같이 보자!',2.6,{hear:dung.root,pin:'top'});pipi.mode='idle';if(G.ui.hideDialog)G.ui.hideDialog(); /* 노을 보러 움직일 때 바로 사라짐 */
+  /* 2026-11-29 네 번째: 삐삐와 둥둥 둘 다 얼굴이 보이게 — 카메라는 둘을 잇는 선의 옆(원더룹 반대쪽: 지켜보는 원더룹은 둘 너머에서 카메라 쪽을 봄), 둘은 서로에게서 0.7라디안쯤 카메라로 열어 섬.
+     예전: 셋의 가운데를 비스듬히 봐서 원더룹은 뒷모습, 삐삐는 옆모습 */
+  const sep=Math.hypot(D.x-P.x,D.z-P.z)||1,ax=(D.x-P.x)/sep,az=(D.z-P.z)/sep,hs=((W.position.x-P.x)*-az+(W.position.z-P.z)*ax)>=0?1:-1,qx=az*hs,qz=-ax*hs /* 원더룹 반대쪽 옆 */,op=.84*sep,HP=[D.x+qx*op,D.z+qz*op];
+  faceTo(pipi,HP[0],HP[1]);faceTo(dung,P.x+qx*op,P.z+qz*op);
+  {const mx=(P.x+D.x)/2,mz=(P.z+D.z)/2,my=groundY(mx,mz);st.hillCam=()=>{const c=G.view.camera,asp=c?c.aspect:1.6,tw=.536*asp,Dq=Math.max(6.5,(sep+2.4)/((asp<1?.77:.6)*tw));return {at:[mx,my+1.05,mz],from:[mx+qx*Dq,my+1.5+Dq*.06,mz+qz*Dq]};};G.view.hold(st.hillCam);}
+  pipi.mode='hop';mumble(false,1.6);await say('삐삐','둥둥아! 진짜 왔구나!',2.4,{hear:HP,hearName:'둥둥',pin:'top'}); /* 2026-11-27: 캐릭터가 화면 아래쪽 — 대사창은 계속 위쪽(위·아래로 오갔다) */
+  pipi.mode='talk';mumble(false,1.6);await say('삐삐','오늘은 한 언덕에서 같이 보자!',2.6,{hear:HP,hearName:'둥둥',pin:'top'});pipi.mode='idle';if(G.ui.hideDialog)G.ui.hideDialog(); /* 노을 보러 움직일 때 바로 사라짐 */
   if(G.view.req&&G.view.req.fn===st.hillCam)G.view.hold(null);st.hillCam=null;}
 /* ⑥ 원더룹과 둥둥이 함께 회오리에 실려 삐삐 언덕으로(약 8초 — 조작 없이, 카메라는 옆에서 둘을 함께 따라 봄. 만지면 플레이어 것) */
 const HERO_TO=[16.3,6.1];
