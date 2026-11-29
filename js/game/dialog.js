@@ -43,7 +43,7 @@ function advance(){if(!talk)return false;talk.i++;show();return true;}
 /* 혼잣말: say(누가, 대사, 초) — 화면이 막혀 있으면(대화·카드·결과) 기다렸다가 나온다. 끝나면 true, 구역을 바꿔 지워지면 false */
 /* 옵션 o(2026-11-11 — 모든 대사 마주 보기): look '보는 곳' 표시 = 마주 보지 않는 예외 줄 — 이름만('노을')이면 지금 보는 곳 그대로, {at:[x,z]|물체, name}이면 말하는 주민과 원더룹이 그곳을 봄.
    to: 이 줄을 듣는(또는 원더룹이 말을 거는) 상대 물체 — 이름으로 못 찾는 줄(카세트 소리를 둥둥에게 들려줌)에. to:null이면 상대 없음(혼잣말). face:false는 look의 옛 이름 */
-function say(who,text,sec,id,o){return new Promise(r=>sayQ.push({who,text,sec,id,r,face:o&&o.face,look:o&&o.look,to:o?o.to:undefined,hear:o?o.hear:undefined,hearName:o&&o.hearName,heroLook:o&&o.heroLook,until:o&&o.until,more:o&&o.more,pin:o&&o.pin}));} /* pin:'top' — 대화창을 처음부터 위쪽 자리에 고정(인물을 피해 오르내리지 않음, 2026-11-17) */ /* until: 이 함수가 참이 될 때까지 대화창을 그대로 둠(점프 단추를 누를 때까지 기다리는 줄 — 2026-11-17), more: 대화창 아래 작은 안내 글 */
+function say(who,text,sec,id,o){return new Promise(r=>sayQ.push({who,text,sec,id,r,face:o&&o.face,look:o&&o.look,to:o?o.to:undefined,hear:o?o.hear:undefined,hearName:o&&o.hearName,heroLook:o&&o.heroLook,until:o&&o.until,more:o&&o.more,pin:o&&o.pin,cam:o&&o.cam}));} /* cam:'hero' — 세로 화면 대화 카메라가 이 줄은 원더룹 얼굴이 보이는 쪽으로(작별 줄 등, 2026-11-29) */ /* pin:'top' — 대화창을 처음부터 위쪽 자리에 고정(인물을 피해 오르내리지 않음, 2026-11-17) */ /* until: 이 함수가 참이 될 때까지 대화창을 그대로 둠(점프 단추를 누를 때까지 기다리는 줄 — 2026-11-17), more: 대화창 아래 작은 안내 글 */
 function tickSay(){
   if(saying&&clock.t>=saying.end&&!(saying.h&&saying.h.live())&&!(saying.until&&!saying.until())){hideDialog();const r=saying.r;saying=null;r(true);} /* 목소리가 아직 나오는 중이면 기다림(2026-11-15) */
   if(!saying&&!talk&&sayQ.length&&!blocking()&&!voiceHold()){const s=sayQ.shift(); /* 카드 나레이션이 끝난 뒤(+0.35초)에 다음 장면 대사 — 2026-11-15 */showDialog(s.who,s.text,s.more||'',s.pin);sfx('talk-next');const h=voice({id:s.id,text:s.text,who:s.who,kind:'dialogue'});
@@ -85,8 +85,8 @@ function lineNPC(){if(talk)return talk.n;const s=saying;if(!s||!s.who)return nul
 const speakNPC=()=>{if(talk)return talk.n;if(!saying||saying.who==='원더룹')return null;if(hearOf(saying))return nameNPC(saying.who);if(lookOf(saying))return null;return lineNPC();};
 const speaking=()=>speakNPC();
 /* 지금 떠 있는 대사 한 줄의 정보(마주 보기 검사 tools/face-probe.js): 상대 주민 npc(없으면 null) · 보는 곳 표시 look(예외 줄의 이름) */
-const lineInfo=()=>{if(talk)return {who:talk.n.name,npc:talk.n,look:null,hero:false,hear:null};if(!saying)return null;const h=hearOf(saying);if(h)return {who:saying.who,npc:saying.who==='원더룹'?null:nameNPC(saying.who),look:null,hero:saying.who==='원더룹',hear:{name:h.name,at:hearXZ(h),heroLook:saying.heroLook||null}};
-  const l=lookOf(saying);return {who:saying.who,npc:lineNPC(),look:l?l.name:null,hero:saying.who==='원더룹',hear:null,listener:saying.to?((NPCS.find(n=>n.root===saying.to)||{}).name||'상대'):null};}; /* listener: to로 정한 듣는 주민(카세트 소리를 들려줄 때) */
+const lineInfo=()=>{if(talk)return {who:talk.n.name,npc:talk.n,look:null,hero:false,hear:null,key:'t'+talk.i,cam:null};if(!saying)return null;const h=hearOf(saying);if(h)return {who:saying.who,npc:saying.who==='원더룹'?null:nameNPC(saying.who),look:null,hero:saying.who==='원더룹',hear:{name:h.name,at:hearXZ(h),heroLook:saying.heroLook||null},key:saying,cam:saying.cam||null};
+  const l=lookOf(saying);return {who:saying.who,npc:lineNPC(),look:l?l.name:null,hero:saying.who==='원더룹',hear:null,key:saying,cam:saying.cam||null,listener:saying.to?((NPCS.find(n=>n.root===saying.to)||{}).name||'상대'):null};}; /* listener: to로 정한 듣는 주민(카세트 소리를 들려줄 때) */
 /* 대화 카메라가 잡힌 동안(2026-11-11 — 말하는 쪽 얼굴 우선, game/index pairCam이 faceHook.pair로 {root, side, phi}를 줌): 둘이 똑바로 마주 보면 옆 카메라에서는 둘 다 옆모습뿐이라,
    무대 배우처럼 몸을 카메라 쪽으로 조금 열어 선다 — 말하는 쪽은 얼굴이 3/4 넘게(몸·카메라 방향 내적 약 0.75), 듣는 쪽은 옆모습보다 조금 더(약 0.15). 카메라는 듣는 쪽 어깨 쪽으로 살짝 돌아가 있다(phi).
    원더룹 줄('원더룹')은 반대로. 구역이 주민 방향을 매 프레임 다시 정해도(아기 토끼) 그리기 전에 여기서 덮어쓰고, 말이 끝나면 구역 값으로 부드럽게 돌려보낸다(REL) */
@@ -118,7 +118,8 @@ function tickFace(dt){const W=ctx.WL,U=W.userData,P=W.position,k=Math.min(1,(dt|
     if(free)W.rotation.y+=wrapA(Math.atan2(lx-P.x,lz-P.z)-W.rotation.y)*k;return;}
   if(!n||n.face===false||!n.root)return;n.root.getWorldPosition(_f);const dx=_f.x-P.x,dz=_f.z-P.z,L=Math.hypot(dx,dz);if(L<.1)return;const ax=dx/L,az=dz/L;
   let tn=0,th=0,px=0,pz=0;if(pair&&pair.root===n.root){px=-az*pair.side;pz=ax*pair.side;const m=Math.abs(pair.phi||0),sp=Math.min(.75,Math.max(.2,.85-m)); /* 말하는 쪽: 0.85 − 사선(43°까지 — 45° 안), 듣는 쪽: 사선 + 0.15 (라디안, 카메라 쪽으로 여는 각) */
-    if(heroSp){th=sp;tn=m+.15;}else{tn=sp;th=m+.15;}}
+    if(heroSp){th=sp;tn=m+.15;}else{tn=sp;th=m+.15;}
+    if(pair.hf&&!heroSp){th=Math.min(.75,Math.max(.15,.8-Math.max(0,pair.phi)));tn=.2;}} /* 원더룹 얼굴 쪽 줄(세로 화면 — pairCam이 주민 어깨 쪽에서 봄): 원더룹이 카메라로 더 연다 — 붙어 서 있어 사선을 못 틀 때(옆에서 봄)도 3/4 얼굴(2026-11-29) */
   const an=Math.atan2(-ax*Math.cos(tn)+px*Math.sin(tn),-az*Math.cos(tn)+pz*Math.sin(tn)),ah=Math.atan2(ax*Math.cos(th)+px*Math.sin(th),az*Math.cos(th)+pz*Math.sin(th));
   if(n.turn!==false){if(n._fy==null)n._fy=n.root.rotation.y;n._fy+=wrapA(an-n._fy)*k;n.root.rotation.y=n._fy;}
   if(free)W.rotation.y+=wrapA(ah-W.rotation.y)*k;}

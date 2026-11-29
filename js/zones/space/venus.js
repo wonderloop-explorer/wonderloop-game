@@ -500,9 +500,11 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
       /* 2026-11-23: 4m 밖에서 대화가 시작되면 세로 화면 대화 카메라에 둘이 다 못 들어와 원더룹이 왼쪽 끝에 잘렸다 → 먼저 또생일 앞 2.3m까지 걸어감 */
       {const d=ddo.root.position,dx=P.x-d.x,dz=P.z-d.z,L=Math.hypot(dx,dz)||1;if(L>2.6){const to=[d.x+dx/L*2.3,d.z+dz/L*2.3],a=[P.x,P.z],TT=Math.max(.3,(L-2.3)/3.4),t1=G.clock.t;U.action='걷기';U.at=0;
           await G.core.until(()=>{const u=Math.min(1,(G.clock.t-t1)/TT),x=lerp(a[0],to[0],u),z=lerp(a[1],to[1],u);W.position.set(x,groundY(x,z),z);return u>=1;},TT+1);U.action='서기';U.at=0;st.lastP=null;}}
+      /* 2026-11-29: 구경하는 거꾸리가 대화 카메라 앞에 크게 들어와 원더룹을 가렸다 → 또생일 옆, 카메라 반대쪽으로 2.3m 비켜 섬(대화 카메라는 둘을 잇는 선의 한쪽 옆에서 어깨를 바꿔 가며 봄 — 그 반대쪽 옆이면 어느 어깨에서 봐도 앞을 안 가림) */
+      {const d=ddo.root.position,g=gg.root.position,ux=P.x-d.x,uz=P.z-d.z,l=Math.hypot(ux,uz)||1,cp=G.view.camera.position,cs=((cp.x-(P.x+d.x)/2)*uz+(cp.z-(P.z+d.z)/2)*-ux)<0?-1:1,sd=-cs,to=[d.x-ux/l*.2+uz/l*sd*2.3,d.z-uz/l*.2-ux/l*sd*2.3];st.ggTo=to;st.ggMode='walk';await G.core.until(()=>Math.hypot(g.x-to[0],g.z-to[1])<.2,2.4);st.ggMode='idle';faceTo(gg.root,d.x,d.z);}
       await G.view.meetCard('ddo',ddo.root,ddo.head+.2); /* 확대 → 친구 카드 → 대화 */const pc=G.view.pairCam(ddo.root,ddo.head);if(pc)G.view.hold(pc);
       st.ddoHop=9;await say('또생일',T.d15,5.4);await say('또생일',T2.ask,4.2);candOn.forEach((_,i)=>{candOn[i]=!F[K.c[i]];});await say('또생일',T2.party,2.6);st.ddoHop=0; /* 대화 동안 우산은 또생일 옆에 가만히(2026-11-23 — 대사 중에 발판으로 날아가 왔다 갔다 해 보였다) */
-      if(pc&&G.view.req&&G.view.req.fn===pc)G.view.hold(null);
+      if(pc&&G.view.req&&G.view.req.fn===pc)G.view.hold(null);st.ggTo=null;
       /* 또생일이 먼저 둥실 떠올라 바람을 타고 서쪽으로(안개 속으로 작아지며 사라짐) → 파티장 단상에서 기다림 */
       G.sound.sfx('event-whoosh',{gain:.6});st.ddoFly={t:0};await G.core.until(()=>!st.ddoFly,4);ddoHome(true); /* 사라진 뒤에는 파티장 단상(케이크 옆)에서 기다림 — 예전엔 부탁 표시를 켜기 전에 불러 처음 자리에 다시 나타났고, 그 뒤로도 그 자리에 남았다(2026-11-23) */
       st.umbHop=0;G.sound.sfx('event-wind',{gain:.45});

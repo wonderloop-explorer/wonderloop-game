@@ -94,8 +94,8 @@ font-family:"Jua","Gowun Dodum",sans-serif;font-size:1.02rem;place-items:center;
 @keyframes wlHowHit{0%,58%{transform:scale(1);background:transparent}66%,84%{transform:scale(1.25);background:rgba(255,255,255,.75)}100%{transform:scale(1);background:transparent}}
 @keyframes wlHowKey{0%,6%{transform:translateX(-50%)}12%,62%{transform:translateX(-50%) translateY(4px);box-shadow:0 0 0 #b9a48c}70%,100%{transform:translateX(-50%)}}
 #wlRestSkip{position:fixed;right:calc(env(safe-area-inset-right,0px) + 16px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:45;border:0;border-radius:999px;padding:.5rem 1.1rem;background:rgba(46,28,44,.7);color:#fff4e4;font-family:"Jua","Gowun Dodum",sans-serif;font-size:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#wlRestCap{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translateX(-50%);z-index:44;width:max-content;max-width:min(680px,calc(100vw - 28px));box-sizing:border-box;padding:.7rem 1.15rem;border-radius:16px;background:rgba(44,30,42,.82);color:#fbe9d8;
-font:400 clamp(1.08rem,1.55vw,1.3rem)/1.55 "Gowun Dodum",sans-serif;text-align:center;word-break:keep-all;pointer-events:none;opacity:0;transition:opacity .6s}
+#wlRestCap{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);transform:translateX(-50%);z-index:44;width:max-content;max-width:min(680px,calc(100vw - 28px));box-sizing:border-box;padding:.7rem 1.15rem;border-radius:16px;background:rgba(44,30,42,.93);color:#fbe9d8;
+font:400 clamp(1.08rem,1.55vw,1.3rem)/1.55 "Gowun Dodum",sans-serif;text-align:center;word-break:keep-all;pointer-events:none;opacity:0;transition:opacity .25s}
 #wlRestCap.on{opacity:1}
 body.wl-toss #wlJoy,body.wl-toss #wlJump,body.wl-toss #wlDash,body.wl-toss #wlAct{visibility:hidden!important;pointer-events:none!important}
 body.wl-nohints #wlToss,body.wl-nohints #wlTossBar{display:none}
@@ -388,7 +388,7 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   /* ── ⑤ 거꾸리와 인사 ── */
   async function bye(W,U){U.sceneLock=true;st.scene=true; /* 2026-11-26 ③: 붉은 빛이 내려올 자리 앞에서 토링이 배웅(얼음 배를 타고 떠나는 장면 없음) */
     await Promise.all([moveTo(W,BYEH,Math.max(.4,Math.hypot(W.position.x-BYEH[0],W.position.z-BYEH[1])/3.4),true),moveTo(gg.root,GGB,.9)]);st.scene=false;U.sceneLock=false;
-    await scene(async()=>{ggMode='talk';await say('토링',T.g5,5.6);ggMode='idle';},gg);mark('bye');U.sceneLock=true;st.scene=true;
+    await scene(async()=>{ggMode='talk';await say('토링',T.g5,5.6,{cam:'hero'});ggMode='idle';},gg);mark('bye');U.sceneLock=true;st.scene=true;
     /* 완료(2026-11-25 — 인사한 뒤 바로 떠나지 않고): 원더룹이 카메라 쪽(앞)을 보며 폴짝 → 완료 창 → 그다음 붉은 빛 */
     const fc=frontCam(W);faceTo(gg.root,G.view.camera.position.x,G.view.camera.position.z);G.view.hold(fc);await wait(.7);G.sound.sfx('mission-clear');G.state.setFlag(K.clear,true);G.state.saveAfter(ZID,{time:0});mark('clear');G.react.react('hop',{sound:null,face:'기쁨'});let up=true;G.core.wait(1.5).then(()=>{if(up)G.react.react('hop',{sound:null,face:'기쁨'});});
     await Promise.race([G.ui.itemCard({title:T.doneT,text:T.done,icon:SPACE.icons.map(),sec:3.2,sound:null,who:'완료'}),wait(3.8)]);up=false;mark('doneCard');if(U.setExpr)U.setExpr('기본');

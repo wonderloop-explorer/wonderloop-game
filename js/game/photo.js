@@ -91,16 +91,17 @@ const focusPt=v=>{const W=ctx.WL;return v.set(W.position.x,W.position.y+.7,W.pos
 function blockedNow(){const b=document.body.classList;if(b.contains('wl-front-on')||b.contains('wl-pop-on')||b.contains('wl-ward-on')||b.contains('wl-bag-on'))return true;
   const hud=document.getElementById('wlHud');if(hud&&!hud.classList.contains('on'))return true;
   const sh=ctx.ui&&ctx.ui.cardShown&&ctx.ui.cardShown();return sh==='result'||sh==='cut';}
-function enter(){if(on||!ctx||SHOT||blockedNow())return false;build();on=true;const cam=ctx.camera,W=ctx.WL;
+function enter(){if(on||!ctx||SHOT||blockedNow())return false;build();on=true;PH.byBtn=!!(btn&&document.activeElement===btn&&btn.matches(':focus-visible'));const cam=ctx.camera,W=ctx.WL;
   PH.near=cam.near;
   headPt(PH.tgt);const ox=cam.position.x-PH.tgt.x,oy=cam.position.y-PH.tgt.y,oz=cam.position.z-PH.tgt.z,L=Math.hypot(ox,oy,oz)||6;
   PH.yaw=Math.atan2(ox,oz);PH.pitch=Math.min(P_MAX,Math.max(P_MIN,Math.asin(oy/L)));PH.d=PH.dGoal=Math.min(D_MAX,Math.max(D_MIN,L/fk()));PH.ready=true;
-  PH.prevHints=hintsVisible();setHints(false);document.body.classList.add('wl-photo-on');el.hidden=false;if(ctx.controls)ctx.controls.enabled=false;
+  setHints(false,'photo'); /* 사진 모드 몫의 숨김만(닫을 때 이것만 풂 — 열 때 상태를 기억했다 되돌리지 않는다) */document.body.classList.add('wl-photo-on');el.hidden=false;if(ctx.controls)ctx.controls.enabled=false;
   input.cam.photo=true;syncZoom();layout();sfx('ui-click');setTimeout(()=>{const s=el.querySelector('.shut');if(s&&!touchDev())s.focus({preventScroll:true});},0);return true;}
-function exit(){if(!on)return;on=false;const cam=ctx.camera;cam.near=PH.near;cam.updateProjectionMatrix();setHints(PH.prevHints);document.body.classList.remove('wl-photo-on');
+function exit(){if(!on)return;on=false;const cam=ctx.camera;cam.near=PH.near;cam.updateProjectionMatrix();setHints(true,'photo');document.body.classList.remove('wl-photo-on');
+  {const ae=document.activeElement;if(ae&&el.contains(ae))ae.blur();} /* 2026-11-29: 닫아도 키보드 초점이 숨은 셔터·닫기 단추에 남아 Space가 점프 대신 그 단추로 갔다(PC) */
   el.hidden=true;closeViewer();if(ctx.controls)ctx.controls.enabled=true;input.cam.photo=false;sfx('ui-click');
   if(RT.rt){RT.rt.depthTexture.dispose();RT.rt.dispose();RT.rt=null;RT.w=RT.h=0;} /* 나가면 후처리 그림판(화면 크기 HalfFloat + 깊이)도 놓는다 — GPU 메모리(2026-11-10 발열 점검: 흐림·미니어처 그리기는 사진 모드 안에서만 돎) */
-  if(btn&&!touchDev())btn.focus({preventScroll:true});} // 휴대폰은 초점 테두리를 남기지 않게
+  if(btn&&!touchDev()&&PH.byBtn)btn.focus({preventScroll:true});PH.byBtn=false;} // 초점은 '사진' 단추를 키보드로 눌러 들어왔을 때만 그 단추로 되돌린다 — 늘 되돌리면 닫은 뒤 Space(점프)가 단추를 눌러 사진 모드가 다시 열렸다(2026-11-29). 휴대폰은 초점 테두리를 남기지 않게
 function toggle(){if(on)exit();else enter();}
 /* 보는 점: 멀면 몸 가운데(0.75m), 가까우면 얼굴(머리 뼈) — 4.8m 안으로 들어오며 부드럽게 */
 function headPt(v){const W=ctx.WL,hb=ctx.head;const t=1-Math.min(1,Math.max(0,(PH.d-1.8)/3)),s=t*t*(3-2*t);v.set(W.position.x,W.position.y+.75,W.position.z);
@@ -253,7 +254,7 @@ function build(){if(el)return;const root=document.querySelector('.wlg')||documen
 /* 게임 중 오른쪽 위 메뉴 바로 아래 '사진' 단추 — 메뉴(#wlMenu, game/front)가 생긴 뒤에 끼워 넣는다 */
 function placeBtn(){if(btn&&btn.isConnected)return;const menu=document.getElementById('wlMenu');if(!menu)return;
   if(!btn){btn=document.createElement('button');btn.type='button';btn.id='wlCamBtn';btn.className='wl-chip';btn.innerHTML=CAM_SVG+'<span>사진</span>';btn.setAttribute('aria-label','사진 찍기 모드');
-    btn.addEventListener('click',()=>{btn.blur();enter();});}
+    btn.addEventListener('click',()=>{enter();btn.blur();});}
   menu.insertBefore(btn,menu.children[1]||null);}
 /* 사진 모드 키(game/controls가 먼저 물어봄): 소비했으면 true */
 function key(e){if(e.code==='KeyC'){if(!e.repeat)toggle();return true;}if(!on)return false;

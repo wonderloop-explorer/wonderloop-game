@@ -49,7 +49,7 @@ const view={camera:null,aim:null,
    끝나면 원래 카메라로. 지금 카메라에 가까운 쪽 옆으로, 원더룹 조금 뒤에서(상대 얼굴 3/4 + 원더룹 옆얼굴), 거리는 둘 사이 거리·상대 키에 맞춰, 세로 화면은 따라가기처럼 멀리.
    플레이어가 카메라를 만지면 08이 연출을 끝내고 넘겨줌(그 대화 동안 다시 잡지 않음). 벽이 있는 방(방 카메라에 가로 범위)·촬영 모드는 하지 않음.
    view.pairCam(root, 머리 높이)는 구역 이야기 장면(혼잣말 줄로 진행하는 대화)이 같은 구도를 쓸 때 — hold에 넘길 함수를 돌려준다 */
-let HERO=null,TC=null;const SHOT_Q=new URLSearchParams(location.search).has('shot');
+let HERO=null,TC=null,MEET_T=-9;const PB={key:null,run:0,sg:-1,t:-9};const SHOT_Q=new URLSearchParams(location.search).has('shot');
 function pairCam(root,headY=1.4,opt){const cam=view.camera,W=HERO;if(!cam||!W||!root)return null;const Z=window.wlZone&&window.wlZone.cur,A=Z&&Z.areas&&Z.areas[window.wlZone.area];if(A&&A.camera&&A.camera.azimuth)return null;
   /* 2026-11-11 다시: 두 사람의 몸 전체(발 ~ 머리 위)가 화면 띠(맨 위 단추 줄 아래 ~ 내려간 대화창 위) 안에 들어오는 가장 가까운 거리 — 키 큰 상대(둥둥)는 저절로 더 멀리.
      방향은 둘을 잇는 선의 옆에서 상대 쪽으로 PHI만큼 돌아간 사선 → 원더룹 얼굴이 옆모습보다 더 보이고(얼굴·카메라 방향 내적 ≈ sin PHI + 여유), 상대는 옆모습.
@@ -64,7 +64,10 @@ function pairCam(root,headY=1.4,opt){const cam=view.camera,W=HERO;if(!cam||!W||!
      ① 두 사람 몸 전체가 화면 가로 안쪽 8% 여백 안 — 탈 너비(반지름 0.64m)와 상대 몸 너비를 따로 재고, 보는 점을 둘의 '몸 가장자리' 가운데로 옮김(예전엔 두 발 사이 가운데라 큰 탈 쪽이 가장자리에 붙었다)
      ② 나란히 서서 안 들어가면 더 물러나지 않고 듣는 쪽 어깨 너머로 비스듬히(사선을 더 틂 — 둘이 화면에서 앞뒤로 겹치지 않는 각도까지만) ③ 원더룹 탈이 화면 가로의 45%를 넘지 않는 거리(가까이 붙어 선 장면)
      가로 화면은 예전 그대로. opt.face 'hero'|'npc' = 말하는 사람과 상관없이 그쪽 얼굴이 보이는 어깨로(구역이 대사마다 구도를 바꿀 때) */
-  const P=W.position;let side=0,B=null,phi=-.25,phiMin=.25;const o={at:[0,0,0],from:[0,0,0]},FACE=opt&&opt.face,HWh=.66,HWn=Math.min(.66,Math.max(.34,headY*.34));
+  const P=W.position;let side=0,B=null,phi=-.25,phiMin=.25;/* 원더룹 얼굴(2026-11-29 — 세로 화면: 어깨 너머 구도가 늘 원더룹 등 뒤라 뒷모습만 이어졌다): 줄이 바뀔 때 어깨를 정한다 — 말하는 사람 얼굴이 보이게 듣는 쪽 어깨 너머가 기본이되,
+     원더룹이 말하는 줄 · 카메라를 보는 리액션 중 · 처음 만난 직후(친구 카드 3초 안)의 첫 줄 · 구역이 표시한 줄(say cam:'hero' — 작별) 은 원더룹 얼굴 쪽, 원더룹 뒷모습 줄은 연달아 둘까지(셋째 줄은 얼굴 쪽) */
+  let firstLn=true,lastT=null;const MEETQ=clock.t-MEET_T<3; /* 줄 세기 PB는 대화 카메라를 줄마다 새로 만드는 구역도 있어 모듈에서(4초 넘게 대사가 없으면 처음부터) */
+  const o={at:[0,0,0],from:[0,0,0]},FACE=opt&&opt.face,HWh=.66,HWn=Math.min(.72,Math.max(.36,headY*.42)); /* 몸이 넓은 주민(거꾸리)이 카메라 가까운 쪽에 설 때도 여백 안 */
   return ()=>{root.updateWorldMatrix(true,false);const e=root.matrixWorld.elements,nx=e[12],ny=e[13],nz=e[14];let ax=nx-P.x,az=nz-P.z;const sep=Math.hypot(ax,az)||1;ax/=sep;az/=sep;
     const mx=(P.x+nx)/2,mz=(P.z+nz)/2;
     if(!side){side=((cam.position.x-mx)*-az+(cam.position.z-mz)*ax)<0?-1:1;
@@ -80,7 +83,8 @@ function pairCam(root,headY=1.4,opt){const cam=view.camera,W=HERO;if(!cam||!W||!
     if(pt){const D0=Math.max(Dh,Dhood+sep*.5*Math.sin(phiMin));want=Math.min(phiMin,lapC); /* 붙어 서 있으면 옆에서(사선이면 탈이 상대를 덮음) */
       if(need(want)>D0){const c=(D0*wF-HWh-HWn)/sep;want=Math.max(want,Math.min(1.25,lapC,c>=1?0:Math.acos(Math.max(0,c))));}} /* 멀리 떨어져 선 둘(5m 넘게)은 어깨 너머로 깊게(1.25라디안까지) — 19m 상한에 걸려 한 명이 잘리지 않게 */
     else if(Dw(want)>Dt){const c=(Dt*wFit-BW)/sep;want=Math.max(phiMin,Math.min(.7,c>=1?phiMin:Math.acos(Math.max(.5,c))));} /* 더 틀어도 0.7까지(듣는 쪽이 옆모습 아래로 내려가지 않게 — 몸을 여는 각이 따라감) */
-    const sg=FACE?(FACE==='hero'?1:-1):heroSpeaking()?1:-1;phi+=(sg*want-phi)*.07;PAIR.root=root;PAIR.side=side;PAIR.phi=phi;PAIR.y=headY;PAIR.t=clock.t;const D=pt?Math.min(19,Math.max(Dh,Dhood+sep*.5*Math.abs(Math.sin(phi)),need(Math.abs(phi)))):Math.min(19,Math.max(Dh,Dw(phi))),my=(top+bot)/2-(.5-((fT+fB)/2-.025))*D*tf; /* 발끝과 대화창 사이에 여유(띠의 5%) — 대화창이 아래에 그대로 있게 */
+    if(pt&&!FACE){const li=lineInfo(),key=li?li.key:null;if(key!=null){if(key!==PB.key){if(clock.t-PB.t>6)PB.run=0;PB.key=key;let s=heroSpeaking()?1:-1;if(li.cam==='hero'||(firstLn&&(MEETQ||clock.t-MEET_T<4)))s=1; /* 구역이 대화 카메라를 친구 카드보다 먼저 잡는 경우도 있어 줄이 뜨는 때에도 봄 */if(s<0&&PB.run>=2)s=1;PB.run=s<0?PB.run+1:0;PB.sg=s;}PB.t=clock.t;if(firstLn){phi=PB.sg*Math.min(.25,want);firstLn=false;}}}
+    const sg=FACE?(FACE==='hero'?1:-1):pt?(W.userData.reactFace?1:PB.sg):heroSpeaking()?1:-1;{const now=clock.t,dq=Math.min(.1,Math.max(0,now-(lastT??now)));lastT=now;const wq=pt&&sg>0?Math.max(want,Math.min(.8,lapC)):want; /* 원더룹 얼굴 쪽 줄은 3/4까지 틂 — 나란히 들어가는 사이(둥둥처럼 키 큰 상대)는 사선이 얕아 어깨를 바꿔도 큰 탈의 옆모습뿐이었다 */phi+=(sg*wq-phi)*(pt?1-Math.exp(-dq*4.6):.07);} /* 세로 화면은 시간 기준으로(초당 30장인 휴대폰에서 어깨를 넘어가는 데 두 배 걸렸다) */PAIR.root=root;PAIR.side=side;PAIR.phi=phi;PAIR.hf=pt&&sg>0;PAIR.y=headY;PAIR.t=clock.t;const D=pt?Math.min(19,Math.max(Dh,Dhood+sep*.5*Math.abs(Math.sin(phi)),need(Math.abs(phi)))):Math.min(19,Math.max(Dh,Dw(phi))),my=(top+bot)/2-(.5-((fT+fB)/2-.025))*D*tf; /* 발끝과 대화창 사이에 여유(띠의 5%) — 대화창이 아래에 그대로 있게 */
     const c=Math.cos(phi),sn=Math.sin(phi);let fx=mx+(px*c+ax*sn)*D,fz=mz+(pz*c+az*sn)*D;const fy=my+D*(.045+.075*low); /* 키 작은 상대(머리 0.9m)는 카메라를 낮춰 내려다보지 않게 */
     let cx=mx,cz=mz;if(pt){const dx=(fx-mx)/D,dz=(fz-mz)/D,rx=dz,rz=-dx,hr=-(ax*rx+az*rz),sh=(hr<0?-1:1)*(HWh-HWn)/2;cx+=rx*sh;cz+=rz*sh;fx+=rx*sh;fz+=rz*sh;} /* 보는 점: 두 몸 가장자리의 가운데(탈이 넓은 만큼 원더룹 쪽으로) */
     if(Z&&Z.camRoom){const [rx,rz]=Z.camRoom.c,r=Z.camRoom.r-.5,d=Math.hypot(fx-rx,fz-rz);if(d>r){fx=rx+(fx-rx)/d*r;fz=rz+(fz-rz)/d*r;}}
@@ -93,9 +97,9 @@ view.meetCam=(root,headY=1.2)=>{const cam=view.camera,W=HERO;if(!cam||!W||!root)
     if(!dir){let dx=P.x-nx,dz=P.z-nz;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const s=((cam.position.x-nx)*-dz+(cam.position.z-nz)*dx)<0?-1:1,a=.9*s,c=Math.cos(a),sn=Math.sin(a);dir=[dx*c-dz*sn,dx*sn+dz*c];}
     const k=cam.aspect<1.25?Math.min(2,1.25/cam.aspect):1,D=(2.4+headY*2.5)*k;o.at[0]=nx;o.at[1]=ny+headY*.62;o.at[2]=nz;o.from[0]=nx+dir[0]*D;o.from[1]=ny+headY*.8+D*.1;o.from[2]=nz+dir[1]*D;return o;};};
 view.meetCard=async(id,root,headY=1.2,sec=.9)=>{if(profileSeen(id))return false;const prev=REQ&&REQ.fn?REQ.fn:null,z=SHOT_Q?null:view.meetCam(root,headY);if(z){view.hold(z);await coreWait(sec);}
-  const r=await profileMeet(id,root);if(z&&REQ&&REQ.fn===z)view.hold(prev);return r;};
+  const r=await profileMeet(id,root);MEET_T=clock.t;if(z&&REQ&&REQ.fn===z)view.hold(prev);return r;};
 const PAIR={root:null,side:1,phi:0,y:1.4,t:-9},pairNow=()=>clock.t-PAIR.t<.25&&PAIR.root?PAIR:null;
-faceHook.pair=pairNow;view.pair=pairNow; /* 시험용(tools/frame-probe.js) — 지금 대화 카메라가 잡은 상대 */
+faceHook.pair=pairNow;view.pair=pairNow;view.pairLine=()=>({sg:PB.sg,run:PB.run}); /* 시험용(tools/frame-probe.js) — 지금 대화 카메라가 잡은 상대 */
 pieceHook.hero=()=>{if(!HERO)return null;const P=HERO.position;return [[P.x,P.y,P.z,1.55]];};
 pieceHook.targets=()=>{const p=pairNow();if(!p||!HERO)return null;const e=p.root.matrixWorld.elements,P=HERO.position;return [[P.x,P.y,P.z,1.55],[e[12],e[13],e[14],p.y]];};
 function tickTalkCam(){if(SHOT_Q)return;const n=talkNPC();

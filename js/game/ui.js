@@ -308,8 +308,13 @@ addEventListener('resize',()=>setQuest(quest.textContent));
 function setPrompt(t,touchOnly){prompt.textContent=t||'';prompt.style.display=t&&!coarse?'block':'none';const b=touchOnly||t;act.style.display=b&&coarse?'grid':'none';if(b)act.textContent=b.replace(/^E\s*/,'');} // 개미굴 #act 자리(오른쪽, 점프 단추 위). 대화창은 터치 화면에서 그 위(206px)로 올라가 단추를 덮지 않는다
 /* 안내 표시 묶음 */
 const hintObjs=new Set();let hintsOn=true;
-function hint(o){if(o.isObject3D){o.layers.enable(HINT_LAYER);o.userData.wlHint=true;o.traverse(c=>c.userData.wlHint=true);hintObjs.add(o);o.visible=o.visible&&hintsOn;}else o.classList.add('wl-hint');return o;}
-function setHints(on){hintsOn=on;document.body.classList.toggle('wl-nohints',!on);hintObjs.forEach(o=>{if(!on){o.userData.wlWasVisible=o.visible;o.visible=false;}else if(o.userData.wlWasVisible!=null)o.visible=o.userData.wlWasVisible;});}
+function hint(o){if(o.isObject3D){o.layers.enable(HINT_LAYER);o.userData.wlHint=true;o.traverse(c=>c.userData.wlHint=true);hintObjs.add(o);o.visible=o.visible&&hintOff.size===0;}else o.classList.add('wl-hint');return o;}
+/* 숨기는 쪽마다 따로 센다(2026-11-29 — 사진 모드를 연 채 이동 연출이 끝나면 조작 단추가 안 돌아왔다): 예전엔 켜짐/꺼짐 값 하나를 사진 모드와 연출이 같이 쓰면서 저마다 '열 때 값'을 기억했다 되돌려,
+   연출이 표시를 숨긴 뒤에 연 사진 모드가 '숨김'을 기억 → 연출이 끝나며 되살린 것을 사진 모드를 닫을 때 다시 숨겼다. 이제 who('base' = 연출·첫 화면·영상 캡처, 'photo' = 사진 모드)별로 숨김을 쥐고,
+   하나라도 쥐고 있으면 숨김 — 사진 모드는 닫을 때 자기 것만 푼다. hintsVisible()은 'base'만 본다(연출이 기억했다 되돌리는 값 — 사진 모드가 열려 있어도 흔들리지 않게) */
+const hintOff=new Set();
+function setHints(on,who='base'){const was=hintOff.size===0;if(on)hintOff.delete(who);else hintOff.add(who);const now=hintOff.size===0;hintsOn=!hintOff.has('base');if(was===now)return;
+  document.body.classList.toggle('wl-nohints',!now);hintObjs.forEach(o=>{if(!now){o.userData.wlWasVisible=o.visible;o.visible=false;}else if(o.userData.wlWasVisible!=null)o.visible=o.userData.wlWasVisible;});}
 const hintsVisible=()=>hintsOn;
 export {uiHooks,todo,count,badgeShown,closeBadge,stageBadge,profileCard,closeProfile,profileShown,itemCard,toast,closeItemCard,transition,HINT_LAYER,act as actButton,cardCloser,closeCut,cut,tickCut,closers as cardClosers,cardDone,enqueue as cardSlot,cardShown,cardsQueued,chooseResult,clearCards,closeNotice,closeSecret,secret,secretShown,dialogShown,hideDialog,hint,hintObjs,hintsVisible,notice,noticeShown,result,resultShown,setHints,setPrompt,setQuest,showDialog};
 // 소리 안내 (개미굴과 같은 문구): 화면에 돌아왔는데 소리가 깨어나지 않으면, M으로 끄고 켤 때

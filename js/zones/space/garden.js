@@ -676,7 +676,7 @@ async function intro(W,U){if(st.scene)return;st.scene=true;if(U.stopWalk)U.stopW
     U.sceneLock=false;let jumped=false;const jl=say('',JUMP_TIP,0,{until:()=>jumped,hear:'혼잣말',pin:'top'});
     await G.core.until(()=>{const V=U.vert;if(V&&V.air&&V.vy>0)jumped=true;return jumped;},600);await jl;
     await G.core.until(()=>!(U.vert&&U.vert.air),4);if(U.stopWalk)U.stopWalk();U.sceneLock=true;faceEach(W);cam(true);
-    await say('보름 할아버지','내 발자국을 따라가 보렴. 다 그대로 남아 있을 게야.',3.6);
+    await say('보름 할아버지','내 발자국을 따라가 보렴. 다 그대로 남아 있을 게야.',3.6,{cam:'hero'}); /* 헤어지는 줄 — 세로 화면은 원더룹 얼굴 쪽 */
     cam(false);G.state.setFlag(K.demo,true);U.sceneLock=false;
   }catch(e){console.error(e);}finally{cam(false);U.sceneLock=false;st.scene=false;st.lastQ=null;st.introT=G.clock.t;boboHome();}}
 let fpLast=null;

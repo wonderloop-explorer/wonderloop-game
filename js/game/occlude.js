@@ -16,6 +16,7 @@
      ②에서 흐려진 조각을 그릴 때마다 스텐실을 1씩 올리고, 윤곽선은 스텐실 2 이상인 원더룹 화소에만 그린다.
      08 zoneLook이 세계 구역(구역 정보 world)에서 켠다 — 베이스캠프(기준 화면)는 그대로. */
 import * as THREE from 'three';
+import {bentPos,sphereInfo} from './bend.js';
 let ctx=null;const LIST=[];
 const _c=new THREE.Vector3(),_d=new THREE.Vector3(),_p=new THREE.Vector3(),_x=new THREE.Vector3();
 function initOcclude(c){ctx=c;}
@@ -149,13 +150,20 @@ function patchPieces(m,U){if(m.userData.wlPieceU){return;}m.userData.wlPieceU=U;
 function pieces({meshes,boxes,always}){const m0=meshes.find(m=>m),U=(m0&&m0.material.userData.wlPieceU)||{value:new Float32Array(64).fill(1)};U.value.fill(1); /* 재질을 구역 사이에 다시 쓰면(캐시) 같은 표를 이어 씀 */
   const list=Object.keys(boxes).map(k=>({id:+k,box:boxes[k],v:1})).filter(o=>o.id>0&&o.id<64);
   for(const me of meshes){if(!me)continue;patchPieces(me.material,U);me.userData.wlFade=U.value;}const it={U,list,live:false,always:!!always};PIECES.push(it);return it;}
+const _qb={x:0,y:0,z:0},SPHQ=()=>{const i=sphereInfo&&sphereInfo();return !!(i&&(i.R>0||i.on));};
 function tickPieces(dt){if(!PIECES.length||!ctx)return;const T0=pieceHook.targets&&pieceHook.targets(),cam=ctx.camera.position,k=Math.min(1,dt*8);
   for(const it of PIECES){const T=T0||(it.always&&pieceHook.hero?pieceHook.hero():null); /* always: 대화 중이 아니어도 카메라 → 원더룹 시선에 걸리면(큰 덩어리에 합친 집 — 금성 휴대폰) */if(!T&&!it.live)continue;let live=false;
     for(const o of it.list){let goal=1;if(T){_pb.copy(o.box).expandByScalar(.14);
         const dc=_pb.distanceToPoint(cam);
         if(dc<.5)goal=.18;
         else if(dc<3.4&&(()=>{o.box.getCenter(_ph);_ph.y=Math.min(Math.max(cam.y,o.box.min.y),o.box.max.y);_ph.project(ctx.camera);return _ph.z<1&&Math.abs(_ph.x)<1.08&&Math.abs(_ph.y)<1.2;})())goal=.18; /* 시선에 걸리지 않아도 카메라 3.4m 안에서 화면에 들어온 소품(화면 가장자리를 가로지르는 기둥) */
-        else for(const [x,y,z,h] of T){for(const f of [.15,.5,.85]){_pt.set(x,y+h*f,z).sub(cam);const L=_pt.length();_pr.set(cam,_pt.divideScalar(L));if(_pr.intersectBox(_pb,_ph)&&_ph.distanceTo(cam)<L-.3){goal=.18;break;}}if(goal<1)break;}}
+        else for(const [x,y,z,h] of T){for(const f of [.15,.5,.85]){_pt.set(x,y+h*f,z).sub(cam);const L=_pt.length();_pr.set(cam,_pt.divideScalar(L));if(_pr.intersectBox(_pb,_ph)&&_ph.distanceTo(cam)<L-.3){goal=.18;break;}}if(goal<1)break;}
+        /* 작은 행성(둥근 그림 — 2026-11-29 달 '너도 한번 톡' 줄에서 우편함 기둥이 원더룹 얼굴 앞을 가로질렀다): 판정은 평평한 좌표인데 그림은 공처럼 휘어, 먼 카메라에서는 화면에서 가리는 소품을 놓친다
+           → 그려지는 자리(bentPos)를 화면에 비춰, 조각 상자의 화면 네모가 인물의 화면 네모(몸 너비 0.45m)와 겹치고 조각이 더 가까우면 흐림 */
+        if(goal===1&&SPHQ()){let x0=9,x1=-9,y0=9,y1=-9,zb=9;for(let i=0;i<8;i++){_qb.x=i&1?_pb.max.x:_pb.min.x;_qb.y=i&2?_pb.max.y:_pb.min.y;_qb.z=i&4?_pb.max.z:_pb.min.z;bentPos(_qb);_ph.set(_qb.x,_qb.y,_qb.z).project(ctx.camera);if(_ph.z>1){x0=9;break;}x0=Math.min(x0,_ph.x);x1=Math.max(x1,_ph.x);y0=Math.min(y0,_ph.y);y1=Math.max(y1,_ph.y);zb=Math.min(zb,_ph.z);}
+          if(x0<9)for(const [x,y,z,h] of T){_qb.x=x;_qb.y=y+h*.05;_qb.z=z;bentPos(_qb);_ph.set(_qb.x,_qb.y,_qb.z).project(ctx.camera);const fx=_ph.x,fy=_ph.y,fz=_ph.z;_qb.x=x;_qb.y=y+h;_qb.z=z;bentPos(_qb);_ph.set(_qb.x,_qb.y,_qb.z).project(ctx.camera);
+            const hw=Math.abs(_ph.y-fy)*.5*(.45/Math.max(.5,h))/Math.max(.2,ctx.camera.aspect)*2; /* 몸 반너비 0.45m를 화면 세로 길이에서 어림 */
+            if(fz<1&&zb<Math.min(fz,_ph.z)-1e-4&&x1>fx-hw&&x0<fx+hw&&y1>Math.min(fy,_ph.y)&&y0<Math.max(fy,_ph.y)){goal=.18;break;}}}}
       o.v+=(goal-o.v)*k;if(Math.abs(o.v-goal)<.004)o.v=goal;it.U.value[o.id]=o.v;if(o.v<.999)live=true;}
     it.live=live;}}
 export {pieces,pieceHook,tickPieces,add,clearOcclude,cut,cutPaused,hideFaded,prepass,initOcclude,list,overlayPass,prepCut,tickOcclude,xray};
