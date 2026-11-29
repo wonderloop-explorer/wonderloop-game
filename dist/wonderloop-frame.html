@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script id="wl-buildcheck">window.WL_SINGLE="42edc12c9f";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
+<script id="wl-buildcheck">window.WL_SINGLE="6a81a96840";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
 <!-- 원더룹 — 시리즈 공통 틀 (개미굴 설정)
-     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 2e5fbdc, 버전 5febdccd60, 2026-11-29)
+     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 74d787b, 버전 cdc07b1108, 2026-11-29)
      서버 없이 이 파일을 더블클릭하면 열린다. 구조: 맨 끝 시작 스크립트가 아래 text/x-wl-module 칸(원본 경로별 모듈, 코드는 원본 그대로)을
      이어 붙여 실행하고, WL_FILES(data URI)로 그림·목록을 돌려준다. 자세한 것은 시작 스크립트 주석. -->
 <meta charset="utf-8">
@@ -348,8 +348,8 @@ body.wl-world .bar .hint:not(#stats),body:not(.wl-devhead) .bar .hint:not(#stats
 
 
 <script>/* 스테이지 설정 (tools/build-single.js) */
-window.WL_V="5febdccd60";
-window.WL_BUILD={"commit":"2e5fbdc","date":"2026-11-29","stage":"basecamp"};
+window.WL_V="cdc07b1108";
+window.WL_BUILD={"commit":"74d787b","date":"2026-11-29","stage":"basecamp"};
 window.WL_START_ZONE="basecamp";
 window.WL_REMOTE="https://wonderloop-explorer.github.io/wonderloop-game/"; /* 소리 파일을 받아 올 공개 주소 */
 </script>
@@ -3246,7 +3246,7 @@ function tickFace(dt){const W=ctx.WL,U=W.userData,P=W.position,k=Math.min(1,(dt|
   if(!n||n.face===false||!n.root)return;n.root.getWorldPosition(_f);const dx=_f.x-P.x,dz=_f.z-P.z,L=Math.hypot(dx,dz);if(L<.1)return;const ax=dx/L,az=dz/L;
   let tn=0,th=0,px=0,pz=0;if(pair&&pair.root===n.root){px=-az*pair.side;pz=ax*pair.side;const m=Math.abs(pair.phi||0),sp=Math.min(.75,Math.max(.2,.85-m)); /* 말하는 쪽: 0.85 − 사선(43°까지 — 45° 안), 듣는 쪽: 사선 + 0.15 (라디안, 카메라 쪽으로 여는 각) */
     if(heroSp){th=sp;tn=m+.15;}else{tn=sp;th=m+.15;}
-    if(pair.both&&!heroSp){th=.7;tn=.7;} /* 둘 다 얼굴(첫 만남 첫 줄 등 — 카메라가 바로 옆): 둘이 똑같이 카메라로 엶 */
+    if(pair.both){th=.7;tn=.7;} /* 둘 다 얼굴(첫 만남 첫 줄 등 — 카메라가 바로 옆): 둘이 똑같이 카메라로 엶 */
     if(pair.hf&&!heroSp){th=Math.min(.75,Math.max(.15,.8-Math.max(0,pair.phi)));tn=.2;}} /* 원더룹 얼굴 쪽 줄(세로 화면 — pairCam이 주민 어깨 쪽에서 봄): 원더룹이 카메라로 더 연다 — 붙어 서 있어 사선을 못 틀 때(옆에서 봄)도 3/4 얼굴(2026-11-29) */
   const an=Math.atan2(-ax*Math.cos(tn)+px*Math.sin(tn),-az*Math.cos(tn)+pz*Math.sin(tn)),ah=Math.atan2(ax*Math.cos(th)+px*Math.sin(th),az*Math.cos(th)+pz*Math.sin(th));
   if(n.turn!==false){if(n._fy==null)n._fy=n.root.rotation.y;n._fy+=wrapA(an-n._fy)*k;n.root.rotation.y=n._fy;}
@@ -4569,11 +4569,11 @@ function pairCam(root,headY=1.4,opt){const cam=view.camera,W=HERO;if(!cam||!W||!
     if(pt){const D0=Math.max(Dh,Dhood+sep*.5*Math.sin(phiMin));want=Math.min(phiMin,lapC); /* 붙어 서 있으면 옆에서(사선이면 탈이 상대를 덮음) */
       if(need(want)>D0){const c=(D0*wF-HWh-HWn)/sep;want=Math.max(want,Math.min(1.25,lapC,c>=1?0:Math.acos(Math.max(0,c))));}} /* 멀리 떨어져 선 둘(5m 넘게)은 어깨 너머로 깊게(1.25라디안까지) — 19m 상한에 걸려 한 명이 잘리지 않게 */
     else if(Dw(want)>Dt){const c=(Dt*wFit-BW)/sep;want=Math.max(phiMin,Math.min(.7,c>=1?phiMin:Math.acos(Math.max(.5,c))));} /* 더 틀어도 0.7까지(듣는 쪽이 옆모습 아래로 내려가지 않게 — 몸을 여는 각이 따라감) */
-    if(pt&&!FACE){const li=lineInfo(),key=li?li.key:null;if(key!=null){if(key!==PB.key){if(clock.t-PB.t>6)PB.run=0;PB.key=key;let s=heroSpeaking()?1:-1; /* 2026-11-29 두 번째: 말하는 사람 얼굴이 먼저 — 주민이 말하는 줄에서 원더룹 얼굴도 보여야 할 때(처음 만난 직후 첫 줄 · 구역이 표시한 줄 cam:'hero'|'both' — 작별·녹음 · 뒷모습 줄이 둘 이어진 다음 줄)는
+    if(!FACE){const li=lineInfo(),key=li?li.key:null;if(key!=null){if(key!==PB.key){if(clock.t-PB.t>6)PB.run=0;PB.key=key;let s=heroSpeaking()?1:-1; /* 2026-11-29 두 번째: 말하는 사람 얼굴이 먼저 — 주민이 말하는 줄에서 원더룹 얼굴도 보여야 할 때(처음 만난 직후 첫 줄 · 구역이 표시한 줄 cam:'hero'|'both' — 작별·녹음 · 뒷모습 줄이 둘 이어진 다음 줄)는
        주민 어깨 너머(주민 뒷모습)가 아니라 둘을 잇는 선의 바로 옆(s 0)에서 — 둘 다 몸을 카메라로 열어 둘 다 3/4 얼굴(dialog tickFace pair.both). 원더룹이 말하는 줄·리액션 중만 주민 어깨 쪽(s 1) */
-      if(s<0&&(li.cam==='hero'||li.cam==='both'||(firstLn&&(MEETQ||clock.t-MEET_T<4))||PB.run>=2))s=0;PB.run=s<0?PB.run+1:0;PB.sg=s;PB.pick=true;}PB.t=clock.t;if(firstLn){phi=PB.sg*Math.min(.25,want);firstLn=false;}}}
-    const sg=FACE?(FACE==='hero'?1:FACE==='both'?0:-1):pt?(W.userData.reactFace?1:PB.sg):heroSpeaking()?1:-1;{const now=clock.t,dq=Math.min(.1,Math.max(0,now-(lastT??now)));lastT=now;const wq=pt&&sg>0?Math.max(want,Math.min(.8,lapC)):pt&&sg===0?0:want;if(PB.pick){PB.pick=false;PB.off=0; /* 줄이 바뀔 때: 그 각도에서 소품 조각이 두 사람 머리 앞을 지나가면 각도를 조금 틀어 본다(±0.22 · ±0.42 — 흐리기보다 먼저) */
-      const Dl=lastD||12,fyl=lastFy??P.y+2,pts=[[P.x,P.y+1.25,P.z],[nx,ny+headY*.85,nz]];let bn=1e9;for(const of of [0,.22,-.22,.42,-.42]){const ph=sg*wq+of,n=pieceHits([mx+(px*Math.cos(ph)+ax*Math.sin(ph))*Dl,fyl,mz+(pz*Math.cos(ph)+az*Math.sin(ph))*Dl],pts);if(n<bn){bn=n;PB.off=of;}if(!n)break;}} /* 원더룹 얼굴 쪽 줄은 3/4까지 틂 — 나란히 들어가는 사이(둥둥처럼 키 큰 상대)는 사선이 얕아 어깨를 바꿔도 큰 탈의 옆모습뿐이었다 */phi+=(sg*wq+(PB.off||0)-phi)*(pt?1-Math.exp(-dq*4.6):.07);} /* 세로 화면은 시간 기준으로(초당 30장인 휴대폰에서 어깨를 넘어가는 데 두 배 걸렸다) */PAIR.root=root;PAIR.side=side;PAIR.phi=phi;PAIR.hf=pt&&sg>0;PAIR.both=pt&&sg===0;PAIR.y=headY;PAIR.t=clock.t;const D=pt?Math.min(19,Math.max(Dh,Dhood+sep*.5*Math.abs(Math.sin(phi)),need(Math.abs(phi)))):Math.min(19,Math.max(Dh,Dw(phi))),my=(top+bot)/2-(.5-((fT+fB)/2-.025))*D*tf; /* 발끝과 대화창 사이에 여유(띠의 5%) — 대화창이 아래에 그대로 있게 */
+      if(s<0&&(li.cam==='hero'||li.cam==='both'||(firstLn&&(MEETQ||clock.t-MEET_T<4))||PB.run>=2))s=0;if(!pt)s=0; /* 가로 화면(2026-11-29 세 번째 — PC도 같은 규칙): 폭이 넉넉하니 모든 줄을 바로 옆에서 — 둘 다 3/4 얼굴(예전: 사선 0.25 + 듣는 쪽은 거의 옆모습·뒷모습) */PB.run=s<0?PB.run+1:0;PB.sg=s;PB.pick=true;}PB.t=clock.t;if(firstLn){phi=PB.sg*Math.min(.25,want);firstLn=false;}}}
+    const sg=FACE?(FACE==='hero'?1:FACE==='both'?0:-1):pt&&W.userData.reactFace?1:PB.sg;{const now=clock.t,dq=Math.min(.1,Math.max(0,now-(lastT??now)));lastT=now;const wq=sg===0?0:pt&&sg>0?Math.max(want,Math.min(.8,lapC)):want;if(PB.pick){PB.pick=false;PB.off=0; /* 줄이 바뀔 때: 그 각도에서 소품 조각이 두 사람 머리 앞을 지나가면 각도를 조금 틀어 본다(±0.22 · ±0.42 — 흐리기보다 먼저) */
+      const Dl=lastD||12,fyl=lastFy??P.y+2,pts=[[P.x,P.y+1.25,P.z],[nx,ny+headY*.85,nz]];let bn=1e9;for(const of of [0,.22,-.22,.42,-.42]){const ph=sg*wq+of,n=pieceHits([mx+(px*Math.cos(ph)+ax*Math.sin(ph))*Dl,fyl,mz+(pz*Math.cos(ph)+az*Math.sin(ph))*Dl],pts);if(n<bn){bn=n;PB.off=of;}if(!n)break;}} /* 원더룹 얼굴 쪽 줄은 3/4까지 틂 — 나란히 들어가는 사이(둥둥처럼 키 큰 상대)는 사선이 얕아 어깨를 바꿔도 큰 탈의 옆모습뿐이었다 */phi+=(sg*wq+(PB.off||0)-phi)*(1-Math.exp(-dq*4.6));} /* 세로 화면은 시간 기준으로(초당 30장인 휴대폰에서 어깨를 넘어가는 데 두 배 걸렸다) */PAIR.root=root;PAIR.side=side;PAIR.phi=phi;PAIR.hf=pt&&sg>0;PAIR.both=sg===0;PAIR.y=headY;PAIR.t=clock.t;const D=pt?Math.min(19,Math.max(Dh,Dhood+sep*.5*Math.abs(Math.sin(phi)),need(Math.abs(phi)))):Math.min(19,Math.max(Dh,Dw(phi))),my=(top+bot)/2-(.5-((fT+fB)/2-.025))*D*tf; /* 발끝과 대화창 사이에 여유(띠의 5%) — 대화창이 아래에 그대로 있게 */
     const c=Math.cos(phi),sn=Math.sin(phi);let fx=mx+(px*c+ax*sn)*D,fz=mz+(pz*c+az*sn)*D;const fy=my+D*(.045+.075*low);lastD=D;lastFy=fy; /* 키 작은 상대(머리 0.9m)는 카메라를 낮춰 내려다보지 않게 */
     let cx=mx,cz=mz;if(pt){const dx=(fx-mx)/D,dz=(fz-mz)/D,rx=dz,rz=-dx,hr=-(ax*rx+az*rz),sh=(hr<0?-1:1)*(HWh-HWn)/2;cx+=rx*sh;cz+=rz*sh;fx+=rx*sh;fz+=rz*sh;} /* 보는 점: 두 몸 가장자리의 가운데(탈이 넓은 만큼 원더룹 쪽으로) */
     if(Z&&Z.camRoom){const [rx,rz]=Z.camRoom.c,r=Z.camRoom.r-.5,d=Math.hypot(fx-rx,fz-rz);if(d>r){fx=rx+(fx-rx)/d*r;fz=rz+(fz-rz)/d*r;}}
@@ -4596,7 +4596,7 @@ function tickTalkCam(){if(SHOT_Q)return;const n=talkNPC();
   else if(TC&&TC.n!==n){if(TC.fn&&view.req&&view.req.fn===TC.fn)view.hold(null);TC=null;}
   /* 장면 대사(2026-11-28): 구역이 카메라를 따로 잡지 않은 채(따라가기 카메라) 주민이 원더룹에게 하는 대사 — 조작이 잠겨 있고(sceneLock) 9m 안이면 같은 대화 카메라로.
      보는 곳 표시(look)·다른 주민에게 하는 말(hear)·걸으며 듣는 대사는 그대로. 구역이 카메라를 잡거나 플레이어가 만지면 그 장면이 끝날 때까지 다시 잡지 않음 */
-  if(n||!HERO)return;const li=lineInfo(),ok=li&&!li.hero&&li.npc&&li.npc.root&&!li.look&&!li.hear&&HERO.userData.sceneLock&&!HERO.userData.riding&&view.camera&&view.camera.aspect<1; /* 세로 화면만(가로 화면은 예전 그대로) */
+  if(n||!HERO)return;const li=lineInfo(),ok=li&&!li.hero&&li.npc&&li.npc.root&&!li.look&&!li.hear&&HERO.userData.sceneLock&&!HERO.userData.riding; /* 2026-11-29 세 번째: 가로 화면도(화성 '…또 뒤죽박죽이야' — 따라가기 카메라에서 말하는 삐삐가 뒷모습) */
   if(ok){SC.t=clock.t;if(SC.fn&&(!view.req||view.req.fn!==SC.fn)){SC.fn=null;SC.lost=true;}
     if(!SC.fn&&!SC.lost&&!view.req){const e=li.npc.root.matrixWorld.elements;if(Math.hypot(e[12]-HERO.position.x,e[14]-HERO.position.z)<9){const fn=pairCam(li.npc.root,li.npc.bubbleY||1.4);if(fn){SC.fn=fn;SC.root=li.npc.root;view.hold(fn);}}}
     else if(SC.fn&&SC.root!==li.npc.root){const fn=pairCam(li.npc.root,li.npc.bubbleY||1.4);if(fn){SC.fn=fn;SC.root=li.npc.root;view.hold(fn);}}}
@@ -10994,14 +10994,14 @@ async function intro(W,U){if(st.scene)return;st.scene=true;if(U.stopWalk)U.stopW
     const hero=who==='hero',tx=hero?P.x:bx,tz=hero?P.z:bz,th=hero?.95:1.15,D=(hero?4.6:5.2)*(1+.55*(k-1)),fx=tx+(hero?ux:-ux)*D*.86+sx*D*.5,fz=tz+(hero?uz:-uz)*D*.86+sz*D*.5; /* 원더룹 장면: 할아버지 쪽(원더룹 앞)에서 옆으로 비껴, 할아버지 장면: 원더룹 쪽에서 */
     const A=bentPos({x:tx,y:groundY(tx,tz)+th,z:tz}),B=bentPos({x:fx,y:groundY(fx,fz)+(hero?1.25:1.5)+.3*(k-1),z:fz});return {at:[A.x,A.y,A.z],from:[B.x,B.y,B.z]};};
   const sideOf=()=>{const c=G.view.camera.position,P=W.position,b=bobo.root.position,dx=wd(b.x-P.x),dz=wd(b.z-P.z);return ((c.x-P.x)*-dz+(c.z-P.z)*dx)>=0?1:-1;}; /* 지금 카메라가 있는 쪽 옆(반대편으로 넘어가지 않게) */
-  let heroCam=null,boboCam=null;const cut=w=>{const sd=sideOf();if(w!=='pair'&&G.view.camera.aspect<1){pc=G.view.pairCam(bobo.root,1.62,{face:w==='hero'?'both':'npc'} /* 원더룹 줄: 말하는 할아버지 얼굴도 보이게 둘 다 3/4(2026-11-29) */);if(pc)G.view.hold(pc);return;} /* 세로 화면(2026-11-28): 가까운 구도는 한 명이 화면 끝에 잘림 → 둘 다 들어오는 대화 카메라에서 어깨만 바꿈(원더룹 얼굴 쪽 ↔ 할아버지 얼굴 쪽) */if(w==='hero'){heroCam=shot('hero',sd);G.view.hold(heroCam);}else if(w==='bobo'){boboCam=shot('bobo',sd);G.view.hold(boboCam);}else cam(true);};
+  let heroCam=null,boboCam=null;const cut=w=>{const sd=sideOf();if(w!=='pair'){pc=G.view.pairCam(bobo.root,1.62,{face:(w==='hero'||G.view.camera.aspect>=1)?'both':'npc'} /* 원더룹 줄: 말하는 할아버지 얼굴도 보이게 둘 다 3/4(2026-11-29) · 가로 화면도 가까운 구도(shot — 말하는 할아버지가 뒷모습) 대신 대화 카메라(세 번째) */);if(pc)G.view.hold(pc);return;} /* 세로 화면(2026-11-28): 가까운 구도는 한 명이 화면 끝에 잘림 → 둘 다 들어오는 대화 카메라에서 어깨만 바꿈(원더룹 얼굴 쪽 ↔ 할아버지 얼굴 쪽) */if(w==='hero'){heroCam=shot('hero',sd);G.view.hold(heroCam);}else if(w==='bobo'){boboCam=shot('bobo',sd);G.view.hold(boboCam);}else cam(true);};
   try{await boboCome(W);faceEach(W);await G.view.meetCard('bobo',bobo.root,1.62); /* 처음 만나는 순간: 확대 → 친구 카드 → 대화(2026-11-21 — 예전엔 첫 만남 대화가 다 끝난 뒤에 떴다) */cam(true);
     await say('보름 할아버지','어서 오렴, 작은 탐험가. 나는 이 회색 정원에 사는 보름 할아버지란다.',4.4);
     cut('hero');await say('보름 할아버지','숨방울이 잘 어울리는구나!',2.2); /* 숨방울을 찬 원더룹 얼굴 */
     cut('bobo');await say('보름 할아버지','이 회색 정원엔 해 볼 게 많단다. 떡방아도 찧어 보고, 망원경으로 목성도 보고, 저 높은 바위에도 올라가 보렴.',6.4);
     cut('hero');await say('보름 할아버지','그 전에 꼭 알아 둘 게 있단다. 여기선 걷고 뛰는 게 지구랑 조금 다르거든.',6.8); /* SPC-S1-037(2026-11-23 — 해 볼 것 안내에서 뛰는 법으로 넘어가는 말) */
     cut('pair');await say('보름 할아버지','자, 발끝에 힘을 주고 톡! 여긴 중력이 약해서 내려오기까지 한참 걸린단다.',4.4);
-    cam(false);await hopDemo();faceEach(W);const ptc=G.view.camera.aspect<1;if(ptc)cam(true); /* 세로 화면(2026-11-28): 시범 카메라가 풀리며 할아버지가 화면 끝에 잘렸다 → 이 대사는 대화 카메라 */
+    cam(false);await hopDemo();faceEach(W);const ptc=true;if(ptc)cam(true); /* 세로 화면(2026-11-28): 시범 카메라가 풀리며 할아버지가 화면 끝에 잘렸다 → 이 대사는 대화 카메라 */
     await say('보름 할아버지','자, 너도 한번 톡! 뛰어 보렴.',2.2);if(ptc)cam(false);
     /* 점프를 기다림: 조작을 돌려주고(점프 단추가 다시 보임) 대화창에 안내 — 뛰어오르면 닫힘 */
     U.sceneLock=false;let jumped=false;const jl=say('',JUMP_TIP,0,{until:()=>jumped,hear:'혼잣말',pin:'top'});
@@ -13363,7 +13363,8 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
   const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
   function herdIn(s,i){s.in=true;s.hop=1.5;SG.n++;mark('sheepIn'+SG.n);G.sound.sfx('event-baa',{gain:.9});G.sound.sfx('travel-step',{step:3+SG.n,gain:.9});puffAt(s.x,s.z,MOB?4:7,.6,[1,.95,.7]);quest(SG.n>=5?'해돋이를 보러 광장으로':`양을 울타리로 몰아요 ${SG.n}/5`);
     if(SG.n>=5){const W=U0();SG.done=true;G.state.setFlag(K.sheep,true);mark('sheep1');music(base(),{fade:3});
-      scene(async()=>{G.react.react('hop',{sound:'mission-clear'});await wait(.9);G.sound.sfx('event-open');G.sound.sfx('cloud-poof',{gain:.8});SG.opening=true;barObs.forEach(o=>{const k=obstacles.indexOf(o);if(k>=0)obstacles.splice(k,1);});puffAt(BAR[0],BAR[1],MOB?14:22,1.3);await wait(.7);st.ggMode='talk';if(W)faceTo(gg.root,W.position.x,W.position.z);const pcq=G.view.pairCam(gg.root,gg.head);if(pcq)G.view.hold(pcq); /* 2026-11-29: 가로 화면(PC)에서도 대화 카메라 — 따라가기 카메라에서는 거꾸리가 화면 밖 */await say('거꾸리',T2.quiet,3);if(pcq&&G.view.req&&G.view.req.fn===pcq)G.view.hold(null);st.ggMode='idle';mark('sheepEnd');},null);}}
+      scene(async()=>{G.react.react('hop',{sound:'mission-clear'});await wait(.9);G.sound.sfx('event-open');G.sound.sfx('cloud-poof',{gain:.8});SG.opening=true;barObs.forEach(o=>{const k=obstacles.indexOf(o);if(k>=0)obstacles.splice(k,1);});puffAt(BAR[0],BAR[1],MOB?14:22,1.3);await wait(.7);if(W){const g=gg.root.position,P=W.position,dx=g.x-P.x,dz=g.z-P.z,l=Math.hypot(dx,dz)||1;if(l>2.6){const to=[P.x+dx/l*2.3,P.z+dz/l*2.3];st.ggTo=to;st.ggMode='walk';await G.core.until(()=>Math.hypot(g.x-to[0],g.z-to[1])<.2,2.6);st.ggTo=null;}} /* 2026-11-29 세 번째: 멀리 선 채 말하면 둘을 한 화면에 넣느라 카메라가 멀어져 원더룹이 가장자리에 걸렸다 → 거꾸리가 2.3m 앞까지 다가와서 말함 */
+        st.ggMode='talk';if(W)faceTo(gg.root,W.position.x,W.position.z);const pcq=G.view.pairCam(gg.root,gg.head);if(pcq)G.view.hold(pcq); /* 2026-11-29: 가로 화면(PC)에서도 대화 카메라 — 따라가기 카메라에서는 거꾸리가 화면 밖 */await say('거꾸리',T2.quiet,3,{cam:'both'});if(pcq&&G.view.req&&G.view.req.fn===pcq)G.view.hold(null);st.ggMode='idle';mark('sheepEnd');},null);}}
   function sheepStart(W){SG.started=true;mark('sheep0');scene(async()=>{st.ggMode='talk';faceTo(gg.root,W.position.x,W.position.z);await say('거꾸리',T2.sheep,5);st.ggMode='idle'; /* 설명하는 동안은 대화 카메라(scene의 who — 둘이 얼굴을 보며), 위에서 내려다보는 구도는 놀이가 시작될 때(SG.on — zoneCam 'glade') */SG.on=true;SG.t0=G.clock.t;music('play');G.ui.toast(T2.herd,4.5);mark('sheepGo');},gg);}
   function sheepTick(dt,t,P){const near=Math.hypot(P.x-GC[0],P.z-GC[1])<50;sheepM.visible=near;
     if(barM&&SG.opening){SG.open+=dt/.8;const k=Math.max(.001,1-SG.open);barM.scale.set(k,k,k);if(SG.open>=1){root.remove(barM);barM.geometry.dispose();barM=null;}}
@@ -13430,7 +13431,7 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
       /* 해돋이 음악(2026-11-22): 배경음이 2초에 줄어 꺼지고 해돋이 음악 — 해는 그 곡의 자리를 따라 떠오른다(st.rise = (곡 자리 ÷ RISE)^1.8: 대사 둘이 끝날 즈음 지평선 위로, 곡이 가장 커지는 RISE초에 다 뜸) */
       music('sunrise',{fresh:true});st.riseT0=G.clock.t;st.riseGo=true;G.state.setFlag(K.sun,true);SK.to(1,RISE);mark('rise');
       /* 세로 화면(2026-11-22 — 멀리서 좁게 보는 카메라라 똑바로 마주 보면 원더룹이 뒷모습에 가까웠다): 둘이 서로가 아니라 둘 사이 카메라 쪽 한 점을 봐서 몸을 카메라로 연다(원더룹 3/4 얼굴, 거꾸리도 얼굴) */
-      const LK=pk()>1.3?{look:{at:[c0+4.1,c1+.05],name:'서로'},pin:'bottom'}:{pin:'bottom'};
+      const LK={look:{at:[c0+4.1,c1+.05],name:'서로'},pin:'bottom'}; /* 2026-11-29 세 번째: 가로 화면도(마주 보면 말하는 거꾸리가 뒷모습에 가까웠다) */
       const ptw=pk()>1.3,speak=()=>{st.ggMode='talk';return say('거꾸리',T2.goal,6.2,LK).then(()=>say('거꾸리',T2.rise,2.6,LK));};let ln=ptw?null:speak(); /* 세로 화면(2026-11-28): 좁은 화면이라 걸어 들어오는 동안 원더룹이 화면 밖 — 둘이 자리에 선 뒤에 대사 */ /* 목적을 먼저(왜 해 뜨는 쪽을 찾는지) · 이 장면의 대사창은 아래 */
       /* 대사하는 동안 원더룹은 광장 가운데 옆으로(해시계를 가리지 않게 남쪽으로 비켜), 거꾸리는 반대쪽 옆으로 */
       {const a=[P.x,P.z],to=[c0+2.8,HZ],L=Math.hypot(to[0]-a[0],to[1]-a[1]),TT=Math.max(.6,L/3.6);await wait(ptw?.25:.9);const t1=G.clock.t;U.action='걷기';U.at=0;W.rotation.y=Math.atan2(to[0]-a[0],to[1]-a[1]);st.ggTo=[c0+2.4,GZ];
