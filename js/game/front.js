@@ -18,9 +18,9 @@ import {startMission} from './mission.js';
 import {cardShown,setHints,toast,transition} from './ui.js';
 import {controlHooks,helpShown,input,setHelpExtra,setHelpNote,showHelp} from './controls.js';
 import {cards as profCards,pic,seen} from './profile.js';
-import {flags,gotAt,onFlag,resetAll,setFlag,setLast,lastZone} from './state.js';
+import {flags,gotAt,onFlag,resetAll,setFlag,setLast,lastZone,had,shown,startReplay,replayZone} from './state.js';
 import {openPlaces,placesOpen,allDone} from './places.js';
-import {DEV_OPEN_ALL} from '../config.js';
+import {DEV_OPEN_ALL,REVISIT} from '../config.js';
 import {ITEMS} from './items.js';
 import {applyZone as weatherZone} from './weather.js';
 import {logoEl} from './title.js';
@@ -171,7 +171,7 @@ const worldZones=W=>W.zones||[W.backdrop.zone,...(W.map||[]).map(m=>m.zone).filt
 const curWorld=()=>WORLD&&WORLD.backdrop&&worldZones(WORLD).includes(zoneId(zone()))?WORLD:null;
 const worldX=()=>{const W=curWorld();return W&&W.talColors?W:null;}; // 탐험 준비 창을 쓰는 세계(talColors가 있는 세계 설정)
 const wsave=()=>{const W=curWorld();look.w=look.w||{};return look.w[W.id]=look.w[W.id]||{tal:0,deco:0};}; // 탈 색·장식은 세계마다, 옷 조합(look.combo)·이름은 하나
-const itemFlag=(W,it)=>'item:'+W.id+':'+it.id,itemGot=(W,it)=>!!flags[itemFlag(W,it)];
+const itemFlag=(W,it)=>'item:'+W.id+':'+it.id,itemGot=(W,it)=>had(itemFlag(W,it)); /* 모은 것은 had() — 다시 플레이 중에 구역 깃발이 꺼져 있어도 가방에는 그대로(2026-11-29) */
 const decoList2=W=>[{name:'없음'},...(W.items||[]).filter(i=>!i.bagOnly)]; // bagOnly: 가방에만 들어가는 물건(달떡 등) — 장식 목록에서 뺌
 function applyWorldLook(U,W){const S=wsave();
   if(U.setOutfit)U.setOutfit('ant');if(W.talModel&&U.setHood)U.setHood(W.talModel); // 시리즈 공통 원더룹(앤트빌리지 차림) + 그 세계 탈
@@ -180,7 +180,7 @@ function applyWorldLook(U,W){const S=wsave();
   const L=decoList2(W),d=L[S.deco|0];U.wlDeco=d&&d.id&&itemGot(W,d)?d.id:null;} // 장식 모양(items[].shape)은 그 세계를 옮길 때 단다
 const decoList=()=>{const Z=zone(),E=Z&&Z.front&&Z.front.explorer;return (E&&E.deco&&E.deco.list)||[];};
 const playerName=()=>(look.name||'').trim()||'원더룹';
-const hasProgress=()=>Object.keys(flags).some(k=>k!=='compass'&&flags[k]);
+const hasProgress=()=>{const S=shown();return Object.keys(S).some(k=>k!=='compass'&&S[k]);};
 function btn(cls,text,on,ic=null){const b=document.createElement('button');b.type='button';b.className=cls+' wl-felt wl-btn';if(ic)b.appendChild(icon(ic));b.append(mk(text));b.addEventListener('click',on);return b;}
 function pbtn(cls,text,on){const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.addEventListener('click',on);return b;} // 개미굴 모양 단추(펠트 아님)
 const BAG_SVG='<svg class="bagic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8V6.5a4 4 0 0 1 8 0V8" fill="none" stroke="#5a3826" stroke-width="2" stroke-linecap="round"/><rect x="4" y="8" width="16" height="12.5" rx="3.5" fill="#c98a4b" stroke="#5a3826" stroke-width="1.8"/><path d="M4.6 12.5h14.8" stroke="#5a3826" stroke-width="1.6"/><rect x="10.2" y="11" width="3.6" height="3.4" rx="1" fill="#ffd46a" stroke="#5a3826" stroke-width="1.3"/></svg>';
@@ -221,9 +221,9 @@ const bagCfg=()=>{const Z=zone();return Z&&Z.front&&Z.front.bag;};
 function worldBag(){const W=curWorld();if(!W||bagCfg())return null;const L=[];
   const F=W.firstMission&&W.firstMission.item;if(F)L.push({key:'have:'+W.id+':'+F.id,name:F.name,f:F.desc||'',where:F.where||'첫 미션',img:F.icon?F.icon():null});
   (W.items||[]).forEach(i=>L.push({key:'item:'+W.id+':'+i.id,name:i.name,f:i.desc||'탐험 준비에서 달 수 있는 장식이에요.',where:i.where||('STAGE 0'+i.stage),img:i.icon?i.icon():null,st:i.stage||9}));
-  L.forEach(i=>i.got=!!flags[i.key]);const got=L.filter(i=>i.got).sort((a,b)=>gotAt(a.key)-gotAt(b.key));return [...got,...L.filter(i=>!i.got).sort((a,b)=>(a.st||0)-(b.st||0))];}
+  L.forEach(i=>i.got=had(i.key));const got=L.filter(i=>i.got).sort((a,b)=>gotAt(a.key)-gotAt(b.key));return [...got,...L.filter(i=>!i.got).sort((a,b)=>(a.st||0)-(b.st||0))];}
 /* 세계 설정 cards(만난 친구 — game/profile flags 'meet:<세계>:<id>'): 숨겨진 친구(secret)는 만난 뒤에만 보임 */
-const friendGot=(W,id)=>!!flags['meet:'+W.id+':'+id];
+const friendGot=(W,id)=>had('meet:'+W.id+':'+id);
 function worldFriends(){const W=curWorld();if(!W||!W.cards)return [];return Object.keys(W.cards).map(id=>({id,c:W.cards[id],got:friendGot(W,id)})).filter(f=>f.got||!f.c.secret);}
 function bagCount(){const WB=worldBag();if(WB)return WB.filter(i=>i.got).length+worldFriends().filter(f=>f.got).length;const B=bagCfg();if(!B)return Object.keys(ITEMS).filter(id=>flags[id]).length;
   return B.items.filter(i=>flags[i.id]).length+(B.friends||[]).filter(id=>seen(id)).length+(B.secrets||[]).filter(q=>seen(q.id)).length;}
@@ -251,10 +251,10 @@ function renderWorldBag(L){const W=curWorld();bag.innerHTML='';const H=document.
     FR.forEach(f=>{const im=pic(f.id,W.id);const cd=card({got:f.got,img:im,title:f.c.name,text:f.got?f.c.intro:(f.c.where?f.c.where+'에서 만날 수 있어요':'어딘가에서 만날 수 있어요')});
       if(f.got&&!im){const ic=cd.querySelector('.ic');ic.innerHTML='';const b=document.createElement('b');b.textContent=(f.c.name||'?').slice(0,1);b.style.cssText='color:#5a3826';ic.style.background=f.c.bg||'';ic.appendChild(b);}d2.appendChild(cd);});}
   /* 숨겨진 비밀·발견(세계 설정 finds:[{flag, name, text, where, note:{flag,text}}] — 2026-11-12): 찾은 것만 내용이 보이고, note의 flag가 켜졌으면 한 줄 더('깃발을 꽂았어요') */
-  if(W&&W.finds&&W.finds.length){const nS=W.finds.filter(q=>flags[q.flag]).length,h3=document.createElement('p');h3.className='sec';h3.textContent=`✦ 숨겨진 비밀·발견 ${nS}/${W.finds.length}`;const d3=document.createElement('div');d3.className='cards';G.append(h3,d3);
-    W.finds.forEach(q=>{const got=!!flags[q.flag],cd=card({got,secret:!q.open,title:q.name,text:got?q.text:q.open?(q.where?q.where+' — ':'')+q.open:(q.where?q.where+' 어딘가에 숨어 있어요':'어딘가에 숨어 있어요')}); /* open이 있으면 숨겨진 비밀이 아닌 일반 발견(금빛 비밀 카드 모양 아님, 어디서 알게 되는지 알려 줌) */
+  if(W&&W.finds&&W.finds.length){const nS=W.finds.filter(q=>had(q.flag)).length,h3=document.createElement('p');h3.className='sec';h3.textContent=`✦ 숨겨진 비밀·발견 ${nS}/${W.finds.length}`;const d3=document.createElement('div');d3.className='cards';G.append(h3,d3);
+    W.finds.forEach(q=>{const got=had(q.flag),cd=card({got,secret:!q.open,title:q.name,text:got?q.text:q.open?(q.where?q.where+' — ':'')+q.open:(q.where?q.where+' 어딘가에 숨어 있어요':'어딘가에 숨어 있어요')}); /* open이 있으면 숨겨진 비밀이 아닌 일반 발견(금빛 비밀 카드 모양 아님, 어디서 알게 되는지 알려 줌) */
       if(got){const ic=cd.querySelector('.ic');if(ic&&!ic.querySelector('img')){ic.innerHTML='<b style="color:#e3ad35">✦</b>';}}
-      if(got&&q.note&&flags[q.note.flag]){const n=document.createElement('p');n.className='note';n.textContent=q.note.text;n.style.cssText='margin:.45rem 0 0;padding:.2rem .6rem;border-radius:999px;background:#f2b63c;color:#4a2a2a;font-family:"Jua",sans-serif;font-size:.82rem;display:inline-block';cd.appendChild(n);}d3.appendChild(cd);});}
+      if(got&&q.note&&had(q.note.flag)){const n=document.createElement('p');n.className='note';n.textContent=q.note.text;n.style.cssText='margin:.45rem 0 0;padding:.2rem .6rem;border-radius:999px;background:#f2b63c;color:#4a2a2a;font-family:"Jua",sans-serif;font-size:.82rem;display:inline-block';cd.appendChild(n);}d3.appendChild(cd);});}
   H.appendChild(pbtn('close wl-pop-foot','닫기',()=>closeBag()));bag.appendChild(H);}
 function openBag(){build();if(bagOn||frontOn||wardOn||storyOn)return;if(blocking('talk')||cardShown()){toast('지금은 가방을 열 수 없어요');return;}
   bagOn=true;sfx('ui-book');renderBag();bag.classList.add('on');popShown('bag',true);document.body.classList.add('wl-bag-on');block('bag',true);if(ctx.WL.userData.stopWalk)ctx.WL.userData.stopWalk();setTimeout(()=>{const b=bag.querySelector('.close');if(b&&!coarse)b.focus({preventScroll:true});},50);}
@@ -310,17 +310,28 @@ function leaveTitle(z){closeFront();if(!store.get(HELP_KEY))store.set(HELP_KEY,'
 const hasPlaces=()=>{const W=worldX();return !!(W&&W.map&&W.map.some(m=>m.planet));}; /* 탐험 지도를 쓰는 세계 = 세계 설정 map에 planet이 있는 세계(무한 우주부터 — 개미굴은 예전 그대로) */
 /* 시작 화면 단추·지도 규칙(2026-11-27 — js/config.js DEV_OPEN_ALL): 개발 중(true)엔 '장소 고르기'가 늘 보이고 모두 열림. false면 처음 하는 사람 규칙 —
    기록 없음 [시작하기] · 하다 만 기록 [이어서 하기 | 처음부터] · 마지막 장소까지 다녀옴 [이어서 하기 | 장소 고르기 | 처음부터], 지도는 다 마치기 전엔 보기만 */
-const finished=()=>{const W=worldX();return !!W&&allDone(W,flags,frontOn?null:zoneId(zone()));};
+const finished=()=>{const W=worldX();return !!W&&allDone(W,shown());};
 const canPick=()=>DEV_OPEN_ALL||finished();
 function titleRule(){if(!hasPlaces())return {};const pl=()=>{sfx('ui-click');showPlaces();};
   if(DEV_OPEN_ALL)return {onPlaces:pl,fresh:false};
   return {newLabel:'시작하기',onPlaces:hasProgress()&&finished()?pl:null,fresh:hasProgress()};}
 function showPlaces(view){const W=worldX();if(!hasPlaces()||placesOpen())return;const cur=zoneId(zone());view=view||!canPick();
-  openPlaces({world:W,flags,zone:cur,pick:!view,openAll:DEV_OPEN_ALL,sfx,
-    onGo:(z,here)=>{if(frontOn){playWorldMusic(W);if(wardOn)closeWardrobe(false);if(here)begin(false);else leaveTitle(z);return;}
-      if(here)return;const U=ctx.WL.userData;if(blocking()||U.riding||U.sceneLock||(U.vert&&U.vert.air)){toast('지금은 떠날 수 없어요 — 하던 일을 마치고 다시 열어 봐요');return;}
+  openPlaces({world:W,flags:shown(),zone:cur,pick:!view,openAll:DEV_OPEN_ALL,sfx,
+    onGo:(z,here)=>{replayStart(z); /* 고른 행성을 처음부터(자유 탐방 &revisit=1이면 예전처럼 그대로 감) */
+      if(frontOn){playWorldMusic(W);if(wardOn)closeWardrobe(false);if(here&&REVISIT)begin(false);else leaveTitle(z);return;}
+      if(here&&REVISIT)return;const U=ctx.WL.userData;if(blocking()||U.riding||U.sceneLock||(U.vert&&U.vert.air)){toast('지금은 떠날 수 없어요 — 하던 일을 마치고 다시 열어 봐요');return;}
       if(wardOn)closeWardrobe(false);if(window.wlHop)window.wlHop(z);else if(window.wlZone)window.wlZone.go(z);},
     onReset:view||!DEV_OPEN_ALL?null:()=>{resetAll();location.reload();}});} /* '처음부터'는 고를 수 있는 지도에서만(탐험 준비의 보기 전용 지도에는 없음) */
+/* 다시 플레이(2026-11-29 — 규칙 docs/series-rules.md '장소 고르기 = 처음부터 다시 플레이'): 장소 고르기로 고른 행성은 처음 온 것처럼 — 그 구역의 진행 깃발만 끄고(세계 설정 replay[구역]) 모은 것은 보관(state keep).
+   끝내고 떠나는 이동 연출이 끝나면 다음 행성으로 넘어가지 않고 탐험 지도가 다시 뜬다(window.wlPickNext — meteor-ride landOn이 부름, 닫을 수 없고 하나를 골라야 함).
+   회색 정원(첫 미션 구역)은 내려앉은 뒤 목걸이 줍기부터 다시(window.wlAfterHop) */
+function replayStart(z){const W=worldX();if(!W||REVISIT)return;startReplay(z,(W.replay||{})[z]||['clear:'+z,'talk:'+z+':']);
+  const it=W.firstMission&&W.firstMission.item;if(it&&it.unwear&&W.backdrop&&W.backdrop.zone===z)try{it.unwear(ctx.WL);}catch(e){console.error(e);}}
+/* 전체 완료 표시: 세계 설정 finalZone을 끝내는 순간 'done:<세계>'를 켠다(다시 플레이로 그 구역 깃발이 꺼져도 남음) */
+onFlag((k,v)=>{const W=curWorld();if(v&&W&&W.finalZone&&k==='clear:'+W.finalZone)setFlag('done:'+W.id,true);});
+window.wlPickNext=()=>new Promise(res=>{const W=worldX();if(!W){res(null);return;}openPlaces({world:W,flags:shown(),zone:null,pick:true,must:true,openAll:true,sfx,lead:'다음에 갈 곳을 골라요',onGo:z=>{replayStart(z);res(z);}});});
+window.wlAfterHop=z=>{const W=worldX();if(!W||!W.firstMission||!W.backdrop||W.backdrop.zone!==z||replayZone()!==z)return;const it=W.firstMission.item,k='have:'+W.id+':'+it.id;if(flags[k])return;
+  const go=()=>{const U=ctx.WL.userData;if(U.riding||blocking()){setTimeout(go,200);return;}startMission(W);};setTimeout(go,400);};
 function closeFront(){if(tEl){if(tEl._unplace)tEl._unplace();tEl.remove();tEl=null;}frontOn=false;document.body.classList.remove('wl-front-on');el.classList.remove('on');block('front',false);setHints(true);corner.classList.add('on');VIEW.hold(null);}
 async function begin(fr){if(busy)return;busy=true;sfx('ui-click');const W=curWorld();if(worldX()){const z=zoneId(zone());setFlag('visit:'+z,true);setLast(z);} /* 다녀온 곳·마지막 자리 저장(장소 고르기와 같은 기록) */
   if(W){ // 처음부터 하기도 같은 연출(구역은 '처음부터 하기'를 누를 때 이미 다시 만들었다 — openTitle go) // 시리즈 공통 틀(개미굴 beginGame 그대로, 2026-11-04): 화면을 까맣게 덮지 않고 — 원더룹이 카메라를 등지고 서면 카메라가 이야기 소개 자리에서 원더룹 등 뒤로 휙 내려온다(따라가기 카메라가 지금 자리에서 이어 받아 약 0.5초)

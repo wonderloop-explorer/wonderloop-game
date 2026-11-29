@@ -232,7 +232,7 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
   const caught=()=>K.c.filter(k=>F[k]).length;
   /* 다시 찾은 탐방(2026-11-27 두 번째 — 규칙 docs/series-rules.md): 이미 끝낸 금성을 다시 열면 도착 지점에는 거꾸리도 배도 없고, 거꾸리는 구름 끝(REVGG)에서 기다리며 그 옆 선착장에 얼음 배가 매여 있음 →
      배 앞(구름 끝 가장자리)에 다가가면 올라타고 거꾸리가 손을 흔들며 배웅(S3-013 글자만) → 출발. 길 안내·할 일 없이 얼음 배 빛기둥만, 목소리 없이 글자만 */
-  const REV=!!F[K.clear],REVGG=[END[0]+1.6,END[1]-1.9];if(REV)G.sound.voiceGag(true);
+  const REV=!!F[K.clear]&&!!window.WL_REVISIT /* 자유 탐방(다시 찾은 탐방)은 주소에 &revisit=1일 때만(2026-11-29 — js/config.js) */,REVGG=[END[0]+1.6,END[1]-1.9];if(REV)G.sound.voiceGag(true);
   const stage=()=>!st.arrDone?'arrive':!F[K.met]?'meet':(!F[K.sun]&&!F[K.ask])?'ask':(!F[K.sun]&&!F[DISC.day])?'wind':!F[K.sun]?'town':!F[K.plaza]?'plaza':!F[K.gate]?'gate':!F[K.clear]?'end':'done';
   /* 구름 양 몰기(양치기 개처럼 뒤에서 — 실패 없음): 원더룹이 FLEE(3.5m) 안으로 다가가면 반대쪽으로 종종 도망가되 울타리 문 쪽으로 반쯤 끌림(뒤에서 다가가면 문으로 감, 문 쪽에서 막아서면 멈칫).
      울타리는 문으로만 드나들고, 문턱을 넘으면 '음매' + 폴짝폴짝 뒤 우리 안 자기 자리에서 논다. 다섯 마리가 다 들어가면 구름 둑이 걷힘 */

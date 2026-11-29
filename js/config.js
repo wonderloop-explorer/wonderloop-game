@@ -9,6 +9,9 @@
      reset을 뗀 주소로 다시 연다 → '처음 하는 사람' 상태. (유튜브 녹화 전에 쓴다. 기기마다 따로 해야 한다.) 설명 docs/dev-switch.md */
 const SWITCH=true; /* ← 이 값 하나: 개발 중 true, 정식 공개 전에 false */
 /* 확인용: 주소에 ?devopen=0(또는 1)을 붙이면 이 값을 그 페이지에서만 바꿔 본다(스위치를 끈 모습을 미리 볼 때) */
+/* 자유 탐방 모드(2026-11-29 — '다시 찾은 탐방': 끝낸 행성을 미션 없이 둘러보기, 글자 말풍선만·길 안내 없음)는 평소 숨김 — 주소에 &revisit=1을 붙였을 때만.
+   평소 '장소 고르기'는 그 행성을 처음 온 것처럼 처음부터 다시 플레이한다(game/state startReplay). 구역은 window.WL_REVISIT를 본다 */
+export const REVISIT=(()=>{try{return new URLSearchParams(location.search).get('revisit')==='1';}catch(e){return false;}})();try{window.WL_REVISIT=REVISIT;}catch(e){}
 export const DEV_OPEN_ALL=(()=>{try{const v=new URLSearchParams(location.search).get('devopen');if(v==='0')return false;if(v==='1')return true;}catch(e){}return SWITCH;})();
 try{const u=new URL(location.href);if(u.searchParams.has('reset')){const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('wl-'))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));
     try{sessionStorage.clear();}catch(e){}u.searchParams.delete('reset');location.replace(u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);}}catch(e){}

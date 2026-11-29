@@ -49,7 +49,8 @@ let cssDone=false,cur=null;
 const visited=(F,z)=>!!z&&!!(F['visit:'+z]||F['clear:'+z]);
 /* 장소 목록과 상태: [{name, zone(갈 구역), planet 이름, color, ring, open, here, been, why(잠긴 까닭), finds:[n,m]}] */
 /* 마지막 장소(목성)까지 다녀왔는지 — 다 마친 기록 */
-export function allDone(W,F,curZone){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],L=M.find(m=>m.last);if(!L)return false;const z=L.zone||(B.find(x=>x.id===L.planet)||{}).zone;return !!z&&(z===curZone||visited(F,z));}
+/* 전체 완료(2026-11-29 — 한곳): 세계 설정 finalZone을 끝냈는지(flags 'done:<세계>' — 그 구역을 끝내는 순간 game/index가 켬, 예전 저장은 'clear:<finalZone>'로도 인정). F에는 모은 것까지 합친 값(state shown())을 준다 */
+export function allDone(W,F){if(!W||!W.finalZone)return false;return !!(F['done:'+W.id]||F['clear:'+W.finalZone]);}
 export function placeState(W,F,curZone,openAll){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],first=M[0]&&M[0].zone,FD=(W&&W.finds)||[];
   const mids=M.filter(m=>!m.last);
   return M.map((m,i)=>{const b=B.find(x=>x.id===m.planet)||{},zone=m.zone||b.zone||null,here=zone===curZone,been=here||visited(F,zone);let open=true,why='';
@@ -87,8 +88,8 @@ export function openPlaces(o){if(cur)return cur;if(!cssDone){cssDone=true;const 
   const ask=document.createElement('div');ask.className='ask wl-pop-foot';ask.innerHTML='<p>처음부터 다시 할까요?<br>지금까지 모은 기록이 모두 지워져요.</p><div class="row"><button type="button" class="yes">처음부터 하기</button><button type="button" class="no">아니요</button></div>';
   card.append(body,foot,ask);el.appendChild(card);document.body.appendChild(el);popShown('places',true);snd('ui-open');
   function close(quiet){if(!cur)return;cur=null;window.removeEventListener('keydown',kd,true);el.remove();popShown('places',false);if(!quiet)snd('ui-click');if(o.onClose)o.onClose();}
-  const kd=e=>{if(e.code==='Escape'){e.preventDefault();e.stopPropagation();if(el.dataset.ask)delete el.dataset.ask;else close();}};window.addEventListener('keydown',kd,true);
-  cl.addEventListener('click',()=>close());popBackdrop(el,()=>close());
+  const kd=e=>{if(e.code==='Escape'){e.preventDefault();e.stopPropagation();if(el.dataset.ask)delete el.dataset.ask;else if(!o.must)close();}};window.addEventListener('keydown',kd,true);
+  if(o.must){cl.style.display='none';el.style.zIndex='70';} /* 다시 플레이를 끝낸 뒤: 구름 화면 위에 뜨고 하나를 골라야 닫힘 */else{cl.addEventListener('click',()=>close());popBackdrop(el,()=>close());}
   rs.addEventListener('click',()=>{snd('ui-click');el.dataset.ask='1';ask.querySelector('.no').focus({preventScroll:true});});
   ask.querySelector('.no').addEventListener('click',()=>{snd('ui-click');delete el.dataset.ask;});
   ask.querySelector('.yes').addEventListener('click',()=>{snd('ui-click');close(true);if(o.onReset)o.onReset();});

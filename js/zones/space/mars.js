@@ -256,7 +256,7 @@ const WAVE=(()=>{const c=SUNSET.wl,dx=SUMMIT[0]-c[0],dz=SUMMIT[1]-c[1],L=Math.hy
 const saveAfterMars=()=>G.state.saveAfter(ZID,{time:1,flag:!!F[K.flag],who:{pipi:[...SUNSET.pipi,SUNSET.face],dung:[...SUNSET.dung,SUNSET.face]}}); /* 2026-11-17: 완료 뒤 둘은 노을을 본 그 자리에 그대로(떠날 때만 bigLift가 겹치지 않는 WAVE 자리로 — 꼭대기에서는 안 보임) */
 let AF=G.state.afterOf(ZID);
 /* 다시 찾은 탐방(2026-11-27): 이미 끝낸 화성을 다시 열면 길 안내·할 일 없이 출구 빛기둥만(땅에서는 화산 회오리, 꼭대기에서는 하늘 회오리 — 깃발을 안 꽂았어도 하늘 회오리는 있음), 목소리 없이 글자만 */
-const REV=!!F[K.clear];if(REV)G.sound.voiceGag(true);
+const REV=!!F[K.clear]&&!!window.WL_REVISIT /* 자유 탐방(다시 찾은 탐방)은 주소에 &revisit=1일 때만(2026-11-29 — js/config.js) */;if(REV)G.sound.voiceGag(true);
 if(F[K.told]){SK.set(1);}
 /* 처음 자리: 삐삐는 착지 자리 곁(만난 뒤면 언덕), 둥둥은 바위 위(노을을 같이 본 뒤면 언덕) */
 if(F[K.met])place(pipi,pipiOb,...(F[K.told]?SUNSET.pipi:PIPI_SPOT));else place(pipi,pipiOb,...PIPI0);

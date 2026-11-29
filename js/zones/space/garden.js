@@ -616,7 +616,7 @@ const platforms=[{c:[ROCK.c[0],ROCK.c[1],ROCK.r*.98],top:ROCK_TOP},
 /* ── 이야기 진행 */
 const F=G.state.flags,HAVE='have:'+WID+':necklace',K={demo:'space:demo',rock:'space:rock',clear:'clear:space-garden',cave:'secret:'+WID+':icecave'};
 /* 다시 찾은 탐방(2026-11-27 — 규칙 docs/series-rules.md): 이미 끝낸 장소를 다시 열면 미션 없이 둘러보기 — 길 안내·할 일 없음(출구 빛기둥만), 목소리 없이 글자만, 떡방아는 찧고 싶은 만큼(횟수·토끼 구경 없음) */
-const REV=!!F[K.clear];if(REV)G.sound.voiceGag(true);
+const REV=!!F[K.clear]&&!!window.WL_REVISIT /* 자유 탐방(다시 찾은 탐방)은 주소에 &revisit=1일 때만(2026-11-29 — js/config.js) */;if(REV)G.sound.voiceGag(true);
 G.profile.setup({world:WID,cards:SPACE.cards}); /* 친구 카드는 세계 설정(스테이지마다 같은 목록 — '만난 친구 n/m'이 세계 전체 수) */
 const st={warm:false,cold:false,start:false,hop:null,lastQ:'',culled:false,cam:0,scene:false};
 const coarse=matchMedia('(pointer:coarse)').matches;

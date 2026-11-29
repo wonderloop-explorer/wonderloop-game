@@ -174,7 +174,7 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   const say=(who,text,sec,o)=>G.dialog.say(who,text,sec,undefined,o),wait=s=>G.core.wait(s),pk=()=>{const c=G.view.camera;return c&&c.aspect<1.25?Math.min(2,1.25/c.aspect):1;};
   const quest=q=>{if(q!==st.lastQ){st.lastQ=q;G.ui.setQuest(q);}};
   /* 다시 찾은 탐방(2026-11-27 — 규칙 docs/series-rules.md): 이미 끝낸 쉼터를 다시 열면 배에서 내린 원더룹을 토링이 돌아보며 머리 위 말풍선 한마디(목소리·나레이션 없음) → '…'로 다시 말 걸 수 있음(글자만), 길 안내·할 일 없이 붉은 빛만 */
-  const REV=!!F[K.clear];if(REV)G.sound.voiceGag(true);
+  const REV=!!F[K.clear]&&!!window.WL_REVISIT /* 자유 탐방(다시 찾은 탐방)은 주소에 &revisit=1일 때만(2026-11-29 — js/config.js) */;if(REV)G.sound.voiceGag(true);
   B.x=BOATAT[0];B.z=BOATAT[1];gg.root.position.set(REV?REVG[0]:GGAT[0],0,REV?REVG[1]:GGAT[1]);gg.root.rotation.y=PI/2;boat.position.set(B.x,B.y,B.z);boat.rotation.y=BRY;boat.visible=!pend;gg.root.visible=true; /* 2026-11-27: 토링은 고리 위에서 기다림, 얼음 배는 원더룹이 타고 옴(바로 열면 이미 섬에 얹혀 있음) */ /* 처음엔 없음 — 원더룹이 내린 뒤 토링이 배를 타고 마중 나옴 */
   G.dialog.npc({id:'toring',name:'토링',root:gg.root,bubbleY:gg.head+.32,talkR:1.3,bubbleR:REV?4.5:.01,variants:[{when:()=>true,lines:[]},{when:()=>REV&&!!st.greeted&&!st.dep&&!st.scene,lines:[T.back]}]}); /* 쉼터에서는 흐름이 저절로 이어져 따로 말 걸 상대가 아님 */
   const hop=(from,to,sec,fn,h=.8)=>{const t0=G.clock.t;return G.core.until(()=>{const u=Math.min(1,(G.clock.t-t0)/sec),e=u*u*(3-2*u);fn(lerp(from[0],to[0],e),lerp(from[1],to[1],e)+Math.sin(u*PI)*h,lerp(from[2],to[2],e));return u>=1;},sec+1);};

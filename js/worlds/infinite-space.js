@@ -47,6 +47,8 @@ function wear(WL,THREE){const U=WL.userData;if(U.breathBubble)return;let neck=nu
     vertexShader:'#include <common>\nvarying float vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 N=normalize(mat3(modelMatrix)*normal),V=normalize(cameraPosition-w.xyz);vF=pow(1.-abs(dot(N,V)),4.2);gl_Position=projectionMatrix*(wlBend.x>0.?viewMatrix*wlBent(w):viewMatrix*w);}',
     fragmentShader:'varying float vF;void main(){gl_FragColor=vec4(vec3(.62,.86,1.)*vF*.3,1.);}'}));rim.position.copy(bubble.position);rim.renderOrder=6;head.add(rim);
   U.breathBubble={necklace:n,bubble,rim};}
+/* 다시 플레이(장소 고르기로 회색 정원을 처음부터): 차고 있던 목걸이·숨방울을 벗김 — 처음 온 것처럼 다시 줍게 */
+function unwear(WL){const U=WL.userData,b=U.breathBubble;if(!b)return;for(const o of [b.necklace,b.bubble,b.rim])if(o&&o.parent)o.parent.remove(o);U.breathBubble=null;}
 const PLANET=(c,extra='')=>`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c}" stroke="#4a2a2a" stroke-width="2"/>${extra}</svg>`;
 export default {
   id:'infinite-space',
@@ -136,8 +138,16 @@ export default {
     {text:'외계인 탈을 쓴 원더룹이 내려앉은 작은 회색 행성에는, 발자국으로 지도를 그리는 달토끼 보름 할아버지가 살고 있었어요.',cam:{at:[1.2,1,5.5],r:9,h:3.6,a:[.9,1.35],speed:.06,bob:[.3,.3]}},
     {text:'할아버지의 지도에는 아직 빈칸이 많아요. 행성을 하나씩 걸어 빈칸을 채우고, 커다란 줄무늬 행성까지 가 보는 거예요.',cam:{at:[0,1,6],r:22,h:9,a:[1.5,2.0],speed:.06,bob:[.6,.25]}}],
   /* 첫 미션 — 숨방울 목걸이(시간 제한·실패 없음). 2026-11-17: 시작 자리 바로 앞에 떠 있어 시작하면 바로 줍고 참(quick) — 자리는 구역(garden.js NECK)이 넣음 */
+  /* 전체 완료(2026-11-29 — 한곳): 이 구역을 끝내면 '모두 마침'(flags 'done:<세계 id>' — 일반 사용자에게 '장소 고르기'가 보이는 조건). 목성(STAGE 4)이 생기면 'space-jupiter'로 바꾼다 */
+  finalZone:'space-saturn',
+  /* 다시 플레이(장소 고르기): 구역마다 '처음 온 것처럼' 되돌릴 깃발 — 끝이 ':'이면 그 글로 시작하는 것 모두. 모은 것은 game/state keep에 남는다 */
+  replay:{'space-garden':['space:','clear:space-garden','talk:space-garden:','have:infinite-space:necklace','item:infinite-space:dalddeok','secret:infinite-space:icecave','secret:infinite-space:telescope','meet:infinite-space:bobo','meet:infinite-space:bunnies','moon:bgm-intro'],
+    'space-mars':['mars:','clear:space-mars','talk:space-mars:','item:infinite-space:bluesunset-glass','secret:infinite-space:marssound','secret:infinite-space:bluesunset','secret:infinite-space:volcano','meet:infinite-space:pipi','meet:infinite-space:dungdung'],
+    'space-venus':['venus:','clear:space-venus','talk:space-venus:','secret:infinite-space:venussun','secret:infinite-space:venusair','secret:infinite-space:venusday','meet:infinite-space:geokkuri','meet:infinite-space:munge','meet:infinite-space:ddo'],
+    'space-saturn':['rest:','clear:space-saturn','talk:space-saturn:','secret:infinite-space:saturnfloat','meet:infinite-space:toring'],
+    'space-jupiter':['clear:space-jupiter','talk:space-jupiter:']},
   firstMission:{
-    item:{id:'necklace',name:'숨방울 목걸이',at:[-3.2,-15.2],y:.9,pickR:1.5,icon:()=>ICON_NECK(),model:necklace,wear,getScale:1.3,getTop:1.9,
+    item:{id:'necklace',name:'숨방울 목걸이',at:[-3.2,-15.2],y:.9,pickR:1.5,icon:()=>ICON_NECK(),model:necklace,wear,unwear,getScale:1.3,getTop:1.9,
       desc:'숨 쉴 공기를 동그랗게 담아 두는 목걸이. 걸면 탈 둘레에 옅은 숨방울 막이 생겨요.',where:'회색 정원에 도착하자마자'},
     quick:true, /* 2026-11-17: 시작 자리 바로 옆 — 시작하면 바로 줍고 참(미션 카드·길 안내 없음, game/mission) */
     quest:'',
