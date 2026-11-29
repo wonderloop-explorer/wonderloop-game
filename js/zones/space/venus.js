@@ -125,7 +125,10 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
   V.push(...fenceParts(PC[0],PC[1],PR,GATEA,GHALF,groundY));for(let i=0;i<=22;i++){const a=GATEA+GHALF+(PI*2-GHALF*2)*i/22;obstacles.push({c:[PC[0]+Math.cos(a)*PR,PC[1]+Math.sin(a)*PR,.3]});}
   let stopDial=null; /* 둘째 해시계(마을 입구 대사가 끝날 즈음) = 거꾸리가 한 번 멈춰 그림자를 보여 주는 자리 */
   [[19.5,1],[33,-1],[47,1],[59,-1]].forEach(([s,sd],i)=>{const p=along(s,sd,2.8,.6,2);if(!p)return;if(!stopDial&&s>GL_S+RES)stopDial=p; /* 빈터를 지난 뒤 첫 해시계(2026-11-21 — 예전 '둘째 해시계'(33m) 자리는 양 몰기 빈터·구름 둑과 겹쳐 세워지지 않았고, 그래서 이 대사가 한 번도 안 나왔다) */V.push(...sundialParts(p[0],p[1],groundY(...p),1,faces,1,{wedge:true}));obstacles.push({c:[p[0],p[1],.6]});bl.push([p[0],p[1],.7]);});
-  [[13,1],[24,-1],[30,1],[38,-1],[45,-1],[51,1],[57,1],[63,-1]].forEach(([s,sd],i)=>{const p=along(s,sd,2.4,.25,1.9);if(!p)return;const gy=groundY(...p),pin=i%3===1,h=pin?2.1:2.8;V.push(...poleParts(p[0],p[1],gy,h));(pin?pinsAt:flagsAt).push([p[0],gy+h-(pin?0:.1),p[1],FC[i%4]]);});
+  [[13,1],[24,-1],[30,1],[38,-1],[45,-1],[51,1],[57,1],[63,-1]].forEach(([s,sd],i)=>{let p=along(s,sd,2.4,.25,1.9);if(!p)return;
+    /* 2026-11-29 여섯 번째: 거꾸리가 멈춰 그림자를 보여 주는 해시계(stopDial) 둘레 7.5m 안의 깃대·바람개비는 길을 따라 옆으로 옮김 — 해시계 장면 카메라(길 쪽 6.6m) 앞에 서서 인물을 가로질렀다 */
+    if(stopDial&&Math.hypot(p[0]-stopDial[0],p[1]-stopDial[1])<7.5){placed.pop();let q=null;for(const ds of [7,-7,10,-10]){const c=along(s+ds,sd,2.4,.25,1.9);if(c&&Math.hypot(c[0]-stopDial[0],c[1]-stopDial[1])>=7.5){q=c;break;}}if(!q)return;p=q;}
+    const gy=groundY(...p),pin=i%3===1,h=pin?2.1:2.8;V.push(...poleParts(p[0],p[1],gy,h));(pin?pinsAt:flagsAt).push([p[0],gy+h-(pin?0:.1),p[1],FC[i%4]]);});
   {let k=0;for(let s=12.5;s<S_PIN-2;s+=5.4,k++){const p=along(s,k%2?1:-1,5.2,1.2,3.6);if(!p)continue;V.push(...treeParts(p[0],p[1],groundY(...p),k,.9+.25*((k*7)%5)/4));obstacles.push({c:[p[0],p[1],1.2]});bl.push([p[0],p[1],.95]);}}
   /* 광장: 출구 넷(들어오는 북쪽 포함) 양옆 구름 기둥 여덟(긴 그림자가 동쪽으로) + 사이사이 우산 나무 넷 + 해시계 */
   for(let k=0;k<4;k++){for(const sg of [-1,1]){const a=k*PI/2+sg*.37;pillar(c0+Math.cos(a)*7.5,c1+Math.sin(a)*7.5,3.6,30+k*2+sg,9.4,1.7);}
