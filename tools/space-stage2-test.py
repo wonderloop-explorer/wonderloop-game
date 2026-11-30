@@ -18,6 +18,8 @@ if VIEW: PHONE = VIEW.endswith('t')
 OUT = os.path.join(ROOT, a[a.index('--out') + 1] if '--out' in a else 'docs/compare/space-stage2'); os.makedirs(OUT, exist_ok=True)
 pre = ('phone' if PHONE else 'pc') + ('-secret' if SECRET else '') + ('-real' if REAL else '') + '-'; pre = (VIEW + '-' + pre) if VIEW else pre; R = {'dev': pre[:-1]}; T = {}
 READ = 3.0 if REAL else 0.3
+REPLAY = '--replay' in sys.argv; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import replay_flow as RF  # --replay: 장소 고르기로 들어가 끝까지 플레이한 뒤 탐험 지도로(tools/replay_flow.py)
 CLIP = """(()=>{window.__clip=[];const L=()=>{try{const Z=wlZone.cur;if(Z&&Z.state){const s=Z.state();const on=s.ride||s.cross||s.big||(s.stage==='finale'&&s.scene);
   if(on&&wlPhoto&&wlPhoto.body){const B=wlPhoto.body(wlGame.view.camera),q=B.rect,m=.015,out=Math.max(m-q[0]-m*2,m-q[1]-m*2,q[2]-1-m,q[3]-1-m,0);
    __clip.push([s.ride?'ride':s.cross?'cross':s.big?'big':'sunset',+out.toFixed(3)]);}}}catch(e){}requestAnimationFrame(L);};L();})()"""
@@ -42,12 +44,14 @@ with sync_playwright() as p:
     mark = lambda k: T.__setitem__(k, round(time.time() - V0, 1))
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, pre + n + '.png'))
     W0 = CX
-    pg.goto('http://localhost:' + PORT + '/?world=infinite-space&zone=space-garden&notitle&time=0' + ('&quality=mobile' if PHONE else '') + os.environ.get('WL_Q', '')); pg.evaluate('localStorage.clear()'); pg.reload()
-    pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots', timeout=120000); pg.wait_for_timeout(2500)
-    pg.evaluate("['have:infinite-space:necklace','space:demo','space:rock','secret:infinite-space:icecave'].forEach(k=>wlGame.state.setFlag(k,true))")
-    ex = pg.evaluate('wlZone.cur.spots.exit')
-    pg.evaluate("([x,z])=>{const W=wlGame.mission.hero();W.position.x=x-3.2;W.position.z=z+.4;}", ex); pg.wait_for_timeout(800)
-    pg.evaluate("([x,z])=>wlGame.mission.hero().userData.walkTo(x,z)", ex)
+    if REPLAY: RF.enter(pg, 'space-mars', PHONE, shot, R, PORT)
+    else:
+        pg.goto('http://localhost:' + PORT + '/?world=infinite-space&zone=space-garden&notitle&time=0' + ('&quality=mobile' if PHONE else '') + os.environ.get('WL_Q', '')); pg.evaluate('localStorage.clear()'); pg.reload()
+        pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots', timeout=120000); pg.wait_for_timeout(2500)
+        pg.evaluate("['have:infinite-space:necklace','space:demo','space:rock','secret:infinite-space:icecave'].forEach(k=>wlGame.state.setFlag(k,true))")
+        ex = pg.evaluate('wlZone.cur.spots.exit')
+        pg.evaluate("([x,z])=>{const W=wlGame.mission.hero();W.position.x=x-3.2;W.position.z=z+.4;}", ex); pg.wait_for_timeout(800)
+        pg.evaluate("([x,z])=>wlGame.mission.hero().userData.walkTo(x,z)", ex)
     t_touch = None; t_pipi = None
     for _ in range(1500):  # 2026-11-17: 땅에 처음 닿은 순간 → 삐삐 첫 대사까지 걸린 시간도 잼(도착 나레이션이 끝나고 2초 뒤 달려옴 — 약 6~7초)
         on = pg.evaluate("!!(wlZone.cur&&wlZone.cur.name==='붉은 모래 언덕'&&wlZone.cur.arrival&&wlZone.cur.arrival())")
@@ -221,36 +225,39 @@ with sync_playwright() as p:
         pg.wait_for_timeout(400)
     R['꼭대기 큰 회오리'] = st().get('bigOn'); R['큰 회오리 할 일'] = st().get('quest'); shot('summit-big'); mark('큰 회오리로'); bt = S['bigTop']; walk(bt[0], bt[1], 16, .5)
     # 화성 → 금성(큰 회오리가 감아올림 → 우주(지구·달) → 우주 지도 → 금성 구름 속으로 → 내려앉아 조작이 풀림)
-    for i in range(400):
-        zn = pg.evaluate('wlZone.cur.name')
-        if zn != '금성 구름':
-            s3 = st()
-            if s3.get('big') and 'rise' not in T: mark('rise'); pg.wait_for_timeout(3000); shot('to-venus-rise1'); pg.wait_for_timeout(1500); shot('to-venus-rise2'); pg.wait_for_timeout(1500); shot('to-venus-rise3')  # 큰 회오리가 감싼 뒤(0.8 + 1.6초) 감아올림: 친구들 → 파란 해 → 깃발
-            if s3.get('earth') and 'earth' not in T: mark('earth'); pg.wait_for_timeout(1500); shot('to-venus-earth')
-            if pg.evaluate("!!document.getElementById('wlTravelMap')") and 'map2' not in T: mark('map2'); pg.wait_for_timeout(2600); shot('to-venus-map')
-        else:
-            if 'venus' not in T: mark('venus'); pg.wait_for_timeout(1500); shot('venus-descend')
-            if pg.evaluate('wlZone.cur.state().arrDone'): mark('금성 조작 풀림'); break
-        pg.wait_for_timeout(200)
-    pg.wait_for_timeout(1000); shot('venus-free'); R['금성 착지'] = pg.evaluate('wlZone.cur.name') in ('금성 구름', '구름 행성')
-    L = pg.evaluate('wlGame.travel.log?wlGame.travel.log():{}') or {}; d = lambda x, y: round(L[y] - L[x], 2) if L.get(x) is not None and L.get(y) is not None else None
-    R['금성 이동 단계 길이(초)'] = {'다가와 감쌈': d('touch', 'lift'), '들림': d('lift', 'rise'), '감아올림': d('rise', 'space'), '우주(지구·달)': d('space', 'map'), '우주 지도': d('map', 'orb'), '금성이 커져 구름에 덮임': d('orb', 'cloud'), '닿아서 구름까지': d('touch', 'cloud'), '지구가 화면에 있던 시간': L.get('earthSec'), '해결 화음 − 구름 진입': d('cloud', 'resolve')}
-    R['조작 풀림'] = pg.evaluate("!!wlZone.cur.state().arrDone&&!wlGame.mission.hero().userData.riding")  # 2026-11-21: 내려앉고 2초 뒤 거꾸리 장면이 시작돼 곧 다시 잠김 — 도착 연출이 끝났는지만 봄
-    P0 = hero('[P.x,P.z]'); pg.keyboard.down('w'); pg.wait_for_timeout(900); pg.keyboard.up('w'); P1 = hero('[P.x,P.z]')
-    R['금성에서 걸음(m)'] = round(((P1[0]-P0[0])**2 + (P1[1]-P0[1])**2) ** .5, 2)
-    if os.environ.get('WL_VOUT'): pg.wait_for_timeout(7000)  # 목소리 시험: 금성 도착 안내(나레이션 + 안내 문구)가 끝날 때까지 기다림
-    # 끝낸 뒤의 모습(2026-11-11): 게임을 다시 열어도 노을·삐삐·둥둥 마지막 자리 그대로인지 — 다시 연 직후(착지 자리)와 노을 언덕에서 한 장씩
-    import re as _re
-    u2 = pg.url; u2 = _re.sub(r'zone=[^&]*', 'zone=space-mars', u2) if 'zone=' in u2 else u2 + ('&' if '?' in u2 else '?') + 'zone=space-mars'; u2 = _re.sub(r'&time=\d', '', u2)
-    faceDump(); CV0 = pg.evaluate('window.__cover?window.__cover.report():null') if COVER else None  # 다시 열면 재던 값이 지워지므로 그 전에 받아 둠
-    pg.goto('about:blank'); pg.goto(u2); pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.sunsetWL', timeout=120000); pg.wait_for_timeout(3500); shot('reopen-spawn')
-    pg.evaluate("(()=>{const W=wlGame.mission.hero(),s=wlZone.cur.spots.sunsetWL;W.position.x=s[0]+3.2;W.position.z=s[1];W.rotation.y=-Math.PI/2;const I=wlGame.controls.input;I.cam.yaw=Math.PI/2;I.cam.pitch=.22;})()"); pg.wait_for_timeout(2500); shot('reopen-hill')
-    hero("(W.position.x=wlZone.cur.spots.hill[0]-14,W.position.z=wlZone.cur.spots.hill[1]+8,0)"); pg.wait_for_timeout(800)
-    # 노을 뒤 돌아다니기(2026-11-11 — 안개가 짙어 갈색 화면이 됐다): 네 방향을 보며 한 장씩 + 안개 값
-    for i in range(4):
-        pg.evaluate("i=>{wlGame.controls.input.cam.yaw+=Math.PI/2;}", i); pg.keyboard.down('w'); pg.wait_for_timeout(1600); pg.keyboard.up('w'); pg.wait_for_timeout(500); shot('dusk-walk%d' % i)
-    R['노을 뒤 안개'] = pg.evaluate("(()=>{let s=wlGame.mission.hero();while(s.parent)s=s.parent;const f=s.fog,c=wlGame.view.camera;return {near:+f.near.toFixed(1),far:+f.far.toFixed(1),color:'#'+f.color.getHexString(),camFar:c.far,sky:wlZone.cur.state().sky}})()")
-    R['다시 열기'] = pg.evaluate("(()=>{const s=wlZone.cur.state(),a=wlGame.state.afterOf('space-mars');let sc=wlGame.mission.hero();while(sc.parent)sc=sc.parent;return {sky:s.sky,pipi:s.pipi,dung:s.dung,after:a,fog:'#'+sc.fog.color.getHexString()}})()")
+    CV0 = None
+    if REPLAY: RF.finish(pg, 'space-mars', shot, R, errs)
+    else:
+        for i in range(400):
+            zn = pg.evaluate('wlZone.cur.name')
+            if zn != '금성 구름':
+                s3 = st()
+                if s3.get('big') and 'rise' not in T: mark('rise'); pg.wait_for_timeout(3000); shot('to-venus-rise1'); pg.wait_for_timeout(1500); shot('to-venus-rise2'); pg.wait_for_timeout(1500); shot('to-venus-rise3')  # 큰 회오리가 감싼 뒤(0.8 + 1.6초) 감아올림: 친구들 → 파란 해 → 깃발
+                if s3.get('earth') and 'earth' not in T: mark('earth'); pg.wait_for_timeout(1500); shot('to-venus-earth')
+                if pg.evaluate("!!document.getElementById('wlTravelMap')") and 'map2' not in T: mark('map2'); pg.wait_for_timeout(2600); shot('to-venus-map')
+            else:
+                if 'venus' not in T: mark('venus'); pg.wait_for_timeout(1500); shot('venus-descend')
+                if pg.evaluate('wlZone.cur.state().arrDone'): mark('금성 조작 풀림'); break
+            pg.wait_for_timeout(200)
+        pg.wait_for_timeout(1000); shot('venus-free'); R['금성 착지'] = pg.evaluate('wlZone.cur.name') in ('금성 구름', '구름 행성')
+        L = pg.evaluate('wlGame.travel.log?wlGame.travel.log():{}') or {}; d = lambda x, y: round(L[y] - L[x], 2) if L.get(x) is not None and L.get(y) is not None else None
+        R['금성 이동 단계 길이(초)'] = {'다가와 감쌈': d('touch', 'lift'), '들림': d('lift', 'rise'), '감아올림': d('rise', 'space'), '우주(지구·달)': d('space', 'map'), '우주 지도': d('map', 'orb'), '금성이 커져 구름에 덮임': d('orb', 'cloud'), '닿아서 구름까지': d('touch', 'cloud'), '지구가 화면에 있던 시간': L.get('earthSec'), '해결 화음 − 구름 진입': d('cloud', 'resolve')}
+        R['조작 풀림'] = pg.evaluate("!!wlZone.cur.state().arrDone&&!wlGame.mission.hero().userData.riding")  # 2026-11-21: 내려앉고 2초 뒤 거꾸리 장면이 시작돼 곧 다시 잠김 — 도착 연출이 끝났는지만 봄
+        P0 = hero('[P.x,P.z]'); pg.keyboard.down('w'); pg.wait_for_timeout(900); pg.keyboard.up('w'); P1 = hero('[P.x,P.z]')
+        R['금성에서 걸음(m)'] = round(((P1[0]-P0[0])**2 + (P1[1]-P0[1])**2) ** .5, 2)
+        if os.environ.get('WL_VOUT'): pg.wait_for_timeout(7000)  # 목소리 시험: 금성 도착 안내(나레이션 + 안내 문구)가 끝날 때까지 기다림
+        # 끝낸 뒤의 모습(2026-11-11): 게임을 다시 열어도 노을·삐삐·둥둥 마지막 자리 그대로인지 — 다시 연 직후(착지 자리)와 노을 언덕에서 한 장씩
+        import re as _re
+        u2 = pg.url; u2 = _re.sub(r'zone=[^&]*', 'zone=space-mars', u2) if 'zone=' in u2 else u2 + ('&' if '?' in u2 else '?') + 'zone=space-mars'; u2 = _re.sub(r'&time=\d', '', u2)
+        faceDump(); CV0 = pg.evaluate('window.__cover?window.__cover.report():null') if COVER else None  # 다시 열면 재던 값이 지워지므로 그 전에 받아 둠
+        pg.goto('about:blank'); pg.goto(u2); pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.sunsetWL', timeout=120000); pg.wait_for_timeout(3500); shot('reopen-spawn')
+        pg.evaluate("(()=>{const W=wlGame.mission.hero(),s=wlZone.cur.spots.sunsetWL;W.position.x=s[0]+3.2;W.position.z=s[1];W.rotation.y=-Math.PI/2;const I=wlGame.controls.input;I.cam.yaw=Math.PI/2;I.cam.pitch=.22;})()"); pg.wait_for_timeout(2500); shot('reopen-hill')
+        hero("(W.position.x=wlZone.cur.spots.hill[0]-14,W.position.z=wlZone.cur.spots.hill[1]+8,0)"); pg.wait_for_timeout(800)
+        # 노을 뒤 돌아다니기(2026-11-11 — 안개가 짙어 갈색 화면이 됐다): 네 방향을 보며 한 장씩 + 안개 값
+        for i in range(4):
+            pg.evaluate("i=>{wlGame.controls.input.cam.yaw+=Math.PI/2;}", i); pg.keyboard.down('w'); pg.wait_for_timeout(1600); pg.keyboard.up('w'); pg.wait_for_timeout(500); shot('dusk-walk%d' % i)
+        R['노을 뒤 안개'] = pg.evaluate("(()=>{let s=wlGame.mission.hero();while(s.parent)s=s.parent;const f=s.fog,c=wlGame.view.camera;return {near:+f.near.toFixed(1),far:+f.far.toFixed(1),color:'#'+f.color.getHexString(),camFar:c.far,sky:wlZone.cur.state().sky}})()")
+        R['다시 열기'] = pg.evaluate("(()=>{const s=wlZone.cur.state(),a=wlGame.state.afterOf('space-mars');let sc=wlGame.mission.hero();while(sc.parent)sc=sc.parent;return {sky:s.sky,pipi:s.pipi,dung:s.dung,after:a,fog:'#'+sc.fog.color.getHexString()}})()")
     cl = pg.evaluate('window.__clip||[]'); R['잘림 기록 프레임'] = len(cl)
     R['잘린 프레임(1% 넘게)'] = {k: sum(1 for x in cl if x[0] == k and x[1] > .01) for k in ('ride', 'cross', 'sunset', 'big')}
     R['잘림 최대'] = max([x[1] for x in cl] or [0])

@@ -202,10 +202,11 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   const BOATPLAT=[[0,.8,.5],[.82,.64,.5],[-.82,.64,.5],[1.32,.4,.46],[-1.32,.4,.46],[0,.46,.56]].map(([dz,r,top])=>({c:[BOATAT[0],BOATAT[1]+dz,r],get top(){return parked()?top:-9;}}));
   /* 2026-11-27: 원더룹이 얼음 배를 타고 와서 고리 위에 내림(금성에서 타고 온 배 — 지도에서 골라 와도 같음). 배는 쉬는 자리(BOATAT)에 얹히고 그대로 남음 */
   function arrive(W,U){lockOn(G,W);U.action='서기';U.at=0;if(U.setExpr)U.setExpr('반짝 신남');W.rotation.y=PI/2;boat.visible=true;boat.scale.setScalar(1);boat.children[0].material.opacity=1;
-    const ur=G.travel.untilResolve(),D=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3.1;st.arrB={t:0,D,cu:null,idle:9};G.travel.note('phase','arrive');G.travel.landIn(D);ggMode='wave';
-    {const C=G.controls.input.cam;if(C){C.yaw=PI/2-.42+1.5;C.pitch=.36;C.dist=14;st.arrB.cu=C.user;}U.riding.snap=true;}}
+    const ur=G.travel.untilResolve(),FAR=pend&&pend.pick?1:0,D=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3.1+FAR*2.6;st.arrB={t:0,D,cu:null,idle:9,far:FAR}; /* 2026-11-30 지도에서 골라 왔을 때(far): 구름 화면이 걷히는 동안 지나가 버리지 않게 더 멀리서 더 오래 날아오고, 카메라는 이동 연출의 마지막 구도(원더룹 정면 · 뒤에 토성)에서 시작해 옆 위로 돌아 나옴 */G.travel.note('phase','arrive');G.travel.landIn(D);ggMode='wave';
+    {const C=G.controls.input.cam;if(C){C.yaw=FAR?PI/2+.12:PI/2-.42+1.5;C.pitch=FAR?.14:.36;C.dist=FAR?8.5:14;st.arrB.cu=C.user;}U.riding.snap=true;}}
   function tickArrive(dt,t,W,U){const a=st.arrB;if(!a||a.landed)return;a.t+=dt;const u=Math.min(1,a.t/a.D),e=1-Math.pow(1-u,2.2);a.e=e;
-    boat.position.set(lerp(BOATAT[0]-13,BOATAT[0],e),lerp(BY+9,BY,e)+Math.sin(t*1.7)*.05*(1-u),lerp(BOATAT[1]+6,BOATAT[1],e));boat.rotation.set(Math.sin(t*1.3)*.02+.14*(1-e)*Math.sin(t*5),BRY,Math.sin(t*1.1)*.03+.16*(1-e));
+    {const fk=1+.9*(a.far||0);boat.position.set(lerp(BOATAT[0]-13*fk,BOATAT[0],e),lerp(BY+9*fk,BY,e)+Math.sin(t*1.7)*.05*(1-u),lerp(BOATAT[1]+6*fk,BOATAT[1],e));}
+    if(a.far){const C=G.controls.input.cam;if(C&&C.user===a.cu){const s=Math.min(1,Math.max(0,(u-.3)/.6)),q=s*s*(3-2*s);C.yaw=lerp(PI/2+.12,PI/2-.42+1.5,q);C.pitch=lerp(.14,.36,q);C.dist=lerp(8.5,14,q);}} /* 만지면 플레이어 것 */boat.rotation.set(Math.sin(t*1.3)*.02+.14*(1-e)*Math.sin(t*5),BRY,Math.sin(t*1.1)*.03+.16*(1-e));
     boatStand(boat,SEATX,0,W.position);U.riding.y=W.position.y;faceTo(gg.root,W.position.x,W.position.z);
     if(u>=1){a.landed=true;mark('land');G.travel.mark('land');G.sound.sfx('land',{gain:.5});G.sound.sfx('event-pop',{gain:.6});if(!REV)G.ui.toast(T.land,5.2,T.land);
       (async()=>{await wait(.7);G.sound.sfx('jump');const p=W.position;await hop([p.x,p.y,p.z],[HERO[0],0,HERO[1]],.9,(x,y,z)=>{W.position.set(x,y,z);U.riding.y=y;});G.sound.sfx('land',{gain:.5});

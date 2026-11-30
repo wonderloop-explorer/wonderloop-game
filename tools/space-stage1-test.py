@@ -18,6 +18,8 @@ if VIEW: PHONE = VIEW.endswith('t')
 OUT = os.path.join(ROOT, args[args.index('--out') + 1] if '--out' in args else 'docs/compare/space-stage1'); os.makedirs(OUT, exist_ok=True)
 pre = 'phone-' if PHONE else 'pc-'; pre = (VIEW + '-' + pre) if VIEW else pre; R = {}; T = {}
 READ = 3.0 if REAL else 0.4
+REPLAY = '--replay' in args; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import replay_flow as RF  # --replay: 장소 고르기로 들어가 끝까지 플레이한 뒤 탐험 지도로(tools/replay_flow.py)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'])
     o = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True) if PHONE else dict(viewport={'width': 1280, 'height': 720})
@@ -37,18 +39,20 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
     pg.on('console', lambda m: m.type == 'error' and '404' not in m.text and errs.append(m.text[:300]))
     mark = lambda k: T.__setitem__(k, round(time.time() - V0, 1))
-    pg.goto('http://localhost:' + PORT + '/?world=infinite-space' + os.environ.get('WL_Q', '')); pg.evaluate('localStorage.clear()'); pg.reload()
-    pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_timeout(2500)
     shot = lambda n: pg.screenshot(path=os.path.join(OUT, pre + n + '.png'))
-    shot('title')
-    pg.click('#wlTitle .go'); t_start = time.time(); mark('새로 시작'); pg.wait_for_selector('#wlWard.on'); pg.wait_for_timeout(int(1000 + READ * 800)); shot('explorer')
-    pg.click('#wlWard .done'); pg.wait_for_selector('#wlStory.on')
-    for i in range(3):
-        pg.wait_for_timeout(3200 if not REAL else 5200); shot(f'story-{i+1}')
-        d0 = pg.eval_on_selector_all('#wlStory .dots i', 'd=>d.findIndex(x=>x.className==="on")'); pg.click('#wlStory .next')
-        if pg.eval_on_selector('#wlStory', 'e=>e.classList.contains("on")') and pg.eval_on_selector_all('#wlStory .dots i', 'd=>d.findIndex(x=>x.className==="on")') == d0: pg.click('#wlStory .next')
-    pg.wait_for_timeout(2200)
-    if pg.evaluate("!document.getElementById('wlHelp').hidden"): pg.wait_for_timeout(int(READ * 1000)); pg.click('#wlHelp .close'); pg.wait_for_timeout(400)
+    if REPLAY: t_start = time.time(); RF.enter(pg, 'space-garden', PHONE, shot, R, PORT); mark('장소 고르기로 도착')
+    else:
+        pg.goto('http://localhost:' + PORT + '/?world=infinite-space' + os.environ.get('WL_Q', '')); pg.evaluate('localStorage.clear()'); pg.reload()
+        pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_timeout(2500)
+        shot('title')
+        pg.click('#wlTitle .go'); t_start = time.time(); mark('새로 시작'); pg.wait_for_selector('#wlWard.on'); pg.wait_for_timeout(int(1000 + READ * 800)); shot('explorer')
+        pg.click('#wlWard .done'); pg.wait_for_selector('#wlStory.on')
+        for i in range(3):
+            pg.wait_for_timeout(3200 if not REAL else 5200); shot(f'story-{i+1}')
+            d0 = pg.eval_on_selector_all('#wlStory .dots i', 'd=>d.findIndex(x=>x.className==="on")'); pg.click('#wlStory .next')
+            if pg.eval_on_selector('#wlStory', 'e=>e.classList.contains("on")') and pg.eval_on_selector_all('#wlStory .dots i', 'd=>d.findIndex(x=>x.className==="on")') == d0: pg.click('#wlStory .next')
+        pg.wait_for_timeout(2200)
+        if pg.evaluate("!document.getElementById('wlHelp').hidden"): pg.wait_for_timeout(int(READ * 1000)); pg.click('#wlHelp .close'); pg.wait_for_timeout(400)
     pg.wait_for_timeout(1200); shot('mission-card'); mark('미션 시작')
     S = pg.evaluate('wlZone.cur.spots'); R['행성 반지름'] = S['R']
     def hero(js): return pg.evaluate("(()=>{const W=wlGame.mission.hero(),P=W.position,U=W.userData;return (" + js + ")})()")
@@ -78,7 +82,7 @@ with sync_playwright() as p:
             if not pg.evaluate('wlGame.ui.dialogShown()'): break
             pg.wait_for_timeout(200)
     # 2026-11-17 새 흐름: 시작하면 바로 목걸이 → 할아버지가 다가와 이어지는 대화 → 점프 → 떡방아 → 망원경 → 높은 바위 → 얼음 동굴 → 출구
-    for _ in range(60):
+    for _ in range(120):
         if pg.evaluate('wlGame.mission.missionState()?.got'): break
         pg.wait_for_timeout(250)
     mark('목걸이 얻음'); pg.wait_for_timeout(1200); shot('necklace-get')
@@ -167,18 +171,20 @@ with sync_playwright() as p:
         if pg.evaluate("!!(wlZone.cur.ride&&wlZone.cur.ride()&&wlZone.cur.ride().state.phase==='fly')"): break
         pg.wait_for_timeout(250)
     mark('별똥별 출발'); pg.wait_for_timeout(5000); shot('meteor-flight')
-    for _ in range(240):
-        if pg.evaluate("wlZone.cur&&wlZone.cur.arrival&&wlZone.cur.arrival()&&wlZone.cur.arrival().state.done"): break
-        pg.wait_for_timeout(250)
-    pg.wait_for_timeout(800); shot('mars-landed'); mark('화성 착지')
-    R['화성 착지'] = pg.evaluate("!!(wlZone.cur.arrival&&wlZone.cur.arrival()&&wlZone.cur.arrival().state.done)")
-    R['조작 풀림'] = pg.evaluate("!wlGame.mission.hero().userData.riding&&!wlGame.core.blocking('meteor')")
-    R['화면 UI 돌아옴'] = pg.evaluate("wlGame.ui.hintsVisible()&&!document.getElementById('wlRideCam')&&getComputedStyle(document.getElementById('wlHud')).visibility!=='hidden'")
-    for _ in range(160):  # 2026-11-17: 착지하면 곧(도착 나레이션 + 2초 뒤) 삐삐가 달려와 말을 검(조작은 그 장면이 끝난 뒤)
-        if pg.evaluate('wlGame.ui.dialogShown()'): break
-        if pg.evaluate("(()=>{const c=document.getElementById('wlProf');if(c&&c.classList.contains('on')){c.querySelector('button').click();return true}return false})()"): R['화성: 삐삐 친구 카드가 먼저 뜸'] = True  # 2026-11-21부터 첫 만남은 확대 → 친구 카드 → 대사(카드를 닫아야 대사가 나옴 — 예전 시험은 카드를 안 닫아 늘 거짓이었다)
-        pg.wait_for_timeout(100)
-    R['화성: 삐삐가 말을 검'] = pg.evaluate('wlGame.ui.dialogShown()'); shot('mars-pipi')
+    if REPLAY: RF.finish(pg, 'space-garden', shot, R, errs)
+    else:
+        for _ in range(240):
+            if pg.evaluate("wlZone.cur&&wlZone.cur.arrival&&wlZone.cur.arrival()&&wlZone.cur.arrival().state.done"): break
+            pg.wait_for_timeout(250)
+        pg.wait_for_timeout(800); shot('mars-landed'); mark('화성 착지')
+        R['화성 착지'] = pg.evaluate("!!(wlZone.cur.arrival&&wlZone.cur.arrival()&&wlZone.cur.arrival().state.done)")
+        R['조작 풀림'] = pg.evaluate("!wlGame.mission.hero().userData.riding&&!wlGame.core.blocking('meteor')")
+        R['화면 UI 돌아옴'] = pg.evaluate("wlGame.ui.hintsVisible()&&!document.getElementById('wlRideCam')&&getComputedStyle(document.getElementById('wlHud')).visibility!=='hidden'")
+        for _ in range(160):  # 2026-11-17: 착지하면 곧(도착 나레이션 + 2초 뒤) 삐삐가 달려와 말을 검(조작은 그 장면이 끝난 뒤)
+            if pg.evaluate('wlGame.ui.dialogShown()'): break
+            if pg.evaluate("(()=>{const c=document.getElementById('wlProf');if(c&&c.classList.contains('on')){c.querySelector('button').click();return true}return false})()"): R['화성: 삐삐 친구 카드가 먼저 뜸'] = True  # 2026-11-21부터 첫 만남은 확대 → 친구 카드 → 대사(카드를 닫아야 대사가 나옴 — 예전 시험은 카드를 안 닫아 늘 거짓이었다)
+            pg.wait_for_timeout(100)
+        R['화성: 삐삐가 말을 검'] = pg.evaluate('wlGame.ui.dialogShown()'); shot('mars-pipi')
     R['오류'] = errs; R['영상 시각(초)'] = T
     vid = pg.video.path() if VIDEO else None
     if COVER:

@@ -225,27 +225,27 @@ export function arrival(o){const {G,root,WL}=o,PL=!!o.plain;const M=PL?null:make
   const head=new THREE.Vector3(),endP=new THREE.Vector3(),ctrl=new THREE.Vector3(),mid=new THREE.Vector3(),away=new THREE.Vector3(fx*9,7,fz*9);
   const st={t:0,phase:'down',y:gy+6,vy:0,bounce:0,cu:null,idle:9,done:false,rel:null};G.travel.note('phase','arrive');
   const DC0=o.downCam||[.85,.38,6.2],SC0=o.standCam||[.75,.28,7],DOWN=[face+DC0[0],DC0[1],DC0[2]]; /* o.downCam·o.standCam [얼굴 기준 방향, 위아래, 거리] */{const C=G.controls.input.cam;if(C){C.yaw=DOWN[0];C.pitch=DOWN[1];C.dist=DOWN[2];st.cu=C.user;}U.riding.snap=true;}
-  const G2=o.grav||3.7;
+  const G2=o.grav||3.7,LG=o.long||0; /* o.long(초 — 2026-11-30): 지도에서 골라 왔을 때 구름 화면이 걷히는 동안 내려오는 모습이 가려지지 않게, 더 높은 데서 그만큼 먼저 내려오기 시작 */
   const own=!o.dust,DU=o.dust||points(root,o.mob?40:70,{map:dustTex(),add:false,size:.42,grav:.5,drag:1.6}),DC=o.dustCols||[[.86,.58,.46],[.93,.7,.56]];
   function puff(n,sp){const x=WL.position.x,z=WL.position.z;for(let i=0;i<n;i++){const a=Math.random()*PI*2,r=Math.random()*.35,v=sp*(.5+Math.random()*.7);
     DU.emit(x+Math.cos(a)*r,gy+.05,z+Math.sin(a)*r,Math.cos(a)*v,.35+Math.random()*.6,Math.sin(a)*v,1.4+Math.random()*1.2,DC[Math.floor(Math.random()*DC.length)]);}}
   function land(k,first){S.v-=k;puff(o.mob?16:28,1.2*Math.min(1,k/5));G.sound.sfx('land',{gain:first?(PL?.6:1.3):1});if(!PL)G.sound.sfx('event-pop',{gain:first?1.15:.6});G.sound.sfx(o.landSfx||'event-dust',{gain:first?1.2:1});}
   G.sound.sfx('event-sparkle',{gain:PL?.6:1});
-  const ur=PL?G.travel.untilResolve():null,PD=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3,PH=5.2;if(PL)G.travel.landIn(PD); /* 둥실 내려오는 시간은 이동 테마 해결 화음까지 남은 시간에 맞춤 */
+  const ur=PL?G.travel.untilResolve():null,PD=(ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3)+LG,PH=5.2+LG*2.4;if(PL)G.travel.landIn(PD); /* 둥실 내려오는 시간은 이동 테마 해결 화음까지 남은 시간에 맞춤 */
   function finish(){st.done=true;U.action='서기';U.at=0;if(M)M.show(false);lockOff(G,WL);G.travel.end();if(o.onDone)o.onDone();}
   function tick(dt,t){if(own)DU.tick(dt);if(st.done)return;st.t+=dt;const T=st.t;
     if(PL){if(st.phase==='down'){const u=Math.min(1,T/PD),e=1-Math.pow(1-u,2.2);st.y=gy+PH*(1-e);WL.position.x=P.x+Math.sin(T*1.3)*.16*(1-u);WL.rotation.y=face+Math.sin(T*.9)*.22*(1-u);
         if(u>=1){st.phase='stand';st.standT=T;st.landT=T;st.y=gy;WL.position.x=P.x;WL.rotation.y=face;U.action='서기';U.at=0;land(2.2,true);G.travel.note('phase','stand');G.travel.mark('land');if(o.onLand)o.onLand();}}}
-    else if(st.phase==='down'){const u=ss(0,1.8,T);head.set(P.x+fx*1.9,gy+11-5*u+Math.sin(T*3)*.08,P.z+fz*1.9);st.y=head.y-2.45;
-      if(T>=1.9||(T>=1.1&&(()=>{const l=G.travel.untilResolve();return l!=null&&l<=Math.sqrt(2*Math.max(0,st.y-gy)/G2)+.03;})())){st.phase='fall';G.travel.note('phase','fall');st.vy=0;U.action='서기';U.at=0;G.sound.sfx('event-whoosh',{gain:.8});st.rel=head.clone();G.react.react('startle',{sound:null});G.travel.landIn(Math.sqrt(2*Math.max(0,st.y-gy)/G2));}}
-    else{if(st.rel){const k=T-1.9;head.copy(st.rel).addScaledVector(away,k*(.5+k*.6));if(k>3){M.show(false);}}
+    else if(st.phase==='down'){const Td=Math.max(0,T-LG),k0=LG?Math.pow(1-Math.min(1,T/LG),1.6):0,u=ss(0,1.8,Td);head.set(P.x+fx*(1.9-7*k0),gy+11-5*u+10*k0+Math.sin(T*3)*.08,P.z+fz*(1.9-7*k0));st.y=head.y-2.45; /* 먼저 내려오는 구간(LG): 뒤쪽 위 하늘에서 비스듬히 */
+      if(Td>=1.9||(Td>=1.1&&(()=>{const l=G.travel.untilResolve();return l!=null&&l<=Math.sqrt(2*Math.max(0,st.y-gy)/G2)+.03;})())){st.phase='fall';G.travel.note('phase','fall');st.vy=0;U.action='서기';U.at=0;G.sound.sfx('event-whoosh',{gain:.8});st.rel=head.clone();G.react.react('startle',{sound:null});G.travel.landIn(Math.sqrt(2*Math.max(0,st.y-gy)/G2));}}
+    else{if(st.rel){const k=T-1.9-LG;head.copy(st.rel).addScaledVector(away,k*(.5+k*.6));if(k>3){M.show(false);}}
       if(st.phase==='fall'||st.phase==='hop'){st.vy-=G2*dt;st.y+=st.vy*dt;if(st.y<=gy){st.y=gy;const v=-st.vy;
           if(st.bounce===0){st.bounce=1;st.phase='hop';G.travel.note('phase','hop');st.vy=2.5;land(v*1.6,true);st.landT=T;G.travel.mark('land');if(o.onLand)o.onLand();}else if(st.bounce===1){st.bounce=2;st.vy=1.05;land(v*1.3);}else{st.phase='stand';G.travel.note('phase','stand');st.standT=T;land(v);}}}}
     if(st.phase==='stand'){const k=T-st.standT;
       if(o.quick){if(k>.2&&!st.r1){st.r1=1;G.react.react(PL?'tilt':'startle');}if(k>1)finish();}
       else{if(k>.9&&!st.r1){st.r1=1;G.react.react('startle');}if(k>2.1&&!st.r2){st.r2=1;G.react.react('tilt');}if(k>3.5&&!st.r3){st.r3=1;U.action='두리번';U.at=0;}if(k>5.6)finish();}}
     WL.position.y=st.y;U.riding&&(U.riding.y=st.y);
-    if(M)M.tick(dt,t,{emit:st.phase==='down'?(o.mob?20:36):(st.rel&&T-1.9<2.5?(o.mob?14:26):0)});}
+    if(M)M.tick(dt,t,{emit:st.phase==='down'?(o.mob?20:36):(st.rel&&T-1.9-LG<2.5?(o.mob?14:26):0)});}
   function late(dt,t){if(st.done)return;const T=st.t;applySquish(WL,S.step(dt,1,180,8));
     if(M){handsMid(WL,mid);if(st.phase==='down'){endP.copy(mid);WL.rotation.z=Math.sin(T*1.7)*.06;ctrl.set(mid.x+fx*1.05,mid.y+.2,mid.z+fz*1.05);}
       else{endP.copy(head);endP.y-=1.9;endP.x-=fx*1.2;endP.z-=fz*1.2;ctrl.copy(head).lerp(endP,.5);ctrl.y+=.3;}

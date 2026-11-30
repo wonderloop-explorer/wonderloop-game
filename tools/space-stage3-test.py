@@ -13,6 +13,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 A = sys.argv[1:]; PHONE = '--phone' in A; WRONG = '--wrong' in A; CLUMSY = '--clumsy' in A; SECRET = '--secret' in A; WIDE = '--wide' in A; HES = 0 if '--fast' in A else 6  # --fast: 망설임 없이(가장 빠른 길)
 OUT = os.path.join(ROOT, A[A.index('--out') + 1] if '--out' in A else 'docs/compare/space-stage3'); os.makedirs(OUT, exist_ok=True)
 pre = ('phone-' if PHONE else 'pc-') + ('wrong-' if WRONG or CLUMSY else ''); R = {'dev': pre[:-1]}
+REPLAY = '--replay' in A; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import replay_flow as RF  # --replay: 장소 고르기로 들어가 끝까지 플레이한 뒤 탐험 지도로(tools/replay_flow.py)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'])
     o = dict(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True) if PHONE else dict(viewport={'width': 1280, 'height': 720})
@@ -20,7 +22,9 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' and 'Failed to load' not in m.text else None)
     if os.environ.get('WL_INIT'): c.add_init_script(open(os.path.join(ROOT, os.environ['WL_INIT'])).read())
     U = 'http://localhost:8000/?world=infinite-space&zone=space-venus&notitle&arrive' + ('&quality=mobile' if PHONE else '')
-    pg.goto(U, wait_until='domcontentloaded', timeout=90000); pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")'); pg.reload(wait_until='domcontentloaded')
+    if REPLAY: RF.enter(pg, 'space-venus', PHONE, lambda n: pg.screenshot(path=os.path.join(OUT, pre + n + '.png')), R)
+    else:
+        pg.goto(U, wait_until='domcontentloaded', timeout=90000); pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")'); pg.reload(wait_until='domcontentloaded')
     pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots&&wlZone.cur.state', timeout=120000)
     S = pg.evaluate('wlZone.cur.spots'); st = lambda: pg.evaluate('wlZone.cur.state()'); shot = lambda n: pg.screenshot(path=os.path.join(OUT, pre + n + '.png'))
     hero = lambda: pg.evaluate("(()=>{const P=wlGame.mission.hero().position;return [P.x,P.z]})()")
@@ -178,7 +182,7 @@ with sync_playwright() as p:
     until("wlZone.cur.state().clear", 30); pg.wait_for_timeout(1000); shot('43-clear-standing'); until("!!wlZone.cur.state().T.boat", 40); pg.wait_for_timeout(900); shot('44-wave-goodbye');  # 2026-11-26: 얼음 배 없이 거꾸리 배웅 → 리본 출발 until("!!wlZone.cur.state().T.sail", 20)
     s = st(); T = dict(s['T']); R['발견'] = s['disc']; R['완료'] = s['clear']; t0 = time.time(); sh = [(2.2, '45-boat-rise'), (4.6, '46-boat-fly0'), (6.2, '46-boat-fly1'), (8.2, '47-boat-fly2'), (10.0, '47-boat-fly3'), (11.5, '48-space-side'), (13.0, '48-space-back'), (14.2, '49-saturn-near'), (16.2, '4a-saturn-big'), (18.9, '4b-map'), (20.6, '4c-map-steps')]; back = 0; lastb = None
     while time.time() - t0 < 60:
-        if pg.evaluate("!!(wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.dock)"): break
+        if pg.evaluate("!!(wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.dock)") or (REPLAY and pg.evaluate("!!document.getElementById('wlPlaces')")): break
         el = time.time() - t0
         if sh and el >= sh[0][0]: shot(sh.pop(0)[1])
         # 뒷모습 시간: 카메라가 원더룹 얼굴 방향에서 2.0라디안(약 115°)보다 뒤에 있는 동안(지도·덮개 전까지)
@@ -189,9 +193,13 @@ with sync_playwright() as p:
         if bk and lastb is not None and el < 17.5: back += now - lastb
         lastb = now
         note(); pg.wait_for_timeout(60)
-    R['얼음 배 비행 중 뒷모습(초)'] = round(back, 2); R['토성 도착'] = pg.evaluate("!!(wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.dock)"); pg.wait_for_timeout(1500); shot('50-saturn-arrive'); pg.wait_for_timeout(1200); shot('50b-saturn-down'); until("!!wlZone.cur.state().T.land", 15); pg.wait_for_timeout(1150); shot('50c-saturn-hop')
-    until("wlZone.cur.state().done", 30); pg.wait_for_timeout(600); shot('51-saturn-island'); until("wlZone.cur.state().carded", 10); pg.wait_for_timeout(1200); shot('52-saturn-card')
-    T2 = pg.evaluate("wlZone.cur.state().T"); g = lambda k: T.get(k); R['시각(게임 초)'] = T; R['토성 시각(게임 초)'] = T2; R['대사'] = lines
+    T2 = {}
+    if REPLAY: RF.finish(pg, 'space-venus', shot, R, errs)
+    else:
+        R['얼음 배 비행 중 뒷모습(초)'] = round(back, 2); R['토성 도착'] = pg.evaluate("!!(wlZone.cur&&wlZone.cur.spots&&wlZone.cur.spots.dock)"); pg.wait_for_timeout(1500); shot('50-saturn-arrive'); pg.wait_for_timeout(1200); shot('50b-saturn-down'); until("!!wlZone.cur.state().T.land", 15); pg.wait_for_timeout(1150); shot('50c-saturn-hop')
+        until("wlZone.cur.state().done", 30); pg.wait_for_timeout(600); shot('51-saturn-island'); until("wlZone.cur.state().carded", 10); pg.wait_for_timeout(1200); shot('52-saturn-card')
+        T2 = pg.evaluate("wlZone.cur.state().T")
+    g = lambda k: T.get(k); R['시각(게임 초)'] = T; R['토성 시각(게임 초)'] = T2; R['대사'] = lines
     try:
         end = T2.get('free') or T2.get('land')
         R['걸린 시간(초)'] = round(end - g('start'), 1)

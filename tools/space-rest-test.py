@@ -10,19 +10,25 @@ FROM = A[A.index('--from') + 1] if '--from' in A else None
 VW = (390, 844) if PHONE else (1280, 632); TAG = 'phone' if PHONE else 'pc'; W = 'infinite-space'
 READY = 'window.wlZone&&wlZone.cur&&window.wlGame&&wlGame.mission.hero()'
 ORDER = ['rest', 'card', 'toss', 'bye', 'storm']; FL = {'rest': ['rest:met', 'meet:%s:toring' % W], 'card': ['rest:sat'], 'toss': ['secret:%s:saturnfloat' % W], 'bye': ['rest:toss'], 'storm': ['clear:space-saturn']}  # 2026-11-26 ③: 마중 → 쉬기 → 발견 카드 → 고리 던지기 → 배웅 → 붉은 빛
+REPLAY = '--replay' in A; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import replay_flow as RF  # --replay: 장소 고르기로 들어가 끝까지 플레이한 뒤 탐험 지도로(tools/replay_flow.py)
+if REPLAY and not PHONE: VW = (1280, 720)
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'] + (['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] if '--video' in A else [])); VID = '--video' in A; cx = b.new_context(viewport={'width': VW[0], 'height': VW[1]}, device_scale_factor=2, has_touch=PHONE, is_mobile=PHONE, **(dict(record_video_dir=OUT + '/_v', record_video_size={'width': VW[0], 'height': VW[1]}) if VID else {})); pg = cx.new_page(); errs = []
+    b = p.chromium.launch(args=['--mute-audio', '--autoplay-policy=no-user-gesture-required'] + (['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=metal'] if '--video' in A or REPLAY else [])); VID = '--video' in A; cx = b.new_context(viewport={'width': VW[0], 'height': VW[1]}, device_scale_factor=2, has_touch=PHONE, is_mobile=PHONE, **(dict(record_video_dir=OUT + '/_v', record_video_size={'width': VW[0], 'height': VW[1]}) if VID else {})); pg = cx.new_page(); errs = []
     # --voice: 토링 목소리와 말하는 몸짓 재기 — 프레임마다 [실제 초(게임 시계는 프레임이 멈칫하면 덜 흐름), 나오는 목소리 번호, 토링 동작]을 모아 줄마다 시작·길이·몸짓이 겹친 시간·줄 사이 간격을 냄
     if '--voice' in A: cx.add_init_script("(()=>{const L=window.__vp=[];const f=()=>{requestAnimationFrame(f);try{const G=window.wlGame,Z=window.wlZone&&wlZone.cur;if(!G||!Z||!Z.state)return;const s=Z.state();if(!('gg' in s))return;L.push([+(performance.now()/1000).toFixed(3),G.sound.voiceNow().id||'',s.gg||'']);}catch(e){}};f();})()")
     if os.environ.get('WL_INIT'): cx.add_init_script(open(os.path.join(ROOT, os.environ['WL_INIT'])).read())  # 덧붙일 측정 스크립트(tools/frame-probe.js 등)
     pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append('console: ' + m.text[:300]) if m.type == 'error' and '404' not in m.text and 'Failed to load resource' not in m.text else None)
     url = 'http://localhost:8000/?world=infinite-space&zone=space-saturn&notitle&quality=%s%s' % ('mobile' if PHONE else 'high', '' if FROM else '&arrive')
-    pg.goto(url, wait_until='domcontentloaded'); pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")'); pg.reload(wait_until='domcontentloaded'); pg.wait_for_function(READY, timeout=120000); pg.wait_for_timeout(600)
-    flags = ['have:%s:necklace' % W]
-    if FROM:
-        for k in ORDER[:ORDER.index(FROM) + 1]: flags += FL[k]
-    pg.evaluate("(fl)=>{for(const k of fl)wlGame.state.setFlag(k,true);}", flags); pg.wait_for_timeout(300)
-    pg.reload(wait_until='domcontentloaded'); pg.wait_for_function(READY, timeout=120000); T0 = time.time()
+    RR = {}
+    if REPLAY: T0 = RF.enter(pg, 'space-saturn', PHONE, lambda n: pg.screenshot(path=os.path.join(OUT, '%s-%s.png' % (TAG, n))), RR)
+    else:
+        pg.goto(url, wait_until='domcontentloaded'); pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")'); pg.reload(wait_until='domcontentloaded'); pg.wait_for_function(READY, timeout=120000); pg.wait_for_timeout(600)
+        flags = ['have:%s:necklace' % W]
+        if FROM:
+            for k in ORDER[:ORDER.index(FROM) + 1]: flags += FL[k]
+        pg.evaluate("(fl)=>{for(const k of fl)wlGame.state.setFlag(k,true);}", flags); pg.wait_for_timeout(300)
+        pg.reload(wait_until='domcontentloaded'); pg.wait_for_function(READY, timeout=120000); T0 = time.time()
     st = lambda: pg.evaluate('wlZone.cur.state()')
     def shot(n): pg.screenshot(path=os.path.join(OUT, '%s-%s.png' % (TAG, n)))
     def until(js, sec=60):
@@ -108,11 +114,13 @@ with sync_playwright() as p:
         until("wlZone.cur.state().dep==='pull'", 20); shot('05-storm-1-pull')
         for u, n in ((.05, '2-lift'), (.2, '3-down'), (.28, '3-down2'), (.46, '4-side'), (.6, '5a-turn'), (.66, '5b-face'), (.72, '5c-far'), (.8, '5d-in'), (.88, '6-jupiter'), (.95, '7-jupiter'), (.995, '8-jupiter')):
             until('wlZone.cur.state().sailU>=%s' % u, 40); shot('05-storm-%s' % n); draw()
-        until("!!document.getElementById('wlTravelMap')", 20); c0 = pg.evaluate('performance.now()'); pg.wait_for_timeout(1500); shot('06-map'); pg.wait_for_timeout(1300); shot('06-map-2')  # 지도는 약 4초(실제 시간) — 발자국이 찍히는 중간과 다 찍힌 때
-        until("wlZone.cur&&wlZone.cur.name==='붉은 폭풍'", 30); pg.wait_for_timeout(1700); shot('07-jupiter-arrive')
-        until('wlZone.cur.state().carded', 40); pg.wait_for_timeout(1200); shot('07-jupiter-card'); res['붉은 빛 → 목성 카드(초)'] = round(time.time() - ts0, 1)
-        try: res['이동 음악'] = pg.evaluate('(()=>{const l=wlGame.travel.log&&wlGame.travel.log();return l?{resolve:l.resolveAt,land:l.landAt,diff:l.diff,fix:l.fix}:null})()')
-        except Exception: pass
+        if REPLAY: RF.finish(pg, 'space-saturn', shot, RR, errs); res.update(RR)
+        else:
+            until("!!document.getElementById('wlTravelMap')", 20); c0 = pg.evaluate('performance.now()'); pg.wait_for_timeout(1500); shot('06-map'); pg.wait_for_timeout(1300); shot('06-map-2')  # 지도는 약 4초(실제 시간) — 발자국이 찍히는 중간과 다 찍힌 때
+            until("wlZone.cur&&wlZone.cur.name==='붉은 폭풍'", 30); pg.wait_for_timeout(1700); shot('07-jupiter-arrive')
+            until('wlZone.cur.state().carded', 40); pg.wait_for_timeout(1200); shot('07-jupiter-card'); res['붉은 빛 → 목성 카드(초)'] = round(time.time() - ts0, 1)
+            try: res['이동 음악'] = pg.evaluate('(()=>{const l=wlGame.travel.log&&wlGame.travel.log();return l?{resolve:l.resolveAt,land:l.landAt,diff:l.diff,fix:l.fix}:null})()')
+            except Exception: pass
     finally:
         res['전체(실제 초 — 헤드리스는 느림)'] = round(time.time() - T0, 1); res['그리기(찍은 때)'] = draws
         try: res['단계 시각'] = st().get('T')
