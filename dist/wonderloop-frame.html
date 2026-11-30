@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script id="wl-buildcheck">window.WL_SINGLE="29cba8f088";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
+<script id="wl-buildcheck">window.WL_SINGLE="2a3d84006a";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
 <!-- 원더룹 — 시리즈 공통 틀 (개미굴 설정)
-     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 7e4e908, 버전 e98f348932, 2026-11-29)
+     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 c0ddb8a, 버전 f40981191a, 2026-11-30)
      서버 없이 이 파일을 더블클릭하면 열린다. 구조: 맨 끝 시작 스크립트가 아래 text/x-wl-module 칸(원본 경로별 모듈, 코드는 원본 그대로)을
      이어 붙여 실행하고, WL_FILES(data URI)로 그림·목록을 돌려준다. 자세한 것은 시작 스크립트 주석. -->
 <meta charset="utf-8">
@@ -348,8 +348,8 @@ body.wl-world .bar .hint:not(#stats),body:not(.wl-devhead) .bar .hint:not(#stats
 
 
 <script>/* 스테이지 설정 (tools/build-single.js) */
-window.WL_V="e98f348932";
-window.WL_BUILD={"commit":"7e4e908","date":"2026-11-29","stage":"basecamp"};
+window.WL_V="f40981191a";
+window.WL_BUILD={"commit":"c0ddb8a","date":"2026-11-30","stage":"basecamp"};
 window.WL_START_ZONE="basecamp";
 window.WL_REMOTE="https://wonderloop-explorer.github.io/wonderloop-game/"; /* 소리 파일을 받아 올 공개 주소 */
 </script>
@@ -11866,7 +11866,7 @@ G.sound.songs({'mars-bgm-code':MARS_SONG});G.travel.prepare(SPACE.travel); /* �
 probeBgm();
 const pend=RIDE.pending;RIDE.pending=null;let arr=null,started=false;const RUN=5.2; /* 삐삐가 달려오는 빠르기(m/초 — 11m를 약 2초) */
 function update(dt,t){const W=U0();tickSky(G.view.camera,W&&W.position);if(!W)return;const U=W.userData,P=W.position;
-  if(pend&&!started&&G.view.camera){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,dust,quick:!F[K.met], /* 2026-11-17: 첫 방문은 착지 뒤 1초에 조작을 돌려주고(예전 5.6초 두리번), 착지하는 순간 도착 안내·삐삐가 달려오기 시작 → 착지 2~3초 뒤 삐삐가 말을 검 */
+  if(pend&&!started&&G.view.camera){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,dust,long:pend.pick?1.7:0,quick:!F[K.met], /* 2026-11-17: 첫 방문은 착지 뒤 1초에 조작을 돌려주고(예전 5.6초 두리번), 착지하는 순간 도착 안내·삐삐가 달려오기 시작 → 착지 2~3초 뒤 삐삐가 말을 검 */
       /* 2026-11-17 세 번째: 도착 안내 문구와 나레이션은 화면 표시(메뉴·할 일)가 돌아오는 순간 같이(예전엔 발이 닿는 순간 목소리만 먼저 나오고 글은 뒤에 떴다) — 삐삐는 그 나레이션이 끝나고 2초 뒤 */
       onDone:()=>{st.arrDone=true;st.ready=true;if(!REV)G.ui.toast('붉은 화성에 도착했어요! 화성 중력은 지구의 약 38%예요',4.2,'붉은 화성에 도착했어요!'); /* 다시 찾은 탐방: 도착 안내 없음 */if(!F[K.met])st.pipiWait={t:0,q:0};}});}
   if(arr)arr.tick(dt,t);dust.tick(dt);fine.tick(dt,t,P);
@@ -12463,27 +12463,27 @@ export function arrival(o){const {G,root,WL}=o,PL=!!o.plain;const M=PL?null:make
   const head=new THREE.Vector3(),endP=new THREE.Vector3(),ctrl=new THREE.Vector3(),mid=new THREE.Vector3(),away=new THREE.Vector3(fx*9,7,fz*9);
   const st={t:0,phase:'down',y:gy+6,vy:0,bounce:0,cu:null,idle:9,done:false,rel:null};G.travel.note('phase','arrive');
   const DC0=o.downCam||[.85,.38,6.2],SC0=o.standCam||[.75,.28,7],DOWN=[face+DC0[0],DC0[1],DC0[2]]; /* o.downCam·o.standCam [얼굴 기준 방향, 위아래, 거리] */{const C=G.controls.input.cam;if(C){C.yaw=DOWN[0];C.pitch=DOWN[1];C.dist=DOWN[2];st.cu=C.user;}U.riding.snap=true;}
-  const G2=o.grav||3.7;
+  const G2=o.grav||3.7,LG=o.long||0; /* o.long(초 — 2026-11-30): 지도에서 골라 왔을 때 구름 화면이 걷히는 동안 내려오는 모습이 가려지지 않게, 더 높은 데서 그만큼 먼저 내려오기 시작 */
   const own=!o.dust,DU=o.dust||points(root,o.mob?40:70,{map:dustTex(),add:false,size:.42,grav:.5,drag:1.6}),DC=o.dustCols||[[.86,.58,.46],[.93,.7,.56]];
   function puff(n,sp){const x=WL.position.x,z=WL.position.z;for(let i=0;i<n;i++){const a=Math.random()*PI*2,r=Math.random()*.35,v=sp*(.5+Math.random()*.7);
     DU.emit(x+Math.cos(a)*r,gy+.05,z+Math.sin(a)*r,Math.cos(a)*v,.35+Math.random()*.6,Math.sin(a)*v,1.4+Math.random()*1.2,DC[Math.floor(Math.random()*DC.length)]);}}
   function land(k,first){S.v-=k;puff(o.mob?16:28,1.2*Math.min(1,k/5));G.sound.sfx('land',{gain:first?(PL?.6:1.3):1});if(!PL)G.sound.sfx('event-pop',{gain:first?1.15:.6});G.sound.sfx(o.landSfx||'event-dust',{gain:first?1.2:1});}
   G.sound.sfx('event-sparkle',{gain:PL?.6:1});
-  const ur=PL?G.travel.untilResolve():null,PD=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3,PH=5.2;if(PL)G.travel.landIn(PD); /* 둥실 내려오는 시간은 이동 테마 해결 화음까지 남은 시간에 맞춤 */
+  const ur=PL?G.travel.untilResolve():null,PD=(ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3)+LG,PH=5.2+LG*2.4;if(PL)G.travel.landIn(PD); /* 둥실 내려오는 시간은 이동 테마 해결 화음까지 남은 시간에 맞춤 */
   function finish(){st.done=true;U.action='서기';U.at=0;if(M)M.show(false);lockOff(G,WL);G.travel.end();if(o.onDone)o.onDone();}
   function tick(dt,t){if(own)DU.tick(dt);if(st.done)return;st.t+=dt;const T=st.t;
     if(PL){if(st.phase==='down'){const u=Math.min(1,T/PD),e=1-Math.pow(1-u,2.2);st.y=gy+PH*(1-e);WL.position.x=P.x+Math.sin(T*1.3)*.16*(1-u);WL.rotation.y=face+Math.sin(T*.9)*.22*(1-u);
         if(u>=1){st.phase='stand';st.standT=T;st.landT=T;st.y=gy;WL.position.x=P.x;WL.rotation.y=face;U.action='서기';U.at=0;land(2.2,true);G.travel.note('phase','stand');G.travel.mark('land');if(o.onLand)o.onLand();}}}
-    else if(st.phase==='down'){const u=ss(0,1.8,T);head.set(P.x+fx*1.9,gy+11-5*u+Math.sin(T*3)*.08,P.z+fz*1.9);st.y=head.y-2.45;
-      if(T>=1.9||(T>=1.1&&(()=>{const l=G.travel.untilResolve();return l!=null&&l<=Math.sqrt(2*Math.max(0,st.y-gy)/G2)+.03;})())){st.phase='fall';G.travel.note('phase','fall');st.vy=0;U.action='서기';U.at=0;G.sound.sfx('event-whoosh',{gain:.8});st.rel=head.clone();G.react.react('startle',{sound:null});G.travel.landIn(Math.sqrt(2*Math.max(0,st.y-gy)/G2));}}
-    else{if(st.rel){const k=T-1.9;head.copy(st.rel).addScaledVector(away,k*(.5+k*.6));if(k>3){M.show(false);}}
+    else if(st.phase==='down'){const Td=Math.max(0,T-LG),k0=LG?Math.pow(1-Math.min(1,T/LG),1.6):0,u=ss(0,1.8,Td);head.set(P.x+fx*(1.9-7*k0),gy+11-5*u+10*k0+Math.sin(T*3)*.08,P.z+fz*(1.9-7*k0));st.y=head.y-2.45; /* 먼저 내려오는 구간(LG): 뒤쪽 위 하늘에서 비스듬히 */
+      if(Td>=1.9||(Td>=1.1&&(()=>{const l=G.travel.untilResolve();return l!=null&&l<=Math.sqrt(2*Math.max(0,st.y-gy)/G2)+.03;})())){st.phase='fall';G.travel.note('phase','fall');st.vy=0;U.action='서기';U.at=0;G.sound.sfx('event-whoosh',{gain:.8});st.rel=head.clone();G.react.react('startle',{sound:null});G.travel.landIn(Math.sqrt(2*Math.max(0,st.y-gy)/G2));}}
+    else{if(st.rel){const k=T-1.9-LG;head.copy(st.rel).addScaledVector(away,k*(.5+k*.6));if(k>3){M.show(false);}}
       if(st.phase==='fall'||st.phase==='hop'){st.vy-=G2*dt;st.y+=st.vy*dt;if(st.y<=gy){st.y=gy;const v=-st.vy;
           if(st.bounce===0){st.bounce=1;st.phase='hop';G.travel.note('phase','hop');st.vy=2.5;land(v*1.6,true);st.landT=T;G.travel.mark('land');if(o.onLand)o.onLand();}else if(st.bounce===1){st.bounce=2;st.vy=1.05;land(v*1.3);}else{st.phase='stand';G.travel.note('phase','stand');st.standT=T;land(v);}}}}
     if(st.phase==='stand'){const k=T-st.standT;
       if(o.quick){if(k>.2&&!st.r1){st.r1=1;G.react.react(PL?'tilt':'startle');}if(k>1)finish();}
       else{if(k>.9&&!st.r1){st.r1=1;G.react.react('startle');}if(k>2.1&&!st.r2){st.r2=1;G.react.react('tilt');}if(k>3.5&&!st.r3){st.r3=1;U.action='두리번';U.at=0;}if(k>5.6)finish();}}
     WL.position.y=st.y;U.riding&&(U.riding.y=st.y);
-    if(M)M.tick(dt,t,{emit:st.phase==='down'?(o.mob?20:36):(st.rel&&T-1.9<2.5?(o.mob?14:26):0)});}
+    if(M)M.tick(dt,t,{emit:st.phase==='down'?(o.mob?20:36):(st.rel&&T-1.9-LG<2.5?(o.mob?14:26):0)});}
   function late(dt,t){if(st.done)return;const T=st.t;applySquish(WL,S.step(dt,1,180,8));
     if(M){handsMid(WL,mid);if(st.phase==='down'){endP.copy(mid);WL.rotation.z=Math.sin(T*1.7)*.06;ctrl.set(mid.x+fx*1.05,mid.y+.2,mid.z+fz*1.05);}
       else{endP.copy(head);endP.y-=1.9;endP.x-=fx*1.2;endP.z-=fz*1.2;ctrl.copy(head).lerp(endP,.5);ctrl.y+=.3;}
@@ -12714,10 +12714,11 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   const BOATPLAT=[[0,.8,.5],[.82,.64,.5],[-.82,.64,.5],[1.32,.4,.46],[-1.32,.4,.46],[0,.46,.56]].map(([dz,r,top])=>({c:[BOATAT[0],BOATAT[1]+dz,r],get top(){return parked()?top:-9;}}));
   /* 2026-11-27: 원더룹이 얼음 배를 타고 와서 고리 위에 내림(금성에서 타고 온 배 — 지도에서 골라 와도 같음). 배는 쉬는 자리(BOATAT)에 얹히고 그대로 남음 */
   function arrive(W,U){lockOn(G,W);U.action='서기';U.at=0;if(U.setExpr)U.setExpr('반짝 신남');W.rotation.y=PI/2;boat.visible=true;boat.scale.setScalar(1);boat.children[0].material.opacity=1;
-    const ur=G.travel.untilResolve(),D=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3.1;st.arrB={t:0,D,cu:null,idle:9};G.travel.note('phase','arrive');G.travel.landIn(D);ggMode='wave';
-    {const C=G.controls.input.cam;if(C){C.yaw=PI/2-.42+1.5;C.pitch=.36;C.dist=14;st.arrB.cu=C.user;}U.riding.snap=true;}}
+    const ur=G.travel.untilResolve(),FAR=pend&&pend.pick?1:0,D=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3.1+FAR*2.6;st.arrB={t:0,D,cu:null,idle:9,far:FAR}; /* 2026-11-30 지도에서 골라 왔을 때(far): 구름 화면이 걷히는 동안 지나가 버리지 않게 더 멀리서 더 오래 날아오고, 카메라는 이동 연출의 마지막 구도(원더룹 정면 · 뒤에 토성)에서 시작해 옆 위로 돌아 나옴 */G.travel.note('phase','arrive');G.travel.landIn(D);ggMode='wave';
+    {const C=G.controls.input.cam;if(C){C.yaw=FAR?PI/2+.12:PI/2-.42+1.5;C.pitch=FAR?.14:.36;C.dist=FAR?8.5:14;st.arrB.cu=C.user;}U.riding.snap=true;}}
   function tickArrive(dt,t,W,U){const a=st.arrB;if(!a||a.landed)return;a.t+=dt;const u=Math.min(1,a.t/a.D),e=1-Math.pow(1-u,2.2);a.e=e;
-    boat.position.set(lerp(BOATAT[0]-13,BOATAT[0],e),lerp(BY+9,BY,e)+Math.sin(t*1.7)*.05*(1-u),lerp(BOATAT[1]+6,BOATAT[1],e));boat.rotation.set(Math.sin(t*1.3)*.02+.14*(1-e)*Math.sin(t*5),BRY,Math.sin(t*1.1)*.03+.16*(1-e));
+    {const fk=1+.9*(a.far||0);boat.position.set(lerp(BOATAT[0]-13*fk,BOATAT[0],e),lerp(BY+9*fk,BY,e)+Math.sin(t*1.7)*.05*(1-u),lerp(BOATAT[1]+6*fk,BOATAT[1],e));}
+    if(a.far){const C=G.controls.input.cam;if(C&&C.user===a.cu){const s=Math.min(1,Math.max(0,(u-.3)/.6)),q=s*s*(3-2*s);C.yaw=lerp(PI/2+.12,PI/2-.42+1.5,q);C.pitch=lerp(.14,.36,q);C.dist=lerp(8.5,14,q);}} /* 만지면 플레이어 것 */boat.rotation.set(Math.sin(t*1.3)*.02+.14*(1-e)*Math.sin(t*5),BRY,Math.sin(t*1.1)*.03+.16*(1-e));
     boatStand(boat,SEATX,0,W.position);U.riding.y=W.position.y;faceTo(gg.root,W.position.x,W.position.z);
     if(u>=1){a.landed=true;mark('land');G.travel.mark('land');G.sound.sfx('land',{gain:.5});G.sound.sfx('event-pop',{gain:.6});if(!REV)G.ui.toast(T.land,5.2,T.land);
       (async()=>{await wait(.7);G.sound.sfx('jump');const p=W.position;await hop([p.x,p.y,p.z],[HERO[0],0,HERO[1]],.9,(x,y,z)=>{W.position.set(x,y,z);U.riding.y=y;});G.sound.sfx('land',{gain:.5});
@@ -13763,7 +13764,7 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],F=G.stat
     st.fv+=((st.zc&&st.zc.fog?1:0)-st.fv)*Math.min(1,dt*2.6);}
   /* ── 매 프레임 ── */
   function update(dt,t){const W=U0();if(!W)return;const U=W.userData,P=W.position,cam=G.view.camera;
-    mark('start');if(pend&&!started){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,quick:true,plain:true,dustCols:[[.93,.86,1],[.86,.78,.96],[.98,.94,1]],landSfx:'cloud-poof',onDone:()=>{st.arrDone=true;mark('land');if(!REV)G.ui.toast(T.n0,3.2,T.n0); /* 다시 찾은 탐방: 도착 안내 없음 */}});}
+    mark('start');if(pend&&!started){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,long:pend.pick?1.3:0,quick:true,plain:true,dustCols:[[.93,.86,1],[.86,.78,.96],[.98,.94,1]],landSfx:'cloud-poof',onDone:()=>{st.arrDone=true;mark('land');if(!REV)G.ui.toast(T.n0,3.2,T.n0); /* 다시 찾은 탐방: 도착 안내 없음 */}});}
     if(arr)arr.tick(dt,t);puffs.tick(dt);tickCarry(dt);if(st.depTick)st.depTick(dt);if(st.ride)rideTick(dt,t,W,U);
     breath.tick(G.clock.t,G.view.camera);if(st.flick!=null){const q=G.clock.t-st.flick,k=ss(.25,.7,q);cake.flames.scale.set(1+.35*k*Math.sin(q*37),1-.4*ss(.45,1,q)+.14*k*Math.sin(q*29),1);cake.flames.rotation.z=.22*k*Math.sin(q*23);}
     windMesh.tick(t);st.wk=(st.wk||0)+((st.ride?1:0)-(st.wk||0))*Math.min(1,dt*2);st.wt=(st.wt==null?t:st.wt)+dt*(1+2.4*st.wk);wisps.tick(st.wt,P.x,P.z,P.y,st.wk);wisps.me.visible=!st.hid;wisps.mat.opacity=Math.min(1,.25+.55*Math.min(1,st.fog[1]/30)+.3*st.wk);cands.forEach((c,i)=>{c.visible=candOn[i]&&!st.hid&&Math.hypot(P.x-c.position.x,P.z-c.position.z)<st.fog[1]+8+(st.wk||0)*48;if(c.visible){c.rotation.y=t*1.6+i;c.position.copy(candAt[i]);c.position.y+=Math.sin(t*2+i*2)*.15;if(st.ride&&st.ride.pre>=9){const d=Math.hypot(P.x-candAt[i].x,P.y+.7-candAt[i].y,P.z-candAt[i].z),mk=.2*ss(CATCH+1,CATCH+.1,d);c.position.x+=(P.x-c.position.x)*mk;c.position.y+=(P.y+.7-c.position.y)*mk;c.position.z+=(P.z-c.position.z)*mk;} /* 잡히는 범위 바로 바깥 1m 안까지 왔을 때만 원더룹 쪽으로 약하게 끌려옴(아슬아슬하게 스칠 때 도와줌) */if(Math.random()<dt*2.5)puffs.emit(c.position.x,c.position.y+.4,c.position.z,(Math.random()-.5)*.5,.5,(Math.random()-.5)*.5,.9,[1,.9,.5]);}});
