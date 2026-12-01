@@ -49,7 +49,7 @@ const THROW=[2.8,-2.0],PEGS=[[0,-2.2],[-2.4,-2.6],[-4.9,-2.4]],PEGH=1.15,GTOSS=[
 /* 앉는 얼음 조각 */
 const SLAB=[1.0,3.7],STOP=.32,HS=[1.3,3.05],GS=[1.3,4.45],REST=114.8,BOATAT=[1.3,3.75],BRY=PI/2,SEATX=.7; /* 2026-11-26 ③: 쉬는 자리 = 토링의 얼음 배(섬 북쪽에 얹힘 — 예전 얼음 조각 자리, 배의 긴 쪽이 남북). 원더룹은 배 좌표 +SEATX, 토링은 −SEATX에 앉음(= 예전 HS·GS 자리 — 카메라 키 그대로) */
 const TITAN=[-250,270,640],TITAN_R=62; /* 가장 큰 달 타이탄(주황 안개 공) — 토성 남쪽 하늘 */
-const AFTER=[[-.3,1.3],[-.3,-.5]],BYEH=[-.4,1.5],GGB=[-2.5,-.1] /* 2026-11-27: 배웅하는 토링은 원더룹(붉은 빛이 내려오는 자리)에서 2.6m — 빛기둥과 겹쳐 보이지 않게(예전 1.25m) */,PORT=[-3.6,1.6],REVG=[-1.0,-1.5]; /* 다시 찾은 탐방: 배(북쪽 BOATAT)에서 내린 자리 HERO · 토링 REVG(남서쪽 — 도착 카메라(동쪽)에서 보면 원더룹 너머 오른쪽, 얼굴이 카메라 쪽) · 붉은 빛 PORT(북서쪽 — 토링과 4.0m, 내린 자리와 4.1m, 화면에서는 왼쪽 뒤) 셋이 서로 떨어져 있음 */ /* 끝낸 뒤 다시 왔을 때 붉은 빛이 기다리는 자리(시작 자리에서 약 2.7m) */
+const ARRC={l:[11.5,2.8,8.2],p:[-.6,3.4,-11.5],open:1.4},AFTER=[[-.3,1.3],[-.3,-.5]],BYEH=[-.4,1.5],GGB=[-2.5,-.1] /* 2026-11-27: 배웅하는 토링은 원더룹(붉은 빛이 내려오는 자리)에서 2.6m — 빛기둥과 겹쳐 보이지 않게(예전 1.25m) */,PORT=[-3.6,1.6],REVG=[-1.0,-1.5]; /* 다시 찾은 탐방: 배(북쪽 BOATAT)에서 내린 자리 HERO · 토링 REVG(남서쪽 — 도착 카메라(동쪽)에서 보면 원더룹 너머 오른쪽, 얼굴이 카메라 쪽) · 붉은 빛 PORT(북서쪽 — 토링과 4.0m, 내린 자리와 4.1m, 화면에서는 왼쪽 뒤) 셋이 서로 떨어져 있음 */ /* 끝낸 뒤 다시 왔을 때 붉은 빛이 기다리는 자리(시작 자리에서 약 2.7m) */
 const ENC_D=new THREE.Vector3(-Math.cos(.17)*Math.cos(.74),Math.sin(.17),-Math.cos(.17)*Math.sin(.74)),ENC_R=30,ENC_DIST=1050,ENC_PD=new THREE.Vector3(.34,.86,-.2).normalize(); /* 엔켈라두스: 토성 오른쪽(북서) 하늘 낮게 · 분수가 뿜는 방향 */
 const STORM_VEIL={blobs:['#f2b08e','#e98a6c','#f6c9a6','#dd6f58','#f0a07e'],bg:['#eca486','#de7a62'],fade:'rgba(236,150,120,0)',tiles:[[255,226,196],[196,84,62]],dots:['255,236,214','226,110,84','246,176,140']};
 const PLAY_SONG={name:'토성 고리 던지기(임시)',bpm:132,lead:'celesta',noVary:true, /* 지금은 금성 놀이 곡과 같은 가락 — assets/audio/saturn-play.mp3을 넣으면 그 곡 */
@@ -157,7 +157,13 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   /* 얼음 섬(위가 평평한 얼음 덩어리 — 각진 면) + 가장자리 얼음 뿔 + 고리의 얼음 조각 띠 */
   const SPK=[]; /* 둘레 큰 얼음 뿔(2026-11-27): 정점에 조각 번호 — 카메라와 원더룹 사이에 낀 그 뿔만 점무늬로 흐려짐(game/occlude pieces always, 그리기 0 추가) */
   const L=[],ICE=['#dcecfb','#cfe4f8','#eaf4ff','#c2d9f2','#f4efdc'];
-  {const g=new THREE.CylinderGeometry(8.6,6.4,2.2,11,1).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+Math.sin(x*1.7+z*2.3)*.05;p.setXYZ(i,x*k,y>0?0:y-1.1+Math.sin(x*.9)*.4,z*k);}g.computeVertexNormals();L.push([g,'#e6f1fc']);}
+  {const g=new THREE.CylinderGeometry(8.6,6.4,2.2,11,1).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+Math.sin(x*1.7+z*2.3)*.05;p.setXYZ(i,x*k,y>0?0:y-1.1+Math.sin(x*.9)*.4,z*k);}g.computeVertexNormals();L.push([g,'#cddef2']);}
+  /* 2026-12-01 섬 윗면 결: 한 가지 색 평면이라 휴대폰(그림자 없음)에서 화면 아래가 질감 없는 흰 면이었다 → 옅은 하늘빛 얼음 판 조각(각진 납작 판 — 높이 1~3cm)을 깔고 가장자리에 작은 얼음 가시. 섬과 한 덩어리(그리기 0 추가), 난수는 쓰지 않음(자리로 정한 값 — 예전 난수 순서 그대로) */
+  {const hh=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.floor(v);},PT=['#b5cdea','#e6f0fb','#a8c3e6','#d6e5f6','#bfd5ee','#eef4fc'];
+    for(let i=0;i<34;i++){const a=hh(i,1)*PI*2,d=7.6*Math.sqrt(hh(i,2)),r=.7+1.5*hh(i,3),n=5+Math.floor(hh(i,4)*3);
+      L.push([new THREE.CylinderGeometry(r,r*1.04,.02,n,1).applyMatrix4(M4([Math.cos(a)*d,.004+.012*hh(i,5),Math.sin(a)*d],[0,hh(i,6)*3,0],[1,1,.55+.4*hh(i,7)])),PT[i%6]]);}
+    for(let i=0;i<16;i++){const a=hh(i,11)*PI*2,d=5.9+1.7*hh(i,12),x=Math.cos(a)*d,z=Math.sin(a)*d,h=.18+.3*hh(i,13);if(Math.hypot(x-BOATAT[0],z-BOATAT[1])<2.6||Math.hypot(x-PORT[0],z-PORT[1])<1.6||Math.hypot(x-DOCKB[0],z-DOCKB[1])<1.6)continue;
+      L.push([new THREE.ConeGeometry(.09+.08*hh(i,14),h,4).applyMatrix4(M4([x,h/2-.02,z],[.25*(hh(i,15)-.5),hh(i,16)*3,.25*(hh(i,17)-.5)])),ICE[i%4]]);}}
   for(let i=0;i<9;i++){const a=i/9*PI*2+RR(-.2,.2),r=8.0+RR(-.3,.3),h=RR(.9,2.4),x=Math.cos(a)*r,z=Math.sin(a)*r;if(Math.hypot(x-7.8,z)<4.6||Math.hypot(x+7.8,z)<3.6)continue; /* 카메라 쪽(동쪽)과 배가 내려오는 쪽은 비움 */{const cg=new THREE.ConeGeometry(RR(.35,.7),h,5).applyMatrix4(M4([x,h/2-.1,z],[RR(-.2,.2),RR(0,3),RR(-.2,.2)]));SPK.push([x,z,h]);cg.userData.pc=SPK.length;L.push([cg,ICE[i%4]]);}obstacles.push({c:[x,z,.6]});}
   /* 가까운 얼음 들판: 고리 면 높이에 납작하게 깔린 작은 얼음 조각(섬 둘레 12~75m — 섬과 한 덩어리) */
   for(let i=0,n=MOB?80:130;i<n;i++){const a=RR(0,PI*2),d=12+63*Math.pow(R0(),1.5),r=RR(.18,.75);L.push([new THREE.IcosahedronGeometry(r,0).applyMatrix4(M4([Math.cos(a)*d,-.95+RR(-.12,.2),Math.sin(a)*d],[RR(0,3),RR(0,3),RR(0,3)],[1,RR(.3,.6),1])),ICE[i%5]]);}
@@ -208,9 +214,16 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
     {const fk=1+.9*(a.far||0);boat.position.set(lerp(BOATAT[0]-13*fk,BOATAT[0],e),lerp(BY+9*fk,BY,e)+Math.sin(t*1.7)*.05*(1-u),lerp(BOATAT[1]+6*fk,BOATAT[1],e));}
     if(a.far){const C=G.controls.input.cam;if(C&&C.user===a.cu){const s=Math.min(1,Math.max(0,(u-.3)/.6)),q=s*s*(3-2*s);C.yaw=lerp(PI/2+.12,PI/2-.42+1.5,q);C.pitch=lerp(.14,.36,q);C.dist=lerp(8.5,14,q);}} /* 만지면 플레이어 것 */boat.rotation.set(Math.sin(t*1.3)*.02+.14*(1-e)*Math.sin(t*5),BRY,Math.sin(t*1.1)*.03+.16*(1-e));
     boatStand(boat,SEATX,0,W.position);U.riding.y=W.position.y;faceTo(gg.root,W.position.x,W.position.z);
+    /* 2026-12-01 기다리는 토링이 보이게: 배가 닿기 약 3초 전부터(순서대로 와서 도착이 짧으면 처음부터) 카메라가 섬 쪽으로 — 손 흔드는 토링과 다가오는 배가 한 화면에.
+       가로 화면은 북동쪽에서(둘 다 얼굴·뒤에 토성), 세로 화면은 폭이 좁아 토링 뒤 남동쪽에서 깊이로(앞에 토링 · 그 너머 위에서 내려오는 배) — 토링은 몸을 카메라 쪽으로 열어 옆얼굴. 만지면 플레이어 것 */
+    {const rem=a.D-a.t,cam=G.view.camera,pt=cam&&cam.aspect<1;
+      if(!a.camOn&&!a.camLost&&rem<=3.05){const C=G.controls.input.cam;if(!a.far||!C||C.user===a.cu){a.camOn=true;a.camFn=()=>{const b=boat.position,T=gg.root.position,k=Math.min(1,(a.ct||0)/1.2),w=.46+.1*k;
+            if(pt)return {at:[lerp(T.x,b.x,w),lerp(gg.head*.7,b.y+.9,w)+.2,lerp(T.z,b.z,w)],from:[T.x+ARRC.p[0],ARRC.p[1],T.z+ARRC.p[2]]};
+            return {at:[lerp(T.x,b.x,w),lerp(gg.head*.6,b.y+.8,w),lerp(T.z,b.z,w)],from:ARRC.l};};G.view.hold(a.camFn);}}
+      if(a.camOn){a.ct=(a.ct||0)+dt;if(!G.view.req||G.view.req.fn!==a.camFn){a.camOn=false;a.camLost=true;}else if(pt){const T=gg.root.position;gg.root.rotation.y-=ARRC.open*Math.min(1,a.ct/.6);}}}
     if(u>=1){a.landed=true;mark('land');G.travel.mark('land');G.sound.sfx('land',{gain:.5});G.sound.sfx('event-pop',{gain:.6});if(!REV)G.ui.toast(T.land,5.2,T.land);
       (async()=>{await wait(.7);G.sound.sfx('jump');const p=W.position;await hop([p.x,p.y,p.z],[HERO[0],0,HERO[1]],.9,(x,y,z)=>{W.position.set(x,y,z);U.riding.y=y;});G.sound.sfx('land',{gain:.5});
-        st.arrB=null;lockOff(G,W);W.scale.set(1,1,1);G.travel.end();ggMode='idle';mark('free');if(REV){{const q=gg.root.position,c=G.view.camera.position,a=Math.atan2(q.x-W.position.x,q.z-W.position.z),cc=Math.atan2(c.x-W.position.x,c.z-W.position.z);W.rotation.y=a+Math.atan2(Math.sin(cc-a),Math.cos(cc-a))*.45;} /* 토링 쪽으로 몸을 돌림(얼굴은 카메라에 3/4) */greet();await wait(1.2);st.done=true;return;}await wait(3.2);st.done=true;})();}}
+        if(a.camOn&&G.view.req&&G.view.req.fn===a.camFn)G.view.hold(null);{const C=G.controls.input.cam,cm=G.view.camera;if(C&&cm&&cm.aspect<1&&C.user===a.cu){C.yaw=PI/2+.75;C.pitch=.2;C.dist=8;}} /* 세로 화면: 내린 뒤 따라가기 카메라를 낮고 가깝게(높이서 멀리 내려다보면 흰 섬이 화면 아래 절반을 덮었다) */st.arrB=null;lockOff(G,W);W.scale.set(1,1,1);G.travel.end();ggMode='idle';mark('free');if(REV){{const q=gg.root.position,c=G.view.camera.position,a=Math.atan2(q.x-W.position.x,q.z-W.position.z),cc=Math.atan2(c.x-W.position.x,c.z-W.position.z);W.rotation.y=a+Math.atan2(Math.sin(cc-a),Math.cos(cc-a))*.45;} /* 토링 쪽으로 몸을 돌림(얼굴은 카메라에 3/4) */greet();await wait(1.2);st.done=true;return;}await wait(3.2);st.done=true;})();}}
   /* 다시 찾은 탐방: 토링이 원더룹 쪽으로 돌아서 손을 흔들며 머리 위 말풍선(목소리 없음) */
   function greet(){if(st.greeted)return;st.greeted=true;st.greetT=G.clock.t;ggMode='wave'; /* 2026-11-27: 글자 말풍선은 띄우지 않음(사용자 요청 — '…'로 말을 걸면 나오는 말) */G.core.wait(2.6).then(()=>{if(ggMode==='wave'&&!st.dep)ggMode='idle';});}
   /* ── 거꾸리 첫 대사 둘 ── */

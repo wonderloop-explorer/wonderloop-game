@@ -167,7 +167,7 @@ function frame(now){rafOn=false;if(paused)return;
   VS.cnt=(VS.cnt||0)+(dr>0&&dr<200?(dr>VS.v*1.6?Math.round(dr/VS.v):1):99); // 지난 그리기 뒤 화면 갱신 몇 번 — 콜백 하나 = 갱신 하나(간격이 1.6배 넘을 때만 건너뛴 갱신을 셈) → 타임스탬프가 몇 ms 흔들려도 개수는 그대로
   const id=idle(now),ms=id?IDLE_MS():(FPS60.on?1000/60:FRAME_MS),N=Math.max(1,Math.round(ms/VS.v));if(VS.cnt<N){schedule();return;}VS.cnt=0;
   const L=frameLog,i=L.n%240;L.iv[i]=lastFrame>0&&now-lastFrame<1000?now-lastFrame:0;L.idle[i]=id?1:0;L.n++;
-  lastFrame=now;frameNow=now;const w0=performance.now();tick();L.dt[i]=ui.lastDt||0;markMotion(now);perfTick(now,performance.now()-w0);}
+  lastFrame=now;frameNow=now;const w0=performance.now();tick();L.dt[i]=ui.lastDt||0;markMotion(now);{const d0=PERF.dyn;perfTick(now,performance.now()-w0);if(PERF.dyn!==d0&&!GAME.travel.covering()){try{renderFrame();}catch(e){}}}} /* 2026-12-01: 동적 해상도가 바뀌면 캔버스가 지워진다 — 그리기가 끝난 뒤에 바뀌어 다음 그리기(휴대폰 1/30초 뒤)까지 빈 화면(페이지 바탕)이 한 번 번쩍였다 → 바뀐 그 자리에서 바로 다시 그림 */
 window.wlFrameLog={log:frameLog,vs:VS,fps60:FPS60,target:()=>idle(performance.now())?IDLE_MS():(FPS60.on?1000/60:(FRAME_MS||VS.v))};
 /* ?debug 프레임 간격 기록(2026-11-05): 그린 프레임마다 간격(ms)을 막대로 — 초록 목표 ±1.5ms, 노랑 그보다 김, 파랑 쉬는 20프레임. 아래 줄에 화면 갱신(Hz)·몇 번에 한 번·평균·흔들림(표준편차)·최소/최대·벗어난 비율.
    '60프레임으로 보기'는 휴대폰 단계에서도 60프레임(30과 비교용, 이 기기 이 탭에서만) */

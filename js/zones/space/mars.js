@@ -555,7 +555,7 @@ G.sound.songs({'mars-bgm-code':MARS_SONG});G.travel.prepare(SPACE.travel); /* �
 probeBgm();
 const pend=RIDE.pending;RIDE.pending=null;let arr=null,started=false;const RUN=5.2; /* 삐삐가 달려오는 빠르기(m/초 — 11m를 약 2초) */
 function update(dt,t){const W=U0();tickSky(G.view.camera,W&&W.position);if(!W)return;const U=W.userData,P=W.position;
-  if(pend&&!started&&G.view.camera){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,dust,long:pend.pick?1.7:0,quick:!F[K.met], /* 2026-11-17: 첫 방문은 착지 뒤 1초에 조작을 돌려주고(예전 5.6초 두리번), 착지하는 순간 도착 안내·삐삐가 달려오기 시작 → 착지 2~3초 뒤 삐삐가 말을 검 */
+  if(pend&&!started&&G.view.camera){started=true;arr=arrival({G,root,WL:W,groundY,mob:MOB,dust,long:pend.pick?1.7:0,downCam:G.view.camera.aspect<1?[.34,.34,6.2]:undefined, /* 2026-12-01 세로 화면: 별똥별이 왼쪽 밖으로 잘렸다(별은 원더룹 앞 1.9m — 옆에서 보면 화면 폭을 넘음) → 더 정면에서 봐 별이 원더룹 머리 위 옆에 */quick:!F[K.met], /* 2026-11-17: 첫 방문은 착지 뒤 1초에 조작을 돌려주고(예전 5.6초 두리번), 착지하는 순간 도착 안내·삐삐가 달려오기 시작 → 착지 2~3초 뒤 삐삐가 말을 검 */
       /* 2026-11-17 세 번째: 도착 안내 문구와 나레이션은 화면 표시(메뉴·할 일)가 돌아오는 순간 같이(예전엔 발이 닿는 순간 목소리만 먼저 나오고 글은 뒤에 떴다) — 삐삐는 그 나레이션이 끝나고 2초 뒤 */
       onDone:()=>{st.arrDone=true;st.ready=true;if(!REV)G.ui.toast('붉은 화성에 도착했어요! 화성 중력은 지구의 약 38%예요',4.2,'붉은 화성에 도착했어요!'); /* 다시 찾은 탐방: 도착 안내 없음 */if(!F[K.met])st.pipiWait={t:0,q:0};}});}
   if(arr)arr.tick(dt,t);dust.tick(dt);fine.tick(dt,t,P);

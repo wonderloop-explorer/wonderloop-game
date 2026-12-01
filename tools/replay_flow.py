@@ -13,7 +13,7 @@ NAMES = {'space-garden': '회색 정원', 'space-mars': '붉은 모래 언덕', 
 COUNT = "(()=>{const S=wlGame.state,sh=S.shown();return {finds:Object.keys(sh).filter(k=>k.startsWith('secret:')).length,friends:Object.keys(sh).filter(k=>k.startsWith('meet:')).length,items:Object.keys(sh).filter(k=>k.startsWith('item:')||k.startsWith('have:')).length,done:!!sh['done:%s'],replay:S.replayZone()};})()" % W
 WANT = {'finds': 9, 'friends': 8, 'items': 3, 'done': True}
 
-def enter(pg, zone, phone, shot, R, port='8000'):
+def enter(pg, zone, phone, shot, R, port='8000', shots=True):
     """다 끝낸 저장 → 시작 화면 → 장소 고르기 → zone. 구역이 바뀐 뒤 도착 장면을 0.9초 간격으로 다섯 장."""
     u = 'http://localhost:%s/?world=%s&devopen=0%s%s' % (port, W, '&quality=mobile' if phone else '', os.environ.get('WL_Q', ''))
     pg.goto(u, wait_until='domcontentloaded', timeout=90000); pg.evaluate('localStorage.clear();sessionStorage.clear();localStorage.setItem("wl-help-seen","1")')
@@ -22,9 +22,14 @@ def enter(pg, zone, phone, shot, R, port='8000'):
     R['시작 화면 단추'] = pg.evaluate("[...document.querySelectorAll('#wlTitle button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())"); R['시작 전 모은 것'] = pg.evaluate(COUNT)
     pg.evaluate("[...document.querySelectorAll('#wlTitle button')].find(b=>b.textContent.includes('장소 고르기')).click()"); pg.wait_for_selector('#wlPlaces', timeout=10000); pg.wait_for_timeout(500); shot('replay-map-pick')
     pg.evaluate("(n)=>{[...document.querySelectorAll('#wlPlaces button.pl')].find(b=>b.querySelector('.nm').textContent===n).click();}", NAMES[zone])
-    pg.wait_for_function("window.wlZone&&wlZone.cur&&wlZone.cur.root.name==='zone:%s'&&wlGame.mission.hero()" % zone, timeout=60000); t0 = time.time()
+    try: pg.wait_for_function("window.wlZone&&wlZone.cur&&wlZone.cur.root.name==='zone:%s'&&wlGame.mission.hero()" % zone, timeout=60000)
+    except Exception:  # 드물게(2026-12-01 약 90번에 4번, 원인 못 찾음) 구역이 안 바뀐 채 시간 초과 — 그때 화면 상태를 남김
+        try: print('장소 고르기 뒤 구역이 안 바뀜:', pg.evaluate("JSON.stringify({zone:wlZone.cur&&wlZone.cur.root.name,places:!!document.getElementById('wlPlaces'),title:!!document.querySelector('#wlTitle'),veil:!!document.getElementById('wlDustVeil'),replay:wlGame.state.replayZone(),toast:(document.getElementById('wlToast')||{}).textContent})")); shot('replay-enter-fail')
+        except Exception: pass
+        raise
+    t0 = time.time()
     R['다시 플레이 구역'] = pg.evaluate('wlGame.state.replayZone()'); R['끝냄 깃발 꺼짐'] = not pg.evaluate("!!wlGame.state.flags['clear:%s']" % zone)
-    for i, t in enumerate((1.0, 1.9, 2.8, 3.7, 4.6)):
+    for i, t in enumerate((1.0, 1.9, 2.8, 3.7, 4.6) if shots else ()):
         pg.wait_for_timeout(max(0, int((t - (time.time() - t0)) * 1000))); shot('replay-arrive-%d' % (i + 1))
     return t0
 
