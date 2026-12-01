@@ -49,7 +49,7 @@ const THROW=[2.8,-2.0],PEGS=[[0,-2.2],[-2.4,-2.6],[-4.9,-2.4]],PEGH=1.15,GTOSS=[
 /* 앉는 얼음 조각 */
 const SLAB=[1.0,3.7],STOP=.32,HS=[1.3,3.05],GS=[1.3,4.45],REST=114.8,BOATAT=[1.3,3.75],BRY=PI/2,SEATX=.7; /* 2026-11-26 ③: 쉬는 자리 = 토링의 얼음 배(섬 북쪽에 얹힘 — 예전 얼음 조각 자리, 배의 긴 쪽이 남북). 원더룹은 배 좌표 +SEATX, 토링은 −SEATX에 앉음(= 예전 HS·GS 자리 — 카메라 키 그대로) */
 const TITAN=[-250,270,640],TITAN_R=62; /* 가장 큰 달 타이탄(주황 안개 공) — 토성 남쪽 하늘 */
-const ARRC={l:[11.5,2.8,8.2],p:[-.6,3.4,-11.5],open:1.4},AFTER=[[-.3,1.3],[-.3,-.5]],BYEH=[-.4,1.5],GGB=[-2.5,-.1] /* 2026-11-27: 배웅하는 토링은 원더룹(붉은 빛이 내려오는 자리)에서 2.6m — 빛기둥과 겹쳐 보이지 않게(예전 1.25m) */,PORT=[-3.6,1.6],REVG=[-1.0,-1.5]; /* 다시 찾은 탐방: 배(북쪽 BOATAT)에서 내린 자리 HERO · 토링 REVG(남서쪽 — 도착 카메라(동쪽)에서 보면 원더룹 너머 오른쪽, 얼굴이 카메라 쪽) · 붉은 빛 PORT(북서쪽 — 토링과 4.0m, 내린 자리와 4.1m, 화면에서는 왼쪽 뒤) 셋이 서로 떨어져 있음 */ /* 끝낸 뒤 다시 왔을 때 붉은 빛이 기다리는 자리(시작 자리에서 약 2.7m) */
+const ARRC={l:[11.5,2.8,8.2],p:[0,3.0,-8],face:.38},AFTER=[[-.3,1.3],[-.3,-.5]],BYEH=[-.4,1.5],GGB=[-2.5,-.1] /* 2026-11-27: 배웅하는 토링은 원더룹(붉은 빛이 내려오는 자리)에서 2.6m — 빛기둥과 겹쳐 보이지 않게(예전 1.25m) */,PORT=[-3.6,1.6],REVG=[-1.0,-1.5]; /* 다시 찾은 탐방: 배(북쪽 BOATAT)에서 내린 자리 HERO · 토링 REVG(남서쪽 — 도착 카메라(동쪽)에서 보면 원더룹 너머 오른쪽, 얼굴이 카메라 쪽) · 붉은 빛 PORT(북서쪽 — 토링과 4.0m, 내린 자리와 4.1m, 화면에서는 왼쪽 뒤) 셋이 서로 떨어져 있음 */ /* 끝낸 뒤 다시 왔을 때 붉은 빛이 기다리는 자리(시작 자리에서 약 2.7m) */
 const ENC_D=new THREE.Vector3(-Math.cos(.17)*Math.cos(.74),Math.sin(.17),-Math.cos(.17)*Math.sin(.74)),ENC_R=30,ENC_DIST=1050,ENC_PD=new THREE.Vector3(.34,.86,-.2).normalize(); /* 엔켈라두스: 토성 오른쪽(북서) 하늘 낮게 · 분수가 뿜는 방향 */
 const STORM_VEIL={blobs:['#f2b08e','#e98a6c','#f6c9a6','#dd6f58','#f0a07e'],bg:['#eca486','#de7a62'],fade:'rgba(236,150,120,0)',tiles:[[255,226,196],[196,84,62]],dots:['255,236,214','226,110,84','246,176,140']};
 const PLAY_SONG={name:'토성 고리 던지기(임시)',bpm:132,lead:'celesta',noVary:true, /* 지금은 금성 놀이 곡과 같은 가락 — assets/audio/saturn-play.mp3을 넣으면 그 곡 */
@@ -207,6 +207,9 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
   const parked=()=>boat.visible&&Math.abs(boat.position.x-BOATAT[0])<.05&&Math.abs(boat.position.z-BOATAT[1])<.05&&Math.abs(boat.position.y-BY)<.05&&boat.scale.x>.95;
   const BOATPLAT=[[0,.8,.5],[.82,.64,.5],[-.82,.64,.5],[1.32,.4,.46],[-1.32,.4,.46],[0,.46,.56]].map(([dz,r,top])=>({c:[BOATAT[0],BOATAT[1]+dz,r],get top(){return parked()?top:-9;}}));
   /* 2026-11-27: 원더룹이 얼음 배를 타고 와서 고리 위에 내림(금성에서 타고 온 배 — 지도에서 골라 와도 같음). 배는 쉬는 자리(BOATAT)에 얹히고 그대로 남음 */
+  /* 둘이 마주 보되 몸을 카메라 쪽으로 0.7라디안 엶(대화 카메라의 '둘 다 얼굴' 규칙 — game/dialog tickFace pair.both와 같은 값) */
+  function openPair(W){const cam=G.view.camera,fn=st.meetFn,c=fn&&fn(),cx=c?c.from[0]:cam.position.x,cz=c?c.from[2]:cam.position.z;
+    for(const [o,q] of [[W,gg.root],[gg.root,W]]){const base=Math.atan2(q.position.x-o.position.x,q.position.z-o.position.z),ac=Math.atan2(cx-o.position.x,cz-o.position.z),d=Math.atan2(Math.sin(ac-base),Math.cos(ac-base));o.rotation.y=base+Math.sign(d)*Math.min(.7,Math.abs(d));}}
   function arrive(W,U){lockOn(G,W);U.action='서기';U.at=0;if(U.setExpr)U.setExpr('반짝 신남');W.rotation.y=PI/2;boat.visible=true;boat.scale.setScalar(1);boat.children[0].material.opacity=1;
     const ur=G.travel.untilResolve(),FAR=pend&&pend.pick?1:0,D=ur!=null&&isFinite(ur)&&ur>0?Math.min(4.4,Math.max(2.2,ur)):3.1+FAR*2.6;st.arrB={t:0,D,cu:null,idle:9,far:FAR}; /* 2026-11-30 지도에서 골라 왔을 때(far): 구름 화면이 걷히는 동안 지나가 버리지 않게 더 멀리서 더 오래 날아오고, 카메라는 이동 연출의 마지막 구도(원더룹 정면 · 뒤에 토성)에서 시작해 옆 위로 돌아 나옴 */G.travel.note('phase','arrive');G.travel.landIn(D);ggMode='wave';
     {const C=G.controls.input.cam;if(C){C.yaw=FAR?PI/2+.12:PI/2-.42+1.5;C.pitch=FAR?.14:.36;C.dist=FAR?8.5:14;st.arrB.cu=C.user;}U.riding.snap=true;}}
@@ -220,17 +223,22 @@ export function build({root}){const st0={};const MOB=QUALITY.tier==='mobile',kee
       if(!a.camOn&&!a.camLost&&rem<=3.05){const C=G.controls.input.cam;if(!a.far||!C||C.user===a.cu){a.camOn=true;a.camFn=()=>{const b=boat.position,T=gg.root.position,k=Math.min(1,(a.ct||0)/1.2),w=.46+.1*k;
             if(pt)return {at:[lerp(T.x,b.x,w),lerp(gg.head*.7,b.y+.9,w)+.2,lerp(T.z,b.z,w)],from:[T.x+ARRC.p[0],ARRC.p[1],T.z+ARRC.p[2]]};
             return {at:[lerp(T.x,b.x,w),lerp(gg.head*.6,b.y+.8,w),lerp(T.z,b.z,w)],from:ARRC.l};};G.view.hold(a.camFn);}}
-      if(a.camOn){a.ct=(a.ct||0)+dt;if(!G.view.req||G.view.req.fn!==a.camFn){a.camOn=false;a.camLost=true;}else if(pt){const T=gg.root.position;gg.root.rotation.y-=ARRC.open*Math.min(1,a.ct/.6);}}}
+      if(a.camOn){a.ct=(a.ct||0)+dt;if(!G.view.req||G.view.req.fn!==a.camFn){a.camOn=false;a.camLost=true;}else if(pt){/* 세로 화면(2026-12-01 두 번째): 카메라·토링·배가 한 줄이라 배를 똑바로 보면 뒷모습 — 토링은 배가 오는 쪽 옆으로 서서 얼굴을 카메라 쪽으로 조금 연다(얼굴·카메라 내적 ARRC.face — 화면에서는 아래의 토링이 위쪽 하늘의 배 쪽을 보는 3/4 옆얼굴) */
+          const T=gg.root.position,b=boat.position,ac=Math.atan2(cam.position.x-T.x,cam.position.z-T.z),q=Math.acos(ARRC.face),ab=Math.atan2(b.x-T.x,b.z-T.z),d1=Math.cos(ac+q-ab),d2=Math.cos(ac-q-ab);
+          if(a.sgn==null)a.sgn=d1>=d2?1:-1;{const hw=Math.atan2(T.x-W.position.x,T.z-W.position.z),hc=a.hy==null?W.rotation.y:a.hy;a.hy=hc+Math.atan2(Math.sin(hw-hc),Math.cos(hw-hc))*Math.min(1,dt*3);W.rotation.y=a.hy;} /* 원더룹은 기다리는 토링 쪽을 봄(= 카메라 쪽 — 얼굴이 보임) */const want=ac+a.sgn*q,cur=a.gy==null?gg.root.rotation.y:a.gy,k=Math.min(1,dt*6);a.gy=cur+Math.atan2(Math.sin(want-cur),Math.cos(want-cur))*k;gg.root.rotation.y=a.gy;}}}
     if(u>=1){a.landed=true;mark('land');G.travel.mark('land');G.sound.sfx('land',{gain:.5});G.sound.sfx('event-pop',{gain:.6});if(!REV)G.ui.toast(T.land,5.2,T.land);
       (async()=>{await wait(.7);G.sound.sfx('jump');const p=W.position;await hop([p.x,p.y,p.z],[HERO[0],0,HERO[1]],.9,(x,y,z)=>{W.position.set(x,y,z);U.riding.y=y;});G.sound.sfx('land',{gain:.5});
-        if(a.camOn&&G.view.req&&G.view.req.fn===a.camFn)G.view.hold(null);{const C=G.controls.input.cam,cm=G.view.camera;if(C&&cm&&cm.aspect<1&&C.user===a.cu){C.yaw=PI/2+.75;C.pitch=.2;C.dist=8;}} /* 세로 화면: 내린 뒤 따라가기 카메라를 낮고 가깝게(높이서 멀리 내려다보면 흰 섬이 화면 아래 절반을 덮었다) */st.arrB=null;lockOff(G,W);W.scale.set(1,1,1);G.travel.end();ggMode='idle';mark('free');if(REV){{const q=gg.root.position,c=G.view.camera.position,a=Math.atan2(q.x-W.position.x,q.z-W.position.z),cc=Math.atan2(c.x-W.position.x,c.z-W.position.z);W.rotation.y=a+Math.atan2(Math.sin(cc-a),Math.cos(cc-a))*.45;} /* 토링 쪽으로 몸을 돌림(얼굴은 카메라에 3/4) */greet();await wait(1.2);st.done=true;return;}await wait(3.2);st.done=true;})();}}
+        {const C=G.controls.input.cam,cm=G.view.camera;if(C&&cm&&cm.aspect<1&&C.user===a.cu){C.yaw=PI/2+.75;C.pitch=.2;C.dist=8;}} /* 세로 화면: 따라가기 카메라는 낮고 가깝게(높이서 멀리 내려다보면 흰 섬이 화면 아래 절반을 덮었다) */
+        /* 2026-12-01 두 번째: 내리면 바로 둘 다 얼굴이 보이는 대화 카메라(view.pairCam 'both')로 — 예전엔 따라가기로 돌아가 휴대폰은 토링이 점프 단추에 걸치고, 친구 카드 확대 구도는 원더룹 뒤통수가 크게 잡혔다. 친구 카드도 이 구도에서(intro). 만지면 플레이어 것 */
+        if(!REV&&(!a.camLost)){st.meetFn=G.view.pairCam(gg.root,gg.head,{face:'both',near:[14,-.5]});if(st.meetFn){G.view.hold(st.meetFn);openPair(W);}else if(a.camOn)G.view.hold(null);}else if(a.camOn&&G.view.req&&G.view.req.fn===a.camFn)G.view.hold(null);st.arrB=null;lockOff(G,W);W.scale.set(1,1,1);G.travel.end();ggMode='idle';mark('free');if(REV){{const q=gg.root.position,c=G.view.camera.position,a=Math.atan2(q.x-W.position.x,q.z-W.position.z),cc=Math.atan2(c.x-W.position.x,c.z-W.position.z);W.rotation.y=a+Math.atan2(Math.sin(cc-a),Math.cos(cc-a))*.45;} /* 토링 쪽으로 몸을 돌림(얼굴은 카메라에 3/4) */greet();await wait(1.2);st.done=true;return;}await wait(3.2);st.done=true;})();}}
   /* 다시 찾은 탐방: 토링이 원더룹 쪽으로 돌아서 손을 흔들며 머리 위 말풍선(목소리 없음) */
   function greet(){if(st.greeted)return;st.greeted=true;st.greetT=G.clock.t;ggMode='wave'; /* 2026-11-27: 글자 말풍선은 띄우지 않음(사용자 요청 — '…'로 말을 걸면 나오는 말) */G.core.wait(2.6).then(()=>{if(ggMode==='wave'&&!st.dep)ggMode='idle';});}
   /* ── 거꾸리 첫 대사 둘 ── */
   /* ── ② 마중(2026-11-26 ③): 토링이 얼음 배를 타고 토성 쪽에서 떠 와 손을 흔듦 → 배에서 내려 원더룹 앞으로 → 확대·친구 카드 → 대사 둘 ── */
   async function intro(){const W=U0(),U=W.userData,P=W.position;mark('intro'); /* 2026-11-27: 토링은 고리 위에서 기다림 — 확대·친구 카드 → 대사 둘 */
-    faceTo(gg.root,P.x,P.z);faceTo(W,gg.root.position.x,gg.root.position.z);U.sceneLock=true;st.scene=true;
-    try{await G.view.meetCard('toring',gg.root,gg.head+.2);}catch(e){console.error(e);}st.scene=false;U.sceneLock=false;
+    U.sceneLock=true;st.scene=true;if(U.stopWalk)U.stopWalk();
+    {const on=st.meetFn&&G.view.req&&G.view.req.fn===st.meetFn;if(!on){st.meetFn=G.view.pairCam(gg.root,gg.head,{face:'both',near:[14,-.5]});if(st.meetFn)G.view.hold(st.meetFn);}openPair(W);}
+    try{await G.view.meetCard('toring',gg.root,gg.head+.2,.5,{cam:st.meetFn||undefined});}catch(e){console.error(e);}st.scene=false;U.sceneLock=false;
     await scene(async()=>{ggMode='talk';await say('토링',T.g1,7.4);await say('토링',T.g2,6.2);ggMode='idle';},gg);G.state.setFlag(K.met,true);}
   /* ── ② 얼음 고리 던지기 ── */
   const ringGeo=new THREE.TorusGeometry(RING_R,.045,7,22);ringGeo.rotateX(PI/2);const ringMat=sbMat(new THREE.Color('#aadcff'));ringMat.transparent=true;ringMat.opacity=.82;ringMat.emissive=new THREE.Color('#3f8fd0');ringMat.emissiveIntensity=.35;

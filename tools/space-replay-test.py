@@ -27,7 +27,8 @@ with sync_playwright() as p:
     R = {'크기': '%dx%d' % (o['viewport']['width'], o['viewport']['height'])}
     def fresh(done, q=''):
         cx = b.new_context(**o); pg = cx.new_page(); pg.errs = []; pg.on('pageerror', lambda e: pg.errs.append(str(e)[:200]))
-        pg.goto(BASE + q, wait_until='domcontentloaded'); pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")')
+        pg.goto(BASE + q, wait_until='domcontentloaded'); pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_timeout(1500)  # 게임이 열린 지 약 0.6초에 진행을 한 번 저장한다 — 그 뒤에 써넣어야 덮어쓰이지 않음(2026-12-01)
+        pg.evaluate('localStorage.clear();localStorage.setItem("wl-help-seen","1")')
         if done: pg.evaluate("(fl)=>{const f={};fl.forEach(k=>f[k]=true);localStorage.setItem('wl-state',JSON.stringify({flags:f,order:fl,after:{},last:'space-saturn'}));}", DONE)
         pg.reload(wait_until='domcontentloaded'); pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_timeout(1200); return cx, pg
     btns = lambda pg: pg.evaluate("[...document.querySelectorAll('#wlTitle button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())")

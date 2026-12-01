@@ -16,9 +16,18 @@ WANT = {'finds': 9, 'friends': 8, 'items': 3, 'done': True}
 def enter(pg, zone, phone, shot, R, port='8000', shots=True):
     """다 끝낸 저장 → 시작 화면 → 장소 고르기 → zone. 구역이 바뀐 뒤 도착 장면을 0.9초 간격으로 다섯 장."""
     u = 'http://localhost:%s/?world=%s&devopen=0%s%s' % (port, W, '&quality=mobile' if phone else '', os.environ.get('WL_Q', ''))
-    pg.goto(u, wait_until='domcontentloaded', timeout=90000); pg.evaluate('localStorage.clear();sessionStorage.clear();localStorage.setItem("wl-help-seen","1")')
-    pg.evaluate("(fl)=>{const f={};fl.forEach(k=>f[k]=true);localStorage.setItem('wl-state',JSON.stringify({flags:f,order:fl,after:{},last:'space-saturn'}));}", DONE)
-    pg.reload(wait_until='domcontentloaded'); pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_function('window.wlGame&&wlGame.state&&wlGame.state.shown&&window.wlZone&&wlZone.cur', timeout=120000); pg.wait_for_function("[...document.querySelectorAll('#wlTitle button')].some(b=>b.offsetParent&&b.textContent.includes('장소 고르기'))", timeout=60000); pg.wait_for_timeout(1500)
+    pg.goto(u, wait_until='domcontentloaded', timeout=90000); pg.evaluate('sessionStorage.clear()')
+    # 저장은 다음에 열릴 때 페이지 스크립트보다 먼저 한 번만 써넣는다(2026-12-01 — 열려 있는 페이지에 써넣고 다시 열면, 그사이 게임이 자기 진행을 저장하며 덮어써서
+    # 시작 화면에 '장소 고르기'가 안 뜨는 일이 드물게 있었다: 약 100번에 5번, 게임이 아니라 시험 쪽 경합)
+    import json as _j
+    pg.add_init_script("if(!sessionStorage.getItem('__rfSeed')){sessionStorage.setItem('__rfSeed','1');localStorage.clear();localStorage.setItem('wl-help-seen','1');const fl=%s,f={};fl.forEach(k=>f[k]=true);localStorage.setItem('wl-state',JSON.stringify({flags:f,order:fl,after:{},last:'space-saturn'}));}" % _j.dumps(DONE))
+    pg.reload(wait_until='domcontentloaded'); pg.wait_for_selector('#wlTitle .go', timeout=120000); pg.wait_for_function('window.wlGame&&wlGame.state&&wlGame.state.shown&&window.wlZone&&wlZone.cur', timeout=120000); pg.wait_for_timeout(300)
+    try: pg.wait_for_function("[...document.querySelectorAll('#wlTitle button')].some(b=>b.offsetParent&&b.textContent.includes('장소 고르기'))", timeout=25000)
+    except Exception:
+        try: print('시작 화면에 장소 고르기가 안 뜸:', pg.evaluate("JSON.stringify({url:location.search,btn:[...document.querySelectorAll('#wlTitle button')].map(b=>[b.textContent.trim(),!!b.offsetParent]),title:(()=>{const t=document.querySelector('#wlTitle');return t?[getComputedStyle(t).display,getComputedStyle(t).opacity,t.className]:null})(),boot:!!document.getElementById('wlBoot'),state:(localStorage.getItem('wl-state')||'').length,done:!!(wlGame.state.shown()['done:infinite-space']),zone:wlZone.cur.root.name,ward:!!document.querySelector('#wlWard.on'),story:!!document.querySelector('#wlStory.on')})")); shot('replay-title-fail')
+        except Exception as e: print('상태 읽기 실패', e)
+        raise
+    pg.wait_for_timeout(1500)
     R['시작 화면 단추'] = pg.evaluate("[...document.querySelectorAll('#wlTitle button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim())"); R['시작 전 모은 것'] = pg.evaluate(COUNT)
     pg.evaluate("[...document.querySelectorAll('#wlTitle button')].find(b=>b.textContent.includes('장소 고르기')).click()"); pg.wait_for_selector('#wlPlaces', timeout=10000); pg.wait_for_timeout(500); shot('replay-map-pick')
     pg.evaluate("(n)=>{[...document.querySelectorAll('#wlPlaces button.pl')].find(b=>b.querySelector('.nm').textContent===n).click();}", NAMES[zone])

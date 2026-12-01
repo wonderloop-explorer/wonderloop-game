@@ -70,7 +70,7 @@ function pairCam(root,headY=1.4,opt){const cam=view.camera,W=HERO;if(!cam||!W||!
   const o={at:[0,0,0],from:[0,0,0]},FACE=opt&&opt.face,HWh=.66,HWn=Math.min(.72,Math.max(.36,headY*.42)); /* 몸이 넓은 주민(거꾸리)이 카메라 가까운 쪽에 설 때도 여백 안 */
   return ()=>{root.updateWorldMatrix(true,false);const e=root.matrixWorld.elements,nx=e[12],ny=e[13],nz=e[14];let ax=nx-P.x,az=nz-P.z;const sep=Math.hypot(ax,az)||1;ax/=sep;az/=sep;
     const mx=(P.x+nx)/2,mz=(P.z+nz)/2;
-    if(!side){side=((cam.position.x-mx)*-az+(cam.position.z-mz)*ax)<0?-1:1;
+    if(!side){side=(((opt&&opt.near?opt.near[0]:cam.position.x)-mx)*-az+((opt&&opt.near?opt.near[1]:cam.position.z)-mz)*ax)<0?-1:1 /* opt.near [x,z](2026-12-01): 지금 카메라 대신 이 점에 가까운 쪽 옆에서(구역이 트인 쪽을 알 때 — 토성 섬은 동쪽에 얼음 뿔이 없다) */;
       const hitN=(sd,ph)=>{let n=0;const ex=mx+(-az*sd*Math.cos(ph)+ax*Math.sin(ph))*13,ez=mz+(ax*sd*Math.cos(ph)+az*Math.sin(ph))*13,dx=ex-mx,dz=ez-mz,L2=dx*dx+dz*dz;
         if(Z&&Z.areas)for(const k in Z.areas)for(const ob of Z.areas[k].obstacles||[]){if(!ob.c||ob.c[2]<.3)continue;const [cx,cz,r]=ob.c;if(Math.hypot(cx-nx,cz-nz)<r+.3||Math.hypot(cx-P.x,cz-P.z)<.2)continue;const big=r>=.9,t=Math.min(big?1:.3,Math.max(.03,((cx-mx)*dx+(cz-mz)*dz)/L2));if(Math.hypot(mx+dx*t-cx,mz+dz*t-cz)<r+(big?.5:.75))n+=big?10:1;}return n;}; /* 큰 것(집·큰 바위)은 카메라까지 가는 길 어디든, 작은 돌(반지름 0.3m~)은 두 사람 바로 앞 4m 안에서만 — 발을 가리는 돌무더기 쪽은 피함 */
       let best=null,bn=1e9;for(const [sd,ph] of [[side,-.25],[-side,-.25],[side,-.7],[-side,-.7]]){const n=hitN(sd,ph);if(n<bn){bn=n;best=[sd,ph];}if(!n)break;}side=best[0];phiMin=Math.abs(best[1]);}
@@ -99,7 +99,7 @@ view.meetCam=(root,headY=1.2)=>{const cam=view.camera,W=HERO;if(!cam||!W||!root)
   return ()=>{root.updateWorldMatrix(true,false);const e=root.matrixWorld.elements,nx=e[12],ny=e[13],nz=e[14],P=W.position;
     if(!dir){let dx=P.x-nx,dz=P.z-nz;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const s=((cam.position.x-nx)*-dz+(cam.position.z-nz)*dx)<0?-1:1,a=.9*s,c=Math.cos(a),sn=Math.sin(a);dir=[dx*c-dz*sn,dx*sn+dz*c];}
     const k=cam.aspect<1.25?Math.min(2,1.25/cam.aspect):1,D=(2.4+headY*2.5)*k;o.at[0]=nx;o.at[1]=ny+headY*.62;o.at[2]=nz;o.from[0]=nx+dir[0]*D;o.from[1]=ny+headY*.8+D*.1;o.from[2]=nz+dir[1]*D;return o;};};
-view.meetCard=async(id,root,headY=1.2,sec=.9)=>{if(profileSeen(id))return false;const prev=REQ&&REQ.fn?REQ.fn:null,z=SHOT_Q?null:view.meetCam(root,headY);if(z){view.hold(z);await coreWait(sec);}
+view.meetCard=async(id,root,headY=1.2,sec=.9,o)=>{if(profileSeen(id))return false;const prev=REQ&&REQ.fn?REQ.fn:null,z=SHOT_Q?null:(o&&o.cam)||view.meetCam(root,headY); /* o.cam(2026-12-01): 확대 대신 구역이 준 구도(둘 다 얼굴이 보이는 대화 카메라 등)로 — 확대 구도는 원더룹 쪽에서 비켜 서서 보므로 가까이 선 원더룹 뒤통수가 크게 잡힐 때 */if(z){view.hold(z);await coreWait(sec);}
   const r=await profileMeet(id,root);MEET_T=clock.t;if(z&&REQ&&REQ.fn===z)view.hold(prev);return r;};
 const PAIR={root:null,side:1,phi:0,y:1.4,t:-9},pairNow=()=>clock.t-PAIR.t<.25&&PAIR.root?PAIR:null;
 faceHook.pair=pairNow;view.pair=pairNow;view.pairLine=()=>({sg:PB.sg,run:PB.run,off:PB.off}); /* 시험용(tools/frame-probe.js) — 지금 대화 카메라가 잡은 상대 */

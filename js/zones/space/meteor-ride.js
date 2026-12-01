@@ -260,11 +260,28 @@ export const VEILS={'space-garden':{blobs:['#e4e2f0','#d2cfe4','#f0eef8','#c4c0d
   'space-venus':{blobs:['#e6d2f4','#d9c0ee','#f1e4fa','#cdb0e6','#e0c9f2'],bg:['#dcc6ef','#cfb4e6'],fade:'rgba(214,190,236,0)',tiles:[[250,240,255],[176,146,206]],dots:['252,244,255','198,170,226','226,206,242']},
   'space-saturn':{blobs:['#eef6ff','#dbeafc','#f6f1e2','#cfe0f6','#e9f0fb'],bg:['#dfeaf8','#cfdcf0'],fade:'rgba(220,232,248,0)',tiles:[[250,252,255],[170,190,220]],dots:['255,255,255','200,216,240','236,226,200']},
   'space-jupiter':{blobs:['#f2b08e','#e98a6c','#f6c9a6','#dd6f58','#f0a07e'],bg:['#eca486','#de7a62'],fade:'rgba(236,150,120,0)',tiles:[[255,226,196],[196,84,62]],dots:['255,236,214','226,110,84','246,176,140']}}; /* space-mars = dustVeil 기본(붉은 먼지) */
+/* 구역 전환 안전장치(2026-12-01 — 자동 시험에서 '장소 고르기 → 구역 전환'이 약 90번에 4번 넘어가지 않았다, 원인 못 찾음): 구름 화면 뒤에서 구역이 안 바뀐 채 멈춘 화면이 보이지 않게.
+   wlZone.go가 false(다른 전환이 진행 중 — 08 zoneBusy)를 돌려주거나 구역이 그대로면 0.4초마다 다시 시도하고, 한 번이 6초 넘게 안 끝나면 기다리지 않고 다음 시도.
+   15초(HOP_MAX)가 지나도 안 바뀌면 마지막 자리를 그 구역으로 저장하고 페이지를 다시 연다(시작 화면 '이어서 하기'가 그 구역으로 — 다시 플레이 중이던 것도 저장에 남아 있음).
+   한 번에 넘어가지 못한 전환은 모두 기록: localStorage 'wl-hoplog'(마지막 8개 — 언제·어디서 어디로·단계별 [무슨 일, 밀리초]·go가 돌려준 값·zoneBusy·오류 글·화면 상태) + 콘솔 경고. 보기 window.wlHopLog() */
+const HOP_MAX=15000,HOP_KEY='wl-hoplog';
+const hopZone=()=>{try{return (window.wlZone.cur.root.name||'').replace(/^zone:/,'');}catch(e){return '';}};
+function hopSave(L){try{const a=JSON.parse(localStorage.getItem(HOP_KEY)||'[]');a.push(L);localStorage.setItem(HOP_KEY,JSON.stringify(a.slice(-8)));}catch(e){}try{console.warn('원더룹: 구역 전환이 한 번에 되지 않음',JSON.stringify(L));}catch(e){}}
+if(typeof window!=='undefined')window.wlHopLog=()=>{try{return JSON.parse(localStorage.getItem(HOP_KEY)||'[]');}catch(e){return [];}};
+async function safeGo(G,to,from){if(!window.wlZone)return false;const t0=performance.now(),ms=()=>Math.round(performance.now()-t0),sleep=n=>new Promise(r=>setTimeout(r,n)),was=hopZone(),same=was===to;
+  const L={at:new Date().toISOString(),to,from,was,v:window.WL_V||'',steps:[]},note=(k,v)=>L.steps.push(v===undefined?[k,ms()]:[k,ms(),v]);let ok=false,tries=0,mark=window.wlZone.cur;
+  while(ms()<HOP_MAX){if(tries&&window.wlZone.busy){await sleep(200);continue;} /* 앞 시도(또는 다른 전환)가 아직 진행 중이면 끝나기를 기다림 */if(tries&&hopZone()===to&&(!same||window.wlZone.cur!==mark)){ok=true;note('arrived-late');break;}tries++;let r;try{r=await Promise.race([window.wlZone.go(to),sleep(6000).then(()=>'slow')]);}catch(e){r='error';L.err=String(e&&e.stack||e).slice(0,400);}
+    ok=hopZone()===to&&(!same||window.wlZone.cur!==mark)&&r!=='slow'&&r!==false&&r!=='error';if(ok)break;
+    if(r==='slow'&&hopZone()===to&&(!same||window.wlZone.cur!==mark)){ok=true;note('slow-but-arrived');break;} /* 6초를 넘겼지만 그사이 바뀌어 있음 */
+    note('retry',{r,busy:!!window.wlZone.busy,cur:hopZone(),hidden:document.hidden});await sleep(400);}
+  if(tries>1||!ok){L.ok=ok;L.tries=tries;L.ms=ms();try{L.ui={title:!!document.querySelector('#wlTitle'),places:!!document.getElementById('wlPlaces'),replay:G.state.replayZone&&G.state.replayZone(),block:G.core.blocking&&G.core.blocking()||null};}catch(e){}hopSave(L);}
+  if(!ok){try{G.state.setLast(to);}catch(e){}try{const u=new URL(location.href);u.searchParams.delete('zone');location.replace(u.toString());}catch(e){location.reload();}await sleep(60000);} /* 강제: 다시 열어 그 구역에서 이어 하기 */
+  return ok;}
 export async function landOn(G,to,o={}){let pre=null;
   /* 다시 플레이를 끝내고 떠날 때(2026-11-29): 다음 행성으로 넘어가지 않고 — 구름 화면이 덮인 채 탐험 지도가 떠서 다음에 갈 곳을 고른다(game/front wlPickNext). 모은 것은 여기서 되돌려 합침(state endReplay) */
   if(o.from&&G.state.replayZone&&G.state.replayZone()===o.from&&window.wlPickNext){G.sound.voiceGag(false);G.travel.note('phase','veil');pre=dustVeil(VEILS[to]);if(o.sfx)G.sound.sfx(o.sfx,{gain:1.1});await pre.cover(.75);if(o.before)try{o.before();}catch(e){console.error(e);}
     G.state.endReplay();try{G.travel.end&&G.travel.end();}catch(e){}const z=await window.wlPickNext();if(z)to=z;o={};}
   RIDE.pending={from:o.from||null,pick:!o.from,...(o.pend||{})};let mp=null;if(o.map){G.sound.voiceGag(false); /* 순서대로 떠날 때의 지도 자막은 다시 찾은 탐방에서도 목소리 그대로 */G.travel.note('phase','map');mp=await o.map();}
   G.travel.note('phase','veil');G.travel.arrive();const veil=pre||dustVeil(VEILS[to]);if(!pre){if(o.sfx)G.sound.sfx(o.sfx,{gain:1.1});await veil.cover(.75);}G.travel.mark('veil');if(o.before)try{o.before();}catch(e){console.error(e);}
-  try{if(window.wlZone)await window.wlZone.go(to);G.state.setFlag('visit:'+to,true);G.state.setLast(to);if(window.wlAfterHop)window.wlAfterHop(to);}catch(e){console.error(e);} /* 도착 저장: 다녀온 곳 + 마지막 자리(이어서 하기·장소 고르기) */if(mp)mp.remove();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));veil.clear(1.5);}
+  await safeGo(G,to,o.from||null);try{G.state.setFlag('visit:'+to,true);G.state.setLast(to);if(window.wlAfterHop)window.wlAfterHop(to);}catch(e){console.error(e);} /* 도착 저장: 다녀온 곳 + 마지막 자리(이어서 하기·장소 고르기) */if(mp)mp.remove();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));veil.clear(1.5);}
 if(typeof window!=='undefined')window.wlHop=to=>landOn(GAME,to); /* 지도에서 골라 갈 때(④ 장소 고르기가 부름) · 시험용 */
