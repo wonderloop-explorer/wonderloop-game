@@ -186,7 +186,7 @@ const platforms=[];
   G.occlude.add(me,1.5,2.5,{near:true,speed:6,boxes}); /* 카메라와 원더룹 사이에 오면 기둥(옆면)이 흐려짐 — 윗면(TOPS)은 그대로라 발판은 늘 보임 */}
 /* 윗면 한 덩어리(흙 텍스처) + 다음 발판 표시: 같은 흙 텍스처에 밝은 모래색만 얹은 판 + 민트 동그라미(안내 표시) */
 {const m=sbMat('#ffffff',{map:soilTex});m.vertexColors=true;const me=new THREE.Mesh(mergeGeometries(TOPS),m);me.name='mars-tops';me.receiveShadow=true;me.frustumCulled=false;me.userData.noMerge=true;root.add(me);keep.push(me);}
-const STONE_CAM=[.46,.42,9,11.5]; /* [pitch 세로, 가로, 거리 세로, 가로] */
+const STONE_CAM=[.46,.42,11.5,11.5,1.4,1.2]; /* [pitch 세로, 가로, 거리 세로, 가로, 보는 점 옆으로 옮기는 상한(m) 세로, 가로] */
 const SEQ=[...STONES,ROCKD],FALL_MSG='떨어져도 괜찮아요 — 마지막으로 밟은 발판에서 다시 뛰어요';
 const nextTop=(()=>{const g=new THREE.CircleGeometry(1,26);g.rotateX(-PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1.1,uv.getY(i)*1.1);
   const disc=new THREE.Mesh(g,sbMat('#f8dfba',{map:soilTex}));disc.userData.noMerge=true;disc.frustumCulled=false;disc.visible=false;root.add(disc);keep.push(disc);
@@ -598,7 +598,7 @@ function update(dt,t){const W=U0();tickSky(G.view.camera,W&&W.position);if(!W)re
   /* 징검다리 구간(2026-11-10 — 직접 플레이에서 3분 가까이 헤맴: 다음 발판이 안 보이고 기둥이 카메라를 가렸다): 다음에 밟을 발판 윗면을 밝은 모래색 + 민트 동그라미로,
      카메라는 위로 올려 내려다보게(플레이어가 만지면 그만 — 구간에 다시 들어오면 또), 떨어지면 마지막으로 밟은 발판 위에서 바로 다시 */
   {const inSt=stage()==='deliverA'&&east(P.x)&&!st.ride&&!U.riding,V=U.vert,air=!!(V&&V.air);
-    if(!inSt){nextTop.set(-1,t);st.stone=-1;st.scU=null;}
+    if(!inSt){nextTop.set(-1,t);st.stone=-1;st.scU=null;if(U.lookOff)U.lookOff=null;}
     else{let on=-1;const last0=st.stone??-1;if(!air)SEQ.forEach((q,i)=>{if(Math.hypot(P.x-q.c[0],P.z-q.c[1])<q.r+.2&&P.y>q.top-.35)on=i;});if(on>=0)st.stone=on;
       const last=st.stone??-1;nextTop.set(last<SEQ.length-1?last+1:-1,t);
       if(on<0&&!air&&last>=0&&P.y<SEQ[last].top-.6&&!st.scene){const q=SEQ[last],fell=P.y<groundY(P.x,P.z)+.6;if(U.stopWalk)U.stopWalk();W.position.set(q.c[0],q.top,q.c[1]);G.sound.sfx('event-pop',{gain:.8});
@@ -607,9 +607,12 @@ function update(dt,t){const W=U0();tickSky(G.view.camera,W&&W.position);if(!W)re
       if(on>=0&&st.fallT){if(G.clock.t-st.fallT<3.2&&(on>last0||on===SEQ.length-1))G.ui.toast(FALL_MSG,0);if(on>last0||G.clock.t-st.fallT>=3.2)st.fallT=0;}
       const C=G.controls.input.cam;if(C&&C.on&&P.x>37.5&&Math.abs(P.z-1)<13){if(st.scU==null)st.scU=C.user;
         /* 2026-12-17(아이폰): 위에서 내려다보는 각도(.88)는 탈이 화면 가운데를 덮고 다음 바위가 화면 밖이었다 → 원더룹 뒤에서 낮게, 다음에 밟을 두 자리 쪽을 보게(만지면 그만) */
-        if(C.user===st.scU&&!G.view.req&&!G.view.aim){const k=Math.min(1,dt*2.2),n=SEQ.length-1,a=SEQ[Math.min(n,last+1)],b=SEQ[Math.min(n,last+2)],ax=a.c[0]*.6+b.c[0]*.4,az=a.c[1]*.6+b.c[1]*.4,pt=STONE_CAM;
-          if(Math.hypot(P.x-ax,P.z-az)>1.2){let dy=Math.atan2(P.x-ax,P.z-az)-C.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));C.yaw+=dy*k;}
-          const pp=G.view.camera.aspect<1?pt[0]:pt[1],dd=G.view.camera.aspect<1?pt[2]:pt[3];C.pitch+=(pp-C.pitch)*k;C.dist+=(dd-C.dist)*k;}}else st.scU=null;}}
+        if(C.user===st.scU&&!G.view.req&&!G.view.aim){const k=Math.min(1,dt*2.2),n=SEQ.length-1,a=SEQ[Math.min(n,last+1)],b=SEQ[Math.min(n,last+2)],pt=STONE_CAM,por=G.view.camera.aspect<1;
+          /* 방향은 다음 바위를 똑바로(앞으로 밀면 그 바위에 닿게 — 두 바위 사이를 보게 하면 12도 어긋나 가운데에서 1m 비켜 닿았다), 그다음 바위는 보는 점을 그쪽 옆으로 조금 옮겨 화면에(08 lookOff) */
+          const fx=a.c[0]-P.x,fz=a.c[1]-P.z,fl=Math.hypot(fx,fz);
+          if(fl>1.2&&!air){let dy=Math.atan2(-fx,-fz)-C.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));C.yaw+=dy*k;
+            const vx=b.c[0]-P.x,vz=b.c[1]-P.z,d=(vx*fx+vz*fz)/(fl*fl),lx=vx-fx*d,lz=vz-fz*d,ll=Math.hypot(lx,lz),m=Math.min(por?pt[4]:pt[5],ll*.4)/(ll||1);U.lookOff=[lx*m,lz*m];}
+          C.pitch+=((por?pt[0]:pt[1])-C.pitch)*k;C.dist+=((por?pt[2]:pt[3])-C.dist)*k;}else U.lookOff=null;}else{st.scU=null;U.lookOff=null;}}}
   /* 회오리 타기: 다가가면 */
   for(const o of [WS,SW])if(!o.armed&&Math.hypot(P.x-o.x,P.z-o.z)>3.2)o.armed=true;
   if(!st.ride&&!st.scene&&!st.cross&&!st.bigTick&&!U.riding){const V=U.vert,ground=!(V&&V.air);
@@ -672,7 +675,7 @@ return {
   arrival:()=>arr, /* 시험 도구가 읽음 */
   spots:{spawn:SPAWN,pipi0:PIPI0,pipiSpot:PIPI_SPOT,hill:HILL.c,rock:ROCKD.c,rockTop:ROCKD.top,stones:STONES.map(s=>[...s.c,s.top]),landW:LAND.w,landE:LAND.e,secret:SECRET_HOME,summit:SUMMIT,calderaStones:STONES_C,flagSpot:FLAGSPOT,summitWhirl:SUMMIT_W,bigTop:BIGTOP,sunsetWL:SUNSET.wl,volcano:VOL.c},
   state:()=>({bigOn:!!st.bigOn,swFaded:secretW.faded,swVis:secretW.me.visible,pipiHold:st.pipiHold>0,pipiWalk:!!st.pipiWalk,wave:waveOverlap(),waveOvMax:+(st.waveOv||0).toFixed(3),scr:(()=>{const c=G.view.camera;if(!c)return null;const f=(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(c);return [+v.x.toFixed(2),+v.y.toFixed(2),v.z<1?1:0];},p=pipi.root.position,W=U0();return {pipi:f(p.x,p.y+.5,p.z),flag:f(FLAGSPOT[0],groundY(...FLAGSPOT)+1.5,FLAGSPOT[1]),hero:W?f(W.position.x,W.position.y+.7,W.position.z):null,camY:+c.position.y.toFixed(1),heroY:W?+W.position.y.toFixed(1):null};})(),bigOn:!!st.bigOn&&(st.bigK||0)>=1,callCam:!!st.callCam,quest:st.lastQ||'',goalK:st.lastG||'',pipiWait:!!st.pipiWait,summit:!!st.summit,flag:!!F[K.flag],flagAt:flag.root.visible?flag.root.position.toArray().map(n=>+n.toFixed(2)):null,stage:stage(),scene:st.scene,ride:!!st.ride,cross:!!st.cross,big:!!st.bigTick,whirl:[+WS.x.toFixed(2),+WS.z.toFixed(2),WS.side],secretWhirl:[+SW.x.toFixed(2),+SW.z.toFixed(2)],sky:+SK.t.toFixed(2),pipi:pipi.root.position.toArray().map(n=>+n.toFixed(2)),dung:dung.root.position.toArray().map(n=>+n.toFixed(2))}),
-  dbgBoard:()=>st.dbg,update,lateUpdate,dispose(){clearInterval(runIv);if(arr){arr.dispose();arr=null;}const W=U0();if(W){W.userData.sceneLock=false;if(W.userData.heldObj===cas.g)W.userData.setHeld(null);}G.sound.bedTone({},1);if(st.board)st.board.dispose();if(st.gM){st.gM.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});if(st.gM.U.uMap.value)st.gM.U.uMap.value.dispose();st.gM.g.removeFromParent();}if(st.dep)st.dep.dispose();bigIdle.dispose();cas.dispose();flag.dispose();pipi.dispose();dung.dispose();whirl.dispose();secretW.dispose();if(st.big)st.big.dispose();},
+  dbgBoard:()=>st.dbg,update,lateUpdate,dispose(){clearInterval(runIv);if(arr){arr.dispose();arr=null;}const W=U0();if(W){W.userData.sceneLock=false;W.userData.lookOff=null;if(W.userData.heldObj===cas.g)W.userData.setHeld(null);}G.sound.bedTone({},1);if(st.board)st.board.dispose();if(st.gM){st.gM.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});if(st.gM.U.uMap.value)st.gM.U.uMap.value.dispose();st.gM.g.removeFromParent();}if(st.dep)st.dep.dispose();bigIdle.dispose();cas.dispose();flag.dispose();pipi.dispose();dung.dispose();whirl.dispose();secretW.dispose();if(st.big)st.big.dispose();},
 };
 }
 /* 화성 배경음(임시, 코드): 느린 60bpm, 넓은 패드 + 바람 스침 + 가끔 반짝이는 종, 낮은 베이스 — D 도리안 느낌(잔잔하고 넓게) */

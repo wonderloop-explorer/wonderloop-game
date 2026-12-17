@@ -119,7 +119,7 @@ with sync_playwright() as p:
     def hop(c, top, frm=None):
         for k in range(6):
             if frm and k: walk(*frm, 8)
-            pg.evaluate("(c)=>{const P=wlGame.mission.hero().position,C=wlGame.controls.input.cam,dx=c[0]-P.x,dz=c[1]-P.z;C.yaw=Math.atan2(-dx,-dz);}", c)  # 방향만(위아래는 구역이 징검다리 구간에서 내려다보게 맞춤 — 만지면 그만두므로 user는 올리지 않음)
+            pg.evaluate("(c)=>{const P=wlGame.mission.hero().position,C=wlGame.controls.input.cam,dx=c[0]-P.x,dz=c[1]-P.z;C.yaw=Math.atan2(-dx,-dz);C.user=(C.user||0)+1;}", c)  # 2026-12-17: 구역이 징검다리 구간에서 방향도 돌리므로(다음 두 바위 쪽) 플레이어가 카메라를 만진 것으로 표시하고 방향을 정함
             pg.keyboard.down('w'); pg.wait_for_timeout(80); pg.keyboard.press('Space')
             for _ in range(80):
                 if pg.evaluate("(c)=>{const P=wlGame.mission.hero().position;return Math.hypot(c[0]-P.x,c[1]-P.z)<.45}", c): break
