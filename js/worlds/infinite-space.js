@@ -123,10 +123,11 @@ export default {
     {flag:'secret:infinite-space:venusair',name:'구름 위는 지구와 비슷해요',where:'구름 행성',open:'구름 끝에서 알게 돼요',text:'금성 땅은 아주 뜨겁지만, 구름 위 높은 곳은 기압과 온도가 지구와 비슷해요.'},
     {flag:'secret:infinite-space:venusday',name:'한 바퀴보다 1년이 먼저 끝나요',where:'구름 행성',open:'또생일의 생일 초를 찾아 주면 알게 돼요',text:'금성이 제자리에서 한 바퀴 도는 데 243일, 해를 한 바퀴 도는 데 225일이 걸려요. 한 바퀴 도는 것보다 1년이 먼저 끝나요.'},
     {flag:'secret:infinite-space:saturnfloat',name:'토성은 물보다 가벼워요',where:'토성 고리 쉼터',open:'토성 고리에서 쉬고 나면 알게 돼요',text:'토성은 태양계에서 유일하게 평균 밀도가 물보다 낮은 행성이에요. 아주 큰 욕조가 있다면 둥둥 뜰 거예요.' /* SPC-RS-008 임시 */}],
+  zones:['space-garden','space-mars','space-venus','space-saturn','space-jupiter'], /* 이 세계의 구역(game/front worldZones — 옷·탈·개미굴 대화창). 목성은 장소 고르기(map)에 아직 안 넣어서 여기 따로 적음(2026-12-17, 2단계에서 map에 zone을 넣음) */
   map:[{name:'회색 정원',zone:'space-garden',planet:'moon'},{name:'붉은 모래 언덕',zone:'space-mars',planet:'mars'},{name:'구름 행성',zone:'space-venus',planet:'venus'},{name:'토성 고리 쉼터',zone:'space-saturn',rest:true,planet:'saturn'},{name:'붉은 폭풍',zone:null,planet:'jupiter',last:true}], /* planet = travel.map.bodies id(탐험 지도 game/places의 행성 그림·갈 구역), last = 다른 곳을 모두 다녀와야 열림 */ /* rest: 번호 없는 쉼터(토성 — 2026-11-24 본편) — 아직 없는 곳은 zone null(붉은 폭풍은 임시 구역 space-jupiter만 있음) */
   /* 첫 화면·탐험 준비 곡(game/music 형식): 느린 72bpm, 패드 + 종 아르페지오 + 반짝이 — 잔잔하고 넓게 */
   /* 목소리(2026-11-15 — docs/voice/README.md): 대본 목록 docs/voice/script.csv의 번호 SPC-…, 파일 assets/voice/space/<번호>.mp3. stages = 구역마다 미리 읽을 스테이지 */
-  voice:{dir:'space',stages:{'space-garden':'S1','space-mars':'S2','space-venus':'S3','space-saturn':'RS'}},
+  voice:{dir:'space',stages:{'space-garden':'S1','space-mars':'S2','space-venus':'S3','space-saturn':'RS','space-jupiter':'S4'}},
   music:{id:'space-title',song:{name:'무한 우주 타이틀',bpm:72,lead:'celesta',noVary:true,
     bars:[45,41,43,40,45,41,38,40].map((r,i)=>{const q=[3,4,4,3,3,4,4,4][i];return {bass:r,pad:[r+24,r+24+q,r+31]};}),
     mel:[[76,null,null,79,81,null,null,null],[77,null,76,null,72,null,null,null],[74,null,null,79,83,null,81,null],[79,null,null,null,76,null,null,null],

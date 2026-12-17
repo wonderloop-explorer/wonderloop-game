@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 1500" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif">
 <rect width="1340" height="1500" fill="#F7F0E3"/>
-<text x="40" y="52" font-size="30" font-weight="700" fill="#4a2a2a">목성 STAGE 4 "붉은 폭풍" — 공간 배치(위에서 본 그림, 초안)</text>
+<text x="40" y="52" font-size="30" font-weight="700" fill="#4a2a2a">목성 STAGE 4 "붉은 폭풍" — 공간 배치(위에서 본 그림)</text>
 <text x="40" y="84" font-size="17" fill="#7a5a4a">아래(남쪽)에서 위(북쪽)로 한 줄로 나아감 · 전체 길이 약 110m · 걷는 폭 약 24m · 숫자는 흐름 순서</text>
 
 <!-- 폭풍의 눈 -->
@@ -11,7 +11,7 @@
 <text x="560" y="262" font-size="22" font-weight="700" fill="#4a2a2a" text-anchor="middle">⑤ 폭풍의 눈 (반지름 약 12m, 고요)</text>
 <text x="560" y="290" font-size="16" fill="#4a2a2a" text-anchor="middle">친구 여덟 모두 모임 · 달떡 나누기(누구 먼저?)</text>
 <text x="560" y="314" font-size="16" fill="#4a2a2a" text-anchor="middle">⑥ 가운데 햇빛 기둥 — 유리에 햇빛 담기 · 지도 마지막 칸</text>
-<text x="560" y="338" font-size="16" fill="#4a2a2a" text-anchor="middle">⑦ 얼음 배(토링) → 귀환 비행 → 엔딩</text>
+<text x="560" y="338" font-size="16" fill="#4a2a2a" text-anchor="middle">⑦ 토링이 얼음 배를 가져옴 → 귀환 비행 → 엔딩</text>
 <circle cx="560" cy="356" r="9" fill="#FFE27A" stroke="#C99A2E" stroke-width="2"/>
 <!-- 비밀 -->
 <path d="M800 250 C900 200 960 150 1010 110" fill="none" stroke="#7FC9B5" stroke-width="5" stroke-dasharray="4 9" stroke-linecap="round"/>
@@ -53,8 +53,7 @@
 <!-- 도착 띠 -->
 <rect x="150" y="990" width="820" height="330" fill="#FBEBD3"/>
 <text x="170" y="1030" font-size="20" font-weight="700" fill="#4a2a2a">① 크림색 구름 띠 (도착)</text>
-<circle cx="560" cy="1210" r="16" fill="#9BD06A" stroke="#4f7f2a" stroke-width="3"/><text x="586" y="1216" font-size="16" fill="#4a2a2a">원더룹 — 얼음 배가 내려앉는 자리</text>
-<path d="M420 1290 q40 -34 96 -14 l-10 26 q-44 10 -86 -12z" fill="#DDF1FA" stroke="#8CC3DC" stroke-width="2"/><text x="300" y="1300" font-size="14" fill="#2f5f75">얼음 배</text>
+<circle cx="560" cy="1210" r="16" fill="#9BD06A" stroke="#4f7f2a" stroke-width="3"/><text x="586" y="1216" font-size="16" fill="#4a2a2a">원더룹 — 둥실 내려앉는 자리(배 없음)</text>
 <circle cx="560" cy="1110" r="17" fill="#EFEFEF" stroke="#8a8a8a" stroke-width="2"/><text x="586" y="1104" font-size="16" fill="#4a2a2a">보름 할아버지 (빈칸 지도를 들고 기다림)</text>
 <circle cx="470" cy="1126" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><circle cx="492" cy="1140" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><circle cx="448" cy="1142" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><text x="586" y="1128" font-size="14" fill="#7a5a4a">아기 토끼 셋 → 발견 카드 1(붉은 폭풍)</text>
 <text x="170" y="1300" font-size="14" fill="#8a6a4a"></text>

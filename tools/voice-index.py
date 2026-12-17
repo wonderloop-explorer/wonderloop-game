@@ -11,7 +11,7 @@ import csv, json, os, re, subprocess, sys, hashlib
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); os.chdir(ROOT)
 WORLDS = {'SPC': 'space'}
 SKIP = ('사용 안 함', '임시')  # 상태가 이렇게 시작하는 줄: 색인·확인에서 뺌(2026-11-21 — STAGE 3 대사 확정 전 정리)
-SRC = ['js/zones/space/garden.js', 'js/zones/space/mars.js', 'js/zones/space/venus.js', 'js/zones/space/saturn.js', 'js/worlds/infinite-space.js', 'js/game/react.js']
+SRC = ['js/zones/space/garden.js', 'js/zones/space/mars.js', 'js/zones/space/venus.js', 'js/zones/space/saturn.js', 'js/zones/space/jupiter.js', 'js/worlds/infinite-space.js', 'js/game/react.js']
 TEMP_VOICE = {'나레이터': (175, 1.0), '보름 할아버지': (150, .8), '삐삐': (215, 1.25), '둥둥': (115, .72), '원더룹': (190, 1.12)}  # 임시 목소리(맥 say 유나 하나 — 다른 한국어 목소리는 안 깔린 맥이 많다): (빠르기, 높낮이 배율) — 사람마다 다르게 들리게만
 def rows():
     with open('docs/voice/script.csv', encoding='utf-8-sig', newline='') as f: return list(csv.DictReader(f))
