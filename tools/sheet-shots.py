@@ -13,24 +13,26 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..')); OUT = os.
 ONLY = arg('--only'); MATCH = arg('--match'); PPM = 520; PI = 3.14159265
 VIEWS = [('front', 0), ('34', .7), ('side', PI / 2), ('back', PI)]
 JS = r"""
-window.SH=(()=>{const S=wlShot,sc=S.scene,cam=S.camera,R=S.renderer,WL=S.WL,U=WL.userData;let T,AZ0,P0,cur=WL,world,mods={},extra=[];const made={};
+window.SH=(()=>{const S=wlShot,sc=S.scene,cam=S.camera,R=S.renderer,WL=S.WL,U=WL.userData;let T,AZ0,P0,HERE=null,cur=WL,world,mods={},extra=[];const made={};
   const inWL=o=>{for(let p=o;p;p=p.parent)if(p===WL)return true;return false;};
   return {
-  async init(){T=await import('three');world=(await import('./js/worlds/infinite-space.js')).default;
+  async init(){T=await import('three');world=(await import('./js/worlds/infinite-space.js')).default;mods.ant=(await import('./js/worlds/antvillage.js')).default;
     mods.mars=await import('./js/zones/space/martians.js');mods.cloud=await import('./js/zones/space/cloudfolk.js');mods.garden=await import('./js/zones/space/garden.js');
     AZ0=Object.values(wlZone.cur.areas)[0].camera.start[0];S.place(0,1.6,AZ0);
     U.setOutfit('ant');U.setHood('alien');U.setTint('hood',[world.talColors[0][1],world.talColors[0][2]]);U.setCombo(0);S.step(30);P0=WL.position.clone();
     sc.traverse(o=>{if((o.isMesh||o.isPoints||o.isSprite||o.isLine)&&!inWL(o))o.visible=false;}); /* 방·소품·표시는 숨기고 빛은 그대로 */
-    return {combos:U.outfitCombos,tal:world.talColors,exprs:U.exprNames,items:world.items.map(i=>({id:i.id,name:i.name,icon:i.icon()})),neckIcon:world.firstMission.item.icon()};},
+    return {hoods:U.hoods.map(h=>({key:h.key,name:h.name})),combos:U.outfitCombos,tal:world.talColors,exprs:U.exprNames,items:world.items.map(i=>({id:i.id,name:i.name,icon:i.icon()})),neckIcon:world.firstMission.item.icon()};},
   wear(){world.firstMission.item.wear(WL,T);},
   bubble(on){const b=U.breathBubble;if(b){b.bubble.visible=b.rim.visible=on;}},
-  wl(o){cur=WL;WL.visible=true;extra.forEach(e=>e.visible=false);if(o.combo!=null)U.setCombo(o.combo);if(o.tal!=null)U.setTint('hood',[world.talColors[o.tal][1],world.talColors[o.tal][2]]);
+  wl(o){cur=WL;WL.visible=true;extra.forEach(e=>e.visible=false);if(o.combo!=null)U.setCombo(o.combo);if(o.hood){U.setHood(o.hood);const c=o.hood==='ant'?mods.ant.talColors[0]:world.talColors[0];U.setTint('hood',[c[1],c[2]]);}if(o.tal!=null)U.setTint('hood',[world.talColors[o.tal][1],world.talColors[o.tal][2]]);
+    if(o.prop==='boat'){this.prop('boat',o);const g=made.boat;g.position.set(P0.x,P0.y+.42,P0.z);g.rotation.set(0,0,0);g.updateMatrixWorld(true);g.matrix.copy(g.matrixWorld);o.lift=mods.cloud.boatStand(g,0,0,new T.Vector3()).y-P0.y;}
     U.riding=o.lift!=null?{y:P0.y+o.lift}:null;if(o.lift==null)WL.position.copy(P0);
+    if(o.walk){U.riding=null;S.drive({x:0,z:-1});const th=WL.getObjectByName('thigh.L');let n=0;for(;n<90;n++){S.step(1);if(n>24&&th&&Math.abs(th.rotation.x)>.74)break;}S.drive(null);HERE=WL.position.clone();return {y:0,n,leg:th&&th.rotation.x};}
     if(o.action){U.action=o.action;U.at=0;}if(o.jump)U.jumpReq=true;if(o.react)S.game.react.react(o.react,{sound:null,face:false,punch:false});
-    S.step(o.steps||40);if(o.at!=null){U.at=o.at;S.step(1);}if(o.expr)U.setExpr(o.expr);if(o.prop)this.prop(o.prop,o);return {y:WL.position.y-P0.y};},
+    S.step(o.steps||40);if(o.at!=null){U.at=o.at;S.step(1);}if(o.expr)U.setExpr(o.expr);if(o.prop&&o.prop!=='boat')this.prop(o.prop,o);return {y:WL.position.y-P0.y};},
   prop(name,o){let g=made[name];if(!g){if(name==='umbrella')g=mods.cloud.makeUmbrella();else if(name==='boat')g=mods.cloud.makeIceBoat();g.traverse(m=>{m.frustumCulled=false;});sc.add(g);made[name]=g;extra.push(g);}
-    g.visible=true;g.position.copy(WL.position);if(name==='boat'){g.position.y=P0.y+(o.boatY||0);}g.userData.follow=true;},
-  reset(){U.riding=null;U.action='서기';U.at=0;U.setExpr('기본');WL.position.copy(P0);S.step(30);},
+    g.visible=true;g.position.copy(WL.position);g.userData.follow=true;},
+  reset(){HERE=null;U.riding=null;U.action='서기';U.at=0;U.setExpr('기본');WL.position.copy(P0);S.step(30);},
   friend(key,o={}){WL.visible=false;extra.forEach(e=>e.visible=false);let f=made[key];
     if(!f){const M=mods.mars,C=mods.cloud,Gd=mods.garden,lumpOf=parts=>{const g=new T.Group();g.add(M.lump(parts,true,3));return {root:g};};
       const BUN={kongkong:['#d8d8e0','#ff9eb3'],mongsil:['#e2d3bd','#9bd46b'],bosul:['#cdc6dc','#7fb6e8']};
@@ -40,13 +42,13 @@ window.SH=(()=>{const S=wlShot,sc=S.scene,cam=S.camera,R=S.renderer,WL=S.WL,U=WL
     f.root.visible=true;f.root.position.copy(P0);cur=f.root;
     const dt=1/60;let t=o.t0||0;const run=(n,...a)=>{for(let i=0;i<n;i++){t+=dt;if(f.tick)f.tick(dt,t,...a);}};
     if(key==='bobo'){if(!f._n){f._n=1;}if(o.mode==='map'){f.tick(3-(f._mt||0)>0?3-(f._mt||0):0,3);f._mt=3;}else if(o.mode==='glass'){f.tick(6.6-(f._mt||0),7);f._mt=0;f.tick(3,10);f._mt2=1;}else f.tick(0,0);}
-    else if(f.squash)f.squash(0,0);
+    else if(f.squash){f.squash(o.hop?.5:0,0);if(o.hop)f.root.position.y+=.55;}
     else if(f.tick){if(o.mode)run(o.steps||50,...[].concat(o.mode));else{f.tick(0,0,o.idle||'idle');for(let i=0;i<40;i++)f.tick(dt,0,o.idle||'idle');}}
     S.step(2);const bl=sc.children.find(m=>m.isMesh&&m.visible&&m.geometry&&m.geometry.type==='PlaneGeometry'&&!extra.includes(m));if(bl)bl.scale.multiplyScalar(({kongkong:.62,mongsil:.62,bosul:.62,pipi:.5,dungdung:.7,geokkuri:.95,ddo:.62,munge:2.0,toring:.8,sheep:.9,herdsheep:.8})[key]||1);return true;},
   /* 그리기: wm×hm 미터를 ppm 배율로. cy = 발밑에서 화면 가운데까지 높이, cx = 화면 가로로 옮김(미터). 검은 바탕·흰 바탕 두 장 */
   shot({az=0,el=.08,wm,hm,ppm,cy,cx=0,yaw0=0}){const w=Math.round(wm*ppm),h=Math.round(hm*ppm);R.setSize(w,h,false);const fov=14;cam.fov=fov;cam.aspect=w/h;cam.near=.1;cam.far=300;
     const d=hm/2/Math.tan(fov*Math.PI/360),dir=new T.Vector3(Math.sin(AZ0)*Math.cos(el),Math.sin(el),Math.cos(AZ0)*Math.cos(el)),right=new T.Vector3(Math.cos(AZ0),0,-Math.sin(AZ0));
-    const tg=new T.Vector3(P0.x,P0.y+cy,P0.z).addScaledVector(right,cx);cam.position.copy(tg).addScaledVector(dir,d);cam.up.set(0,1,0);cam.lookAt(tg);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
+    const B=HERE||P0,tg=new T.Vector3(B.x,P0.y+cy,B.z).addScaledVector(right,cx);cam.position.copy(tg).addScaledVector(dir,d);cam.up.set(0,1,0);cam.lookAt(tg);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     cur.rotation.y=AZ0-az+yaw0;extra.forEach(e=>{if(e.visible&&e.userData.follow)e.rotation.y=cur.rotation.y;});
     const out=[];for(const c of ['#000000','#ffffff']){sc.background=new T.Color(c);S.render();out.push(R.domElement.toDataURL('image/png'));}sc.background=null;return out;}
   };})();
@@ -75,7 +77,7 @@ with sync_playwright() as p:
     pg.goto('http://localhost:8000/?shot'); pg.wait_for_function('window.wlShot', timeout=120000); pg.wait_for_timeout(600); pg.evaluate(JS); info = pg.evaluate('SH.init()')
     json.dump(info, open(os.path.join(OUT, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     FULL = dict(wm=2.0, hm=2.2)
-    if ONLY != 'friends':
+    if ONLY not in ('friends', 'walk'):
         W = lambda o: pg.evaluate('o=>SH.wl(o)', o)
         # 숨방울을 받기 전(탈만) — 탈 색·옷 조합 비교는 받은 뒤 모습으로 찍으므로 여기서는 한 장만
         W({}); save(pg, 'wonderloop-space-nobubble-front', dict(FULL, az=0), '숨방울 목걸이를 받기 전')
@@ -88,6 +90,13 @@ with sync_playwright() as p:
             W({'tal': i}); save(pg, 'wonderloop-space-tal%d-34' % (i + 1), dict(FULL, az=.7), t[0])
             save(pg, 'wonderloop-space-tal%d-close' % (i + 1), dict(wm=1.9, hm=1.5, ppm=900, az=.32, cy=1.02, el=.04), t[0] + ' 탈 확대')
         W({'tal': 0})
+        for i, t in enumerate(info['tal']):
+            W({'tal': i}); save(pg, 'wonderloop-space-tal%d-front' % (i + 1), dict(FULL, az=0), t[0])
+        W({'tal': 0})
+        for h in info['hoods']:
+            W({'hood': h['key']}); save(pg, 'wonderloop-space-hood-%s-front' % h['key'], dict(wm=2.2, hm=2.5, az=0), h['name']); save(pg, 'wonderloop-space-hood-%s-34' % h['key'], dict(wm=2.2, hm=2.5, az=.7), h['name'])
+        W({'hood': 'alien'})
+        pg.evaluate('SH.bubble(false)'); save(pg, 'wonderloop-space-off-34', dict(FULL, az=.7), '숨방울 막 끔'); pg.evaluate('SH.bubble(true)')
         save(pg, 'wonderloop-space-necklace-close', dict(wm=1.0, hm=.9, ppm=1500, az=.25, cy=.5, el=.05), '숨방울 목걸이')
         save(pg, 'wonderloop-space-pack-close', dict(wm=1.1, hm=1.0, ppm=1300, az=PI, cy=.5, el=.05), '배낭과 나침반 키링')
         pg.evaluate('SH.bubble(false)'); save(pg, 'wonderloop-space-hood-nobubble-close', dict(wm=1.9, hm=1.5, ppm=900, az=.32, cy=1.02, el=.04), '숨방울 막 끔'); pg.evaluate('SH.bubble(true)')
@@ -104,11 +113,14 @@ with sync_playwright() as p:
                 ('umbrella', '우산 들고 내려오기', {'action': '우산 잡기', 'lift': .7, 'steps': 50, 'prop': 'umbrella'}, '기본', dict(wm=3.4, hm=3.6)),
                 ('hop', '폴짝', {'react': 'hop', 'steps': 14}, '신남', dict(wm=2.2, hm=3.0)),
                 ('wave', '손 흔들기', {'action': '손 흔들기', 'steps': 50}, '기쁨', dict(wm=2.2, hm=2.4)),
-                ('sit', '앉기', {'action': '앉기', 'steps': 50}, '기본', dict(wm=2.4, hm=2.2))]
+                ('sit', '앉기', {'action': '앉기', 'steps': 50}, '기본', dict(wm=2.4, hm=2.2)),
+                ('boat', '얼음 배 타기', {'prop': 'boat', 'steps': 40}, '기쁨', dict(wm=4.6, hm=2.9)),
+                ('boat-fly', '얼음 배 타고 날기', {'prop': 'boat', 'action': '팔 벌리기', 'steps': 50}, '반짝 신남', dict(wm=4.6, hm=2.9)),
+                ('boat-sit', '얼음 배에 앉기', {'prop': 'boat', 'action': '앉기', 'steps': 50}, '기본', dict(wm=4.6, hm=2.9))]
         for key, nm, o, ex, fr in ACTS:
             pg.evaluate('SH.reset()'); r = W(dict(o, expr=ex)); save(pg, 'wonderloop-space-act-%s' % key, dict(fr, az=.55), '%s|표정: %s|떠 있는 높이 %.2fm' % (nm, ex, r['y']))
         pg.evaluate('SH.reset()'); W({}); save(pg, 'wonderloop-space-lineup', dict(FULL, az=0), '키 비교용 정면')
-    if ONLY != 'wl':
+    if ONLY not in ('wl', 'walk'):
         if ONLY == 'friends': pg.evaluate('SH.wear()')
         F = lambda k, o=None: pg.evaluate('([k,o])=>SH.friend(k,o||{})', [k, o])
         BIG = dict(wm=2.6, hm=2.7); FR = lambda k: dict(wm=4.4, hm=3.0, base=.5) if k == 'munge' else BIG  # 뭉게 문지기는 폭 3m 넘는 구름 덩어리 — 아래 덩이는 땅(구름)에 조금 묻혀 있음
@@ -121,7 +133,8 @@ with sync_playwright() as p:
                ('geokkuri', 'wave', {'mode': 'wave'}, '손 흔들기', .4), ('geokkuri', 'walk', {'mode': 'walk', 'steps': 33}, '뒷걸음 걷기', .5),
                ('munge', 'awake', {'mode': 'ask'}, '뜬 눈(눈뜸)', 0), ('munge', 'warn', {'mode': 'warn', 'steps': 30}, '미리 알림(들썩)', 0),
                ('toring', 'wave', {'mode': 'wave'}, '손 흔들기', .4), ('toring', 'point', {'mode': 'point'}, '가리키기', .4), ('toring', 'sit', {'mode': 'sit'}, '앉기', .4),
-               ('ddo', 'talk', {'mode': 'talk', 'steps': 13}, '통통 뛰며 말하기', .4)]
+               ('ddo', 'talk', {'mode': 'talk', 'steps': 13}, '통통 뛰며 말하기', .4),
+               ('kongkong', 'hop', {'hop': 1}, '둥실 뛰기', .5)]
         for k, v, o, nm, az in VAR: F(k, o); save(pg, '%s-%s' % (k, v), dict(FR(k), az=az), nm)
         F('dungdung'); save(pg, 'dungdung-face', dict(wm=1.3, hm=1.2, ppm=1000, az=.3, cy=1.45, el=.03), '늘 내려온 눈꺼풀')
         F('pipi'); save(pg, 'pipi-face', dict(wm=1.0, hm=.9, ppm=1300, az=.3, cy=.72, el=.03), '아몬드 눈·별빛')
@@ -132,5 +145,11 @@ with sync_playwright() as p:
         for k in ['sheep', 'herdsheep']:
             F(k)
             for v, az in VIEWS: save(pg, '%s-%s' % (k, v), dict(wm=1.8, hm=1.6, az=az))
+    if ONLY in (None, 'wl', 'walk'):
+        # 걷기: 촬영 모드(?shot)만으로는 예전 기준 촬영 걸음이라, 게임과 같은 걸음(개미굴 원본 걷기)이 나오게 capture 표시를 붙인 새 페이지에서 찍는다
+        pg2 = b.new_context(viewport={'width': 800, 'height': 800}).new_page(); pg2.on('pageerror', lambda e: errs.append(str(e)[:300]))
+        pg2.goto('http://localhost:8000/?shot&capture=0'); pg2.wait_for_function('window.wlShot', timeout=120000); pg2.wait_for_timeout(1500); pg2.evaluate(JS); pg2.evaluate('SH.init()'); pg2.evaluate('SH.wear()')
+        r = pg2.evaluate("SH.wl({walk:1})"); print('걷기', r)
+        for v, az in [('34', .7), ('side', PI / 2)]: save(pg2, 'wonderloop-space-act-walk-' + v, dict(wm=2.2, hm=2.4, az=az), '걷기|표정: 기본|다리 %.2f' % (r.get('leg') or 0))
     json.dump(MAN, open(mp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
     print('컷', len(MAN), '오류', errs[:5]); b.close()

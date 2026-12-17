@@ -151,7 +151,7 @@
  },
  "dungdung-34": {
   "cut": [],
-  "cx": 200.0,
+  "cx": 201.0,
   "ground": 941.2,
   "h": 944,
   "note": "",
@@ -162,18 +162,18 @@
  "dungdung-back": {
   "cut": [],
   "cx": 183.0,
-  "ground": 941.2,
-  "h": 940,
+  "ground": 942.2,
+  "h": 941,
   "note": "",
   "ppm": 520,
-  "top_m": 1.798,
-  "w": 380
+  "top_m": 1.8,
+  "w": 381
  },
  "dungdung-face": {
   "cut": [
    "아"
   ],
-  "cx": 400.0,
+  "cx": 399.0,
   "ground": 1781.0,
   "h": 931,
   "note": "늘 내려온 눈꺼풀",
@@ -183,27 +183,27 @@
  },
  "dungdung-front": {
   "cut": [],
-  "cx": 198.0,
+  "cx": 199.0,
   "ground": 941.2,
-  "h": 943,
+  "h": 942,
   "note": "",
   "ppm": 520,
   "top_m": 1.798,
-  "w": 381
+  "w": 382
  },
  "dungdung-side": {
   "cut": [],
   "cx": 193.0,
-  "ground": 941.2,
-  "h": 944,
+  "ground": 942.2,
+  "h": 945,
   "note": "",
   "ppm": 520,
-  "top_m": 1.798,
-  "w": 356
+  "top_m": 1.8,
+  "w": 355
  },
  "dungdung-talk": {
   "cut": [],
-  "cx": 175.0,
+  "cx": 173.0,
   "ground": 936.2,
   "h": 943,
   "note": "말하기",
@@ -215,7 +215,7 @@
   "cut": [],
   "cx": 182.0,
   "ground": 938.2,
-  "h": 943,
+  "h": 944,
   "note": "손 흔들기",
   "ppm": 520,
   "top_m": 1.793,
@@ -363,6 +363,16 @@
   "top_m": 0.86,
   "w": 232
  },
+ "kongkong-hop": {
+  "cut": [],
+  "cx": 116.0,
+  "ground": 792.2,
+  "h": 788,
+  "note": "둥실 뛰기",
+  "ppm": 520,
+  "top_m": 1.512,
+  "w": 232
+ },
  "kongkong-side": {
   "cut": [],
   "cx": 116.0,
@@ -502,84 +512,84 @@
  },
  "pipi-34": {
   "cut": [],
-  "cx": 151.0,
-  "ground": 505.2,
+  "cx": 149.0,
+  "ground": 513.2,
   "h": 514,
   "note": "",
   "ppm": 520,
-  "top_m": 0.96,
+  "top_m": 0.975,
   "w": 267
  },
  "pipi-back": {
   "cut": [],
-  "cx": 121.0,
-  "ground": 506.2,
+  "cx": 124.0,
+  "ground": 514.2,
   "h": 512,
   "note": "",
   "ppm": 520,
-  "top_m": 0.962,
-  "w": 271
+  "top_m": 0.977,
+  "w": 272
  },
  "pipi-call": {
   "cut": [],
-  "cx": 108.0,
-  "ground": 514.2,
-  "h": 514,
+  "cx": 104.0,
+  "ground": 518.2,
+  "h": 513,
   "note": "부르기",
   "ppm": 520,
-  "top_m": 0.977,
+  "top_m": 0.985,
   "w": 266
  },
  "pipi-face": {
   "cut": [
    "아"
   ],
-  "cx": 301.0,
-  "ground": 1269.0,
-  "h": 918,
+  "cx": 323.0,
+  "ground": 1270.0,
+  "h": 919,
   "note": "아몬드 눈·별빛",
   "ppm": 1300,
   "top_m": 0.972,
-  "w": 659
+  "w": 658
  },
  "pipi-front": {
   "cut": [],
-  "cx": 151.0,
-  "ground": 504.2,
+  "cx": 148.0,
+  "ground": 512.2,
   "h": 513,
   "note": "",
   "ppm": 520,
-  "top_m": 0.958,
+  "top_m": 0.973,
   "w": 272
  },
  "pipi-give": {
   "cut": [],
-  "cx": 147.0,
-  "ground": 509.2,
+  "cx": 146.0,
+  "ground": 507.2,
   "h": 513,
   "note": "두 손으로 내밀기",
   "ppm": 520,
-  "top_m": 0.968,
+  "top_m": 0.964,
   "w": 270
  },
  "pipi-side": {
   "cut": [],
   "cx": 141.0,
-  "ground": 506.2,
+  "ground": 514.2,
   "h": 515,
   "note": "",
   "ppm": 520,
-  "top_m": 0.962,
+  "top_m": 0.977,
   "w": 261
  },
  "pipi-wave": {
   "cut": [],
   "cx": 135.0,
-  "ground": 511.2,
+  "ground": 513.2,
   "h": 514,
   "note": "손 흔들기",
   "ppm": 520,
-  "top_m": 0.972,
+  "top_m": 0.975,
   "w": 270
  },
  "sheep-34": {
@@ -716,92 +726,122 @@
  },
  "wonderloop-space-act-arms": {
   "cut": [],
-  "cx": 330.0,
-  "ground": 1274.2,
-  "h": 913,
+  "cx": 337.0,
+  "ground": 1280.2,
+  "h": 919,
   "note": "두 팔 벌리고 떠다니기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.439,
-  "w": 770
+  "top_m": 2.45,
+  "w": 769
+ },
+ "wonderloop-space-act-boat": {
+  "cut": [],
+  "cx": 761.0,
+  "ground": 1231.2,
+  "h": 1255,
+  "note": "얼음 배 타기|표정: 기쁨|떠 있는 높이 0.58m",
+  "ppm": 520,
+  "top_m": 2.356,
+  "w": 1675
+ },
+ "wonderloop-space-act-boat-fly": {
+  "cut": [],
+  "cx": 761.0,
+  "ground": 1204.2,
+  "h": 1228,
+  "note": "얼음 배 타고 날기|표정: 반짝 신남|떠 있는 높이 0.58m",
+  "ppm": 520,
+  "top_m": 2.304,
+  "w": 1675
+ },
+ "wonderloop-space-act-boat-sit": {
+  "cut": [],
+  "cx": 761.0,
+  "ground": 1103.2,
+  "h": 1127,
+  "note": "얼음 배에 앉기|표정: 기본|떠 있는 높이 0.34m",
+  "ppm": 520,
+  "top_m": 2.11,
+  "w": 1675
  },
  "wonderloop-space-act-float": {
   "cut": [],
-  "cx": 376.0,
-  "ground": 1290.2,
-  "h": 925,
+  "cx": 381.0,
+  "ground": 1283.2,
+  "h": 918,
   "note": "둥실 헤엄치기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.47,
-  "w": 776
+  "top_m": 2.456,
+  "w": 775
  },
  "wonderloop-space-act-hop": {
   "cut": [],
-  "cx": 366.0,
-  "ground": 1075.2,
-  "h": 1083,
+  "cx": 374.0,
+  "ground": 1068.2,
+  "h": 1076,
   "note": "폴짝|표정: 신남|떠 있는 높이 0.28m",
   "ppm": 520,
-  "top_m": 2.056,
-  "w": 774
+  "top_m": 2.043,
+  "w": 773
  },
  "wonderloop-space-act-jump": {
   "cut": [],
-  "cx": 362.0,
-  "ground": 1346.2,
-  "h": 965,
+  "cx": 355.0,
+  "ground": 1353.2,
+  "h": 972,
   "note": "둥실 뛰기|표정: 기본|떠 있는 높이 0.74m",
   "ppm": 520,
-  "top_m": 2.577,
-  "w": 755
+  "top_m": 2.591,
+  "w": 756
  },
  "wonderloop-space-act-pound-down": {
   "cut": [],
-  "cx": 435.0,
-  "ground": 912.2,
-  "h": 922,
+  "cx": 428.0,
+  "ground": 914.2,
+  "h": 924,
   "note": "떡메 찧기 — 내려치기|표정: 기본|떠 있는 높이 -0.00m",
   "ppm": 520,
-  "top_m": 1.743,
-  "w": 785
+  "top_m": 1.747,
+  "w": 787
  },
  "wonderloop-space-act-pound-up": {
   "cut": [],
-  "cx": 375.0,
-  "ground": 927.2,
-  "h": 937,
+  "cx": 374.0,
+  "ground": 930.2,
+  "h": 940,
   "note": "떡메 찧기 — 들기|표정: 기본|떠 있는 높이 0.00m",
   "ppm": 520,
-  "top_m": 1.772,
-  "w": 772
+  "top_m": 1.777,
+  "w": 773
  },
  "wonderloop-space-act-sit": {
   "cut": [],
   "cx": 358.0,
-  "ground": 800.2,
-  "h": 840,
+  "ground": 793.2,
+  "h": 833,
   "note": "앉기|표정: 기본|떠 있는 높이 -0.23m",
   "ppm": 520,
-  "top_m": 1.527,
+  "top_m": 1.514,
   "w": 769
  },
  "wonderloop-space-act-tail": {
   "cut": [],
   "cx": 341.0,
-  "ground": 1285.2,
-  "h": 924,
+  "ground": 1278.2,
+  "h": 917,
   "note": "별똥별 꼬리 잡기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.46,
+  "top_m": 2.447,
   "w": 772
  },
  "wonderloop-space-act-toss": {
   "cut": [],
-  "cx": 425.0,
-  "ground": 920.2,
-  "h": 930,
+  "cx": 422.0,
+  "ground": 922.2,
+  "h": 932,
   "note": "고리 던지기|표정: 기본|떠 있는 높이 0.00m",
   "ppm": 520,
-  "top_m": 1.758,
+  "top_m": 1.762,
   "w": 787
  },
  "wonderloop-space-act-umbrella": {
@@ -812,16 +852,36 @@
   "note": "우산 들고 내려오기|표정: 기본|떠 있는 높이 0.70m",
   "ppm": 520,
   "top_m": 2.873,
-  "w": 1269
+  "w": 1268
+ },
+ "wonderloop-space-act-walk-34": {
+  "cut": [],
+  "cx": 358.0,
+  "ground": 915.2,
+  "h": 925,
+  "note": "걷기|표정: 기본|다리 0.77",
+  "ppm": 520,
+  "top_m": 1.748,
+  "w": 774
+ },
+ "wonderloop-space-act-walk-side": {
+  "cut": [],
+  "cx": 358.0,
+  "ground": 915.2,
+  "h": 930,
+  "note": "걷기|표정: 기본|다리 0.77",
+  "ppm": 520,
+  "top_m": 1.748,
+  "w": 778
  },
  "wonderloop-space-act-wave": {
   "cut": [],
   "cx": 321.0,
-  "ground": 916.2,
-  "h": 926,
+  "ground": 923.2,
+  "h": 933,
   "note": "손 흔들기|표정: 기쁨|떠 있는 높이 0.00m",
   "ppm": 520,
-  "top_m": 1.75,
+  "top_m": 1.764,
   "w": 777
  },
  "wonderloop-space-back": {
@@ -926,14 +986,14 @@
   "note": "걱정",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1070
+  "w": 1099
  },
  "wonderloop-space-expr-궁금": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 559.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "궁금",
@@ -946,65 +1006,65 @@
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 562.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "기본",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1120
+  "w": 1121
  },
  "wonderloop-space-expr-기쁨": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 561.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "기쁨",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1120
+  "w": 1121
  },
  "wonderloop-space-expr-놀람": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 560.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "놀람",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1120
+  "w": 1121
  },
  "wonderloop-space-expr-반짝신남": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 557.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "반짝 신남",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1120
+  "w": 1121
  },
  "wonderloop-space-expr-신남": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 566.0,
+  "cx": 558.0,
   "ground": 1295.8,
   "h": 1102,
   "note": "신남",
   "ppm": 760,
   "top_m": 1.705,
-  "w": 1120
+  "w": 1121
  },
  "wonderloop-space-front": {
   "cut": [],
@@ -1016,27 +1076,148 @@
   "top_m": 1.758,
   "w": 772
  },
+ "wonderloop-space-hood-alien-34": {
+  "cut": [],
+  "cx": 374.0,
+  "ground": 923.2,
+  "h": 933,
+  "note": "외계인 탈",
+  "ppm": 520,
+  "top_m": 1.764,
+  "w": 772
+ },
+ "wonderloop-space-hood-alien-front": {
+  "cut": [],
+  "cx": 397.0,
+  "ground": 922.2,
+  "h": 932,
+  "note": "외계인 탈",
+  "ppm": 520,
+  "top_m": 1.762,
+  "w": 771
+ },
+ "wonderloop-space-hood-ant-34": {
+  "cut": [],
+  "cx": 360.0,
+  "ground": 1044.2,
+  "h": 1054,
+  "note": "개미탈",
+  "ppm": 520,
+  "top_m": 1.997,
+  "w": 773
+ },
+ "wonderloop-space-hood-ant-front": {
+  "cut": [],
+  "cx": 379.0,
+  "ground": 1045.2,
+  "h": 1055,
+  "note": "개미탈",
+  "ppm": 520,
+  "top_m": 1.998,
+  "w": 772
+ },
+ "wonderloop-space-hood-crown-34": {
+  "cut": [],
+  "cx": 370.0,
+  "ground": 928.2,
+  "h": 938,
+  "note": "화관(봉오리)",
+  "ppm": 520,
+  "top_m": 1.773,
+  "w": 773
+ },
+ "wonderloop-space-hood-crown-front": {
+  "cut": [],
+  "cx": 391.0,
+  "ground": 928.2,
+  "h": 938,
+  "note": "화관(봉오리)",
+  "ppm": 520,
+  "top_m": 1.773,
+  "w": 772
+ },
+ "wonderloop-space-hood-crownBloom-34": {
+  "cut": [],
+  "cx": 373.0,
+  "ground": 930.2,
+  "h": 940,
+  "note": "화관(핌)",
+  "ppm": 520,
+  "top_m": 1.777,
+  "w": 772
+ },
+ "wonderloop-space-hood-crownBloom-front": {
+  "cut": [],
+  "cx": 396.0,
+  "ground": 930.2,
+  "h": 940,
+  "note": "화관(핌)",
+  "ppm": 520,
+  "top_m": 1.777,
+  "w": 772
+ },
+ "wonderloop-space-hood-hat-34": {
+  "cut": [],
+  "cx": 365.0,
+  "ground": 920.2,
+  "h": 930,
+  "note": "탐험 모자",
+  "ppm": 520,
+  "top_m": 1.758,
+  "w": 773
+ },
+ "wonderloop-space-hood-hat-front": {
+  "cut": [],
+  "cx": 385.0,
+  "ground": 920.2,
+  "h": 930,
+  "note": "탐험 모자",
+  "ppm": 520,
+  "top_m": 1.758,
+  "w": 772
+ },
  "wonderloop-space-hood-nobubble-close": {
   "cut": [
+   "위",
    "아"
   ],
-  "cx": 483.0,
-  "ground": 1362.0,
-  "h": 1119,
+  "cx": 592.0,
+  "ground": 1593.0,
+  "h": 1350,
   "note": "숨방울 막 끔",
   "ppm": 900,
-  "top_m": 1.507,
-  "w": 994
+  "top_m": 1.77,
+  "w": 1207
+ },
+ "wonderloop-space-hood-none-34": {
+  "cut": [],
+  "cx": 358.0,
+  "ground": 928.2,
+  "h": 938,
+  "note": "없음",
+  "ppm": 520,
+  "top_m": 1.773,
+  "w": 774
+ },
+ "wonderloop-space-hood-none-front": {
+  "cut": [],
+  "cx": 375.0,
+  "ground": 929.2,
+  "h": 939,
+  "note": "없음",
+  "ppm": 520,
+  "top_m": 1.775,
+  "w": 772
  },
  "wonderloop-space-lineup": {
   "cut": [],
-  "cx": 388.0,
-  "ground": 926.2,
-  "h": 936,
+  "cx": 395.0,
+  "ground": 920.2,
+  "h": 930,
   "note": "키 비교용 정면",
   "ppm": 520,
-  "top_m": 1.77,
-  "w": 772
+  "top_m": 1.758,
+  "w": 771
  },
  "wonderloop-space-necklace-close": {
   "cut": [
@@ -1062,6 +1243,16 @@
   "ppm": 520,
   "top_m": 1.52,
   "w": 589
+ },
+ "wonderloop-space-off-34": {
+  "cut": [],
+  "cx": 347.0,
+  "ground": 905.2,
+  "h": 915,
+  "note": "숨방울 막 끔",
+  "ppm": 520,
+  "top_m": 1.729,
+  "w": 703
  },
  "wonderloop-space-pack-close": {
   "cut": [
@@ -1110,6 +1301,16 @@
   "top_m": 1.768,
   "w": 1333
  },
+ "wonderloop-space-tal1-front": {
+  "cut": [],
+  "cx": 396.0,
+  "ground": 931.2,
+  "h": 941,
+  "note": "연두 외계인",
+  "ppm": 520,
+  "top_m": 1.779,
+  "w": 772
+ },
  "wonderloop-space-tal2-34": {
   "cut": [],
   "cx": 363.0,
@@ -1133,6 +1334,16 @@
   "top_m": 1.77,
   "w": 1333
  },
+ "wonderloop-space-tal2-front": {
+  "cut": [],
+  "cx": 392.0,
+  "ground": 927.2,
+  "h": 937,
+  "note": "연보라 외계인",
+  "ppm": 520,
+  "top_m": 1.772,
+  "w": 772
+ },
  "wonderloop-space-tal3-34": {
   "cut": [],
   "cx": 367.0,
@@ -1155,6 +1366,16 @@
   "top_m": 1.763,
   "w": 1333
  },
+ "wonderloop-space-tal3-front": {
+  "cut": [],
+  "cx": 386.0,
+  "ground": 920.2,
+  "h": 930,
+  "note": "하늘 외계인",
+  "ppm": 520,
+  "top_m": 1.758,
+  "w": 773
+ },
  "wonderloop-space-tal4-34": {
   "cut": [],
   "cx": 371.0,
@@ -1176,5 +1397,15 @@
   "ppm": 900,
   "top_m": 1.752,
   "w": 1331
+ },
+ "wonderloop-space-tal4-front": {
+  "cut": [],
+  "cx": 379.0,
+  "ground": 922.2,
+  "h": 932,
+  "note": "회색 외계인",
+  "ppm": 520,
+  "top_m": 1.762,
+  "w": 772
  }
 }

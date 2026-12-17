@@ -1,4 +1,30 @@
 {
+ "hoods": [
+  {
+   "key": "none",
+   "name": "없음"
+  },
+  {
+   "key": "ant",
+   "name": "개미탈"
+  },
+  {
+   "key": "hat",
+   "name": "탐험 모자"
+  },
+  {
+   "key": "crown",
+   "name": "화관(봉오리)"
+  },
+  {
+   "key": "crownBloom",
+   "name": "화관(핌)"
+  },
+  {
+   "key": "alien",
+   "name": "외계인 탈"
+  }
+ ],
  "combos": [
   {
    "name": "파랑 옷 · 노랑 목도리",
