@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1340 1500" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+<rect width="1340" height="1500" fill="#F7F0E3"/>
+<text x="40" y="52" font-size="30" font-weight="700" fill="#4a2a2a">목성 STAGE 4 "붉은 폭풍" — 공간 배치(위에서 본 그림, 초안)</text>
+<text x="40" y="84" font-size="17" fill="#7a5a4a">아래(남쪽)에서 위(북쪽)로 한 줄로 나아감 · 전체 길이 약 110m · 걷는 폭 약 24m · 숫자는 흐름 순서</text>
+
+<!-- 폭풍의 눈 -->
+<ellipse cx="560" cy="300" rx="330" ry="170" fill="#E2866A"/>
+<ellipse cx="560" cy="300" rx="262" ry="128" fill="#EDA588"/>
+<ellipse cx="560" cy="300" rx="170" ry="82" fill="#F6D9C4" stroke="#C2633F" stroke-width="3" stroke-dasharray="8 7"/>
+<text x="560" y="150" font-size="20" font-weight="700" fill="#8a3a22" text-anchor="middle">붉은 폭풍 (둘레는 소용돌이 벽 — 막힘)</text>
+<text x="560" y="262" font-size="22" font-weight="700" fill="#4a2a2a" text-anchor="middle">⑤ 폭풍의 눈 (반지름 약 12m, 고요)</text>
+<text x="560" y="290" font-size="16" fill="#4a2a2a" text-anchor="middle">친구 여덟 모두 모임 · 달떡 나누기(누구 먼저?)</text>
+<text x="560" y="314" font-size="16" fill="#4a2a2a" text-anchor="middle">⑥ 가운데 햇빛 기둥 — 유리에 햇빛 담기 · 지도 마지막 칸</text>
+<text x="560" y="338" font-size="16" fill="#4a2a2a" text-anchor="middle">⑦ 얼음 배(토링) → 귀환 비행 → 엔딩</text>
+<circle cx="560" cy="356" r="9" fill="#FFE27A" stroke="#C99A2E" stroke-width="2"/>
+<!-- 비밀 -->
+<path d="M800 250 C900 200 960 150 1010 110" fill="none" stroke="#7FC9B5" stroke-width="5" stroke-dasharray="4 9" stroke-linecap="round"/>
+<rect x="930" y="60" width="240" height="78" rx="14" fill="#DFF3EC" stroke="#5cc4b9" stroke-width="2"/>
+<text x="1050" y="92" font-size="17" font-weight="700" fill="#2f6f66" text-anchor="middle">✦ 비밀: 오로라 뒤편</text>
+<text x="1050" y="118" font-size="14" fill="#2f6f66" text-anchor="middle">눈 가장자리 바람길을 타고 위로(선택)</text>
+
+<!-- 띠 3 -->
+<rect x="150" y="500" width="820" height="90" fill="#C9865E"/>
+<g fill="#8a4a2a" font-size="26"><text x="180" y="556">→</text><text x="420" y="556">→</text><text x="660" y="556">→</text><text x="900" y="556">→</text></g>
+<g fill="#DDF1FA" stroke="#8CC3DC" stroke-width="2"><rect x="300" y="528" width="46" height="34" rx="8"/><rect x="520" y="528" width="46" height="34" rx="8"/><rect x="740" y="528" width="46" height="34" rx="8"/></g>
+<text x="990" y="536" font-size="18" font-weight="700" fill="#4a2a2a">④ 셋째 띠 (어두운 띠, 오른쪽으로)</text>
+<text x="990" y="560" font-size="15" fill="#4a2a2a">토링이 얼음 조각을</text>
+<text x="990" y="580" font-size="15" fill="#4a2a2a">띄움 · 두 번 이어 뛰기</text>
+<!-- 쉼 둑 3 -->
+<rect x="150" y="590" width="820" height="110" fill="#FBEBD3"/>
+<circle cx="640" cy="484" r="13" fill="#BFE4F2" stroke="#5a9ab5" stroke-width="2"/><text x="662" y="490" font-size="15" fill="#2f5f75">토링 (건너편에서 얼음을 던짐)</text>
+<text x="170" y="650" font-size="15" fill="#8a6a4a">크림 둑 (서서 쉬는 곳, 폭 약 14m)</text>
+
+<!-- 띠 2 -->
+<rect x="150" y="700" width="820" height="90" fill="#E6B58A"/>
+<g fill="#8a4a2a" font-size="26"><text x="180" y="756">←</text><text x="420" y="756">←</text><text x="660" y="756">←</text><text x="900" y="756">←</text></g>
+<g fill="#FFF7EA" stroke="#C9A27A" stroke-width="2"><ellipse cx="330" cy="745" rx="34" ry="20"/><ellipse cx="600" cy="745" rx="28" ry="17"/><ellipse cx="820" cy="745" rx="28" ry="17"/></g>
+<text x="990" y="736" font-size="18" font-weight="700" fill="#4a2a2a">③ 둘째 띠 (밝은 띠, 왼쪽으로)</text>
+<text x="990" y="760" font-size="15" fill="#4a2a2a">구름 조각이 반대로·조금 빨리</text>
+<text x="990" y="780" font-size="15" fill="#4a2a2a">두 번 놓치면 또생일 우산</text>
+<rect x="150" y="790" width="820" height="110" fill="#FBEBD3"/>
+<circle cx="500" cy="675" r="14" fill="#F2B8C6" stroke="#b56a7e" stroke-width="2"/><circle cx="545" cy="675" r="14" fill="#CFE6B8" stroke="#6f9a4a" stroke-width="2"/><text x="570" y="681" font-size="15" fill="#4a2a2a">거꾸리 · 또생일 (건너편 둑) → 발견 카드 2</text>
+
+<!-- 띠 1 -->
+<rect x="150" y="900" width="820" height="90" fill="#C9865E"/>
+<g fill="#8a4a2a" font-size="26"><text x="180" y="956">→</text><text x="420" y="956">→</text><text x="660" y="956">→</text><text x="900" y="956">→</text></g>
+<g fill="#FFF7EA" stroke="#C9A27A" stroke-width="2"><ellipse cx="380" cy="945" rx="44" ry="24"/><ellipse cx="700" cy="945" rx="44" ry="24"/></g>
+<text x="990" y="936" font-size="18" font-weight="700" fill="#4a2a2a">② 첫째 띠 (어두운 띠, 오른쪽으로)</text>
+<text x="990" y="960" font-size="15" fill="#4a2a2a">큰 구름 조각이 천천히</text>
+<text x="990" y="980" font-size="15" fill="#4a2a2a">끝에서 둥둥이 긴 팔로 잡아 줌</text>
+<circle cx="500" cy="875" r="11" fill="#E8946A" stroke="#a5532e" stroke-width="2"/><circle cx="542" cy="872" r="16" fill="#C2633F" stroke="#7a3318" stroke-width="2"/><text x="568" y="880" font-size="15" fill="#4a2a2a">삐삐 · 둥둥 (건너편 둑)</text>
+
+<!-- 도착 띠 -->
+<rect x="150" y="990" width="820" height="330" fill="#FBEBD3"/>
+<text x="170" y="1030" font-size="20" font-weight="700" fill="#4a2a2a">① 크림색 구름 띠 (도착)</text>
+<circle cx="560" cy="1210" r="16" fill="#9BD06A" stroke="#4f7f2a" stroke-width="3"/><text x="586" y="1216" font-size="16" fill="#4a2a2a">원더룹 — 얼음 배가 내려앉는 자리</text>
+<path d="M420 1290 q40 -34 96 -14 l-10 26 q-44 10 -86 -12z" fill="#DDF1FA" stroke="#8CC3DC" stroke-width="2"/><text x="300" y="1300" font-size="14" fill="#2f5f75">얼음 배</text>
+<circle cx="560" cy="1110" r="17" fill="#EFEFEF" stroke="#8a8a8a" stroke-width="2"/><text x="586" y="1104" font-size="16" fill="#4a2a2a">보름 할아버지 (빈칸 지도를 들고 기다림)</text>
+<circle cx="470" cy="1126" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><circle cx="492" cy="1140" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><circle cx="448" cy="1142" r="8" fill="#F4E6D0" stroke="#8a8a8a" stroke-width="2"/><text x="586" y="1128" font-size="14" fill="#7a5a4a">아기 토끼 셋 → 발견 카드 1(붉은 폭풍)</text>
+<text x="170" y="1300" font-size="14" fill="#8a6a4a"></text>
+
+<!-- 길 -->
+<path d="M560 1195 L560 1125 M560 1090 L560 400" fill="none" stroke="#5cc4b9" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/>
+<path d="M548 408 L560 384 L572 408" fill="none" stroke="#5cc4b9" stroke-width="5" stroke-linecap="round"/>
+
+<!-- 옆 -->
+<rect x="40" y="500" width="110" height="820" fill="#EAD9BE"/><text x="95" y="900" font-size="15" fill="#8a6a4a" text-anchor="middle" transform="rotate(-90 95 900)">구름 벽 (놓치면 여기까지 떠내려가기 전에 구름이 되돌려 줌)</text>
+
+<!-- 범례 -->
+<rect x="40" y="1350" width="1260" height="120" rx="14" fill="#fff8ec" stroke="#d9c6a6"/>
+<text x="64" y="1384" font-size="16" fill="#4a2a2a">· 띠(폭 약 7m)는 걸어서 못 건넘 — 흐르는 구름 강. 화살표 = 흐르는 방향(이웃한 띠는 서로 반대).</text>
+<text x="64" y="1412" font-size="16" fill="#4a2a2a">· 건넌 친구들은 원더룹이 다음 띠로 가는 동안 폭풍의 눈으로 먼저 감(한 화면에 친구는 둘~셋만 → 휴대폰 그리기 수 아낌).</text>
+<text x="64" y="1440" font-size="16" fill="#4a2a2a">· 뭉게 문지기는 폭풍의 눈 입구에서 졸고 있음(이번엔 숨바꼭질 없음 — 떡 냄새에 눈을 뜸).</text>
+</svg>

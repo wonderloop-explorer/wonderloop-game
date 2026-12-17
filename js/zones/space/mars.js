@@ -186,6 +186,7 @@ const platforms=[];
   G.occlude.add(me,1.5,2.5,{near:true,speed:6,boxes}); /* 카메라와 원더룹 사이에 오면 기둥(옆면)이 흐려짐 — 윗면(TOPS)은 그대로라 발판은 늘 보임 */}
 /* 윗면 한 덩어리(흙 텍스처) + 다음 발판 표시: 같은 흙 텍스처에 밝은 모래색만 얹은 판 + 민트 동그라미(안내 표시) */
 {const m=sbMat('#ffffff',{map:soilTex});m.vertexColors=true;const me=new THREE.Mesh(mergeGeometries(TOPS),m);me.name='mars-tops';me.receiveShadow=true;me.frustumCulled=false;me.userData.noMerge=true;root.add(me);keep.push(me);}
+const STONE_CAM=[.46,.42,9,11.5]; /* [pitch 세로, 가로, 거리 세로, 가로] */
 const SEQ=[...STONES,ROCKD],FALL_MSG='떨어져도 괜찮아요 — 마지막으로 밟은 발판에서 다시 뛰어요';
 const nextTop=(()=>{const g=new THREE.CircleGeometry(1,26);g.rotateX(-PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*1.1,uv.getY(i)*1.1);
   const disc=new THREE.Mesh(g,sbMat('#f8dfba',{map:soilTex}));disc.userData.noMerge=true;disc.frustumCulled=false;disc.visible=false;root.add(disc);keep.push(disc);
@@ -605,7 +606,10 @@ function update(dt,t){const W=U0();tickSky(G.view.camera,W&&W.position);if(!W)re
         if(!st.fallSaid&&last<SEQ.length-1&&fell){st.fallSaid=true;st.fallT=G.clock.t;G.ui.toast(FALL_MSG,3);}} /* 2026-11-17: 작은 바위에서 실제로 땅까지 떨어졌을 때만(둥둥 바위에서는 안 띄움) — 다시 발판에 올라서면 바로 지움(바위에 올라선 뒤에도 남아 있었다) */
       if(on>=0&&st.fallT){if(G.clock.t-st.fallT<3.2&&(on>last0||on===SEQ.length-1))G.ui.toast(FALL_MSG,0);if(on>last0||G.clock.t-st.fallT>=3.2)st.fallT=0;}
       const C=G.controls.input.cam;if(C&&C.on&&P.x>37.5&&Math.abs(P.z-1)<13){if(st.scU==null)st.scU=C.user;
-        if(C.user===st.scU&&!G.view.req&&!G.view.aim){const k=Math.min(1,dt*2.2);C.pitch+=(.88-C.pitch)*k;if(C.dist<10)C.dist+=(10-C.dist)*k;}}else st.scU=null;}}
+        /* 2026-12-17(아이폰): 위에서 내려다보는 각도(.88)는 탈이 화면 가운데를 덮고 다음 바위가 화면 밖이었다 → 원더룹 뒤에서 낮게, 다음에 밟을 두 자리 쪽을 보게(만지면 그만) */
+        if(C.user===st.scU&&!G.view.req&&!G.view.aim){const k=Math.min(1,dt*2.2),n=SEQ.length-1,a=SEQ[Math.min(n,last+1)],b=SEQ[Math.min(n,last+2)],ax=a.c[0]*.6+b.c[0]*.4,az=a.c[1]*.6+b.c[1]*.4,pt=STONE_CAM;
+          if(Math.hypot(P.x-ax,P.z-az)>1.2){let dy=Math.atan2(P.x-ax,P.z-az)-C.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));C.yaw+=dy*k;}
+          const pp=G.view.camera.aspect<1?pt[0]:pt[1],dd=G.view.camera.aspect<1?pt[2]:pt[3];C.pitch+=(pp-C.pitch)*k;C.dist+=(dd-C.dist)*k;}}else st.scU=null;}}
   /* 회오리 타기: 다가가면 */
   for(const o of [WS,SW])if(!o.armed&&Math.hypot(P.x-o.x,P.z-o.z)>3.2)o.armed=true;
   if(!st.ride&&!st.scene&&!st.cross&&!st.bigTick&&!U.riding){const V=U.vert,ground=!(V&&V.air);
