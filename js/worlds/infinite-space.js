@@ -101,7 +101,10 @@ export default {
     desc:'낮은 중력에서 둥실둥실 찧은 쫀득한 달떡. 친구들이 모이면 나눠 먹어요.'},
     /* 파란 노을 유리 조각 — STAGE 2 보답(삐삐가 줌, js/zones/space/mars.js). STAGE 4 연결 메모(share): 햇빛 한 줌을 담는 '파란 노을 유리병'이 될 예정(기획서 마지막 선물) */
     {id:'bluesunset-glass',name:'파란 노을 유리 조각',stage:2,bagOnly:true,share:'stage4-bottle',where:'붉은 모래 언덕 파란 노을',icon:()=>glassIcon(),
-    desc:'화성의 파란 노을빛을 닮은 유리 조각. 삐삐와 둥둥이 노을을 같이 본 날 고맙다며 줬어요.'}],
+    desc:'화성의 파란 노을빛을 닮은 유리 조각. 삐삐와 둥둥이 노을을 같이 본 날 고맙다며 줬어요.'},
+    /* 햇빛 한 줌 — STAGE 4 마지막 선물(js/zones/space/jupiter.js 큰 획득): 파란 노을 유리 조각에 폭풍의 눈으로 내려온 햇빛을 담음 */
+    {id:'sunlight',name:'햇빛 한 줌',stage:4,bagOnly:true,where:'붉은 폭풍 한가운데',icon:()=>glassIcon(),
+    desc:'파란 노을 유리에 담은 햇빛 한 줌. 43분 동안 먼 길을 달려온 빛이에요.'}],
   /* 만난 친구 카드(game/profile — 스테이지마다 같은 목록을 써서 '만난 친구 n/m'이 세계 전체 수). 문구는 기획서 '주민 소개 카드' */
   cards:{bobo:{name:'보름 할아버지',where:'회색 정원',intro:'발자국으로 지도를 그리는 달토끼',likes:'아직 아무도 안 가 본 빈칸',quote:'여긴 바람이 없어서, 걸은 길이 아주 오래오래 남는단다.',bg:'#dfe1f2',portrait:{side:.5,lift:.1}},
     /* 아기 토끼 셋은 카드 한 장(2026-11-10 — 가방 '만난 친구'에 기록되게): 셋 가운데 누구든 처음 이야기하면 */
@@ -122,9 +125,13 @@ export default {
     {flag:'secret:infinite-space:venussun',name:'해가 서쪽에서 떠요',where:'구름 행성',open:'해돋이 광장에서 해 쪽으로 나가면 알게 돼요',text:'금성은 다른 행성과 거꾸로 돌아서, 해가 서쪽에서 뜨고 동쪽으로 져요.'},
     {flag:'secret:infinite-space:venusair',name:'구름 위는 지구와 비슷해요',where:'구름 행성',open:'구름 끝에서 알게 돼요',text:'금성 땅은 아주 뜨겁지만, 구름 위 높은 곳은 기압과 온도가 지구와 비슷해요.'},
     {flag:'secret:infinite-space:venusday',name:'한 바퀴보다 1년이 먼저 끝나요',where:'구름 행성',open:'또생일의 생일 초를 찾아 주면 알게 돼요',text:'금성이 제자리에서 한 바퀴 도는 데 243일, 해를 한 바퀴 도는 데 225일이 걸려요. 한 바퀴 도는 것보다 1년이 먼저 끝나요.'},
-    {flag:'secret:infinite-space:saturnfloat',name:'토성은 물보다 가벼워요',where:'토성 고리 쉼터',open:'토성 고리에서 쉬고 나면 알게 돼요',text:'토성은 태양계에서 유일하게 평균 밀도가 물보다 낮은 행성이에요. 아주 큰 욕조가 있다면 둥둥 뜰 거예요.' /* SPC-RS-008 임시 */}],
-  zones:['space-garden','space-mars','space-venus','space-saturn','space-jupiter'], /* 이 세계의 구역(game/front worldZones — 옷·탈·개미굴 대화창). 목성은 장소 고르기(map)에 아직 안 넣어서 여기 따로 적음(2026-12-17, 2단계에서 map에 zone을 넣음) */
-  map:[{name:'회색 정원',zone:'space-garden',planet:'moon'},{name:'붉은 모래 언덕',zone:'space-mars',planet:'mars'},{name:'구름 행성',zone:'space-venus',planet:'venus'},{name:'토성 고리 쉼터',zone:'space-saturn',rest:true,planet:'saturn'},{name:'붉은 폭풍',zone:null,planet:'jupiter',last:true}], /* planet = travel.map.bodies id(탐험 지도 game/places의 행성 그림·갈 구역), last = 다른 곳을 모두 다녀와야 열림 */ /* rest: 번호 없는 쉼터(토성 — 2026-11-24 본편) — 아직 없는 곳은 zone null(붉은 폭풍은 임시 구역 space-jupiter만 있음) */
+    {flag:'secret:infinite-space:saturnfloat',name:'토성은 물보다 가벼워요',where:'토성 고리 쉼터',open:'토성 고리에서 쉬고 나면 알게 돼요',text:'토성은 태양계에서 유일하게 평균 밀도가 물보다 낮은 행성이에요. 아주 큰 욕조가 있다면 둥둥 뜰 거예요.' /* SPC-RS-008 임시 */},
+    {flag:'secret:infinite-space:jupstorm',name:'붉은 폭풍은 지구보다 커요',where:'붉은 폭풍',open:'보름 할아버지와 폭풍을 바라보면 알게 돼요',text:'붉은 폭풍은 지구보다 커요. 아주 오랫동안 불고 있지만, 조금씩 작아지고 있어요.'},
+    {flag:'secret:infinite-space:jupbands',name:'줄무늬는 서로 반대로 흘러요',where:'붉은 폭풍',open:'둘째 띠를 건너면 알게 돼요',text:'밝은 띠와 어두운 띠는 반대 방향으로 부는 바람이에요.'},
+    {flag:'secret:infinite-space:jupsun',name:'43분 전에 떠난 햇빛',where:'붉은 폭풍',open:'폭풍 한가운데에서 달떡을 나누면 알게 돼요',text:'목성에 닿는 햇빛은 약 43분 전에 해를 떠난 빛이에요. 지구까지는 약 8분이 걸려요.'},
+    {flag:'secret:infinite-space:jupaurora',name:'오로라 뒤편',where:'붉은 폭풍',text:'목성의 극지방에는 지구보다 훨씬 강한 오로라가 늘 떠 있어요.'}],
+  zones:['space-garden','space-mars','space-venus','space-saturn','space-jupiter'], /* 이 세계의 구역(game/front worldZones — 옷·탈·개미굴 대화창). */
+  map:[{name:'회색 정원',zone:'space-garden',planet:'moon'},{name:'붉은 모래 언덕',zone:'space-mars',planet:'mars'},{name:'구름 행성',zone:'space-venus',planet:'venus'},{name:'토성 고리 쉼터',zone:'space-saturn',rest:true,planet:'saturn'},{name:'붉은 폭풍',zone:'space-jupiter',planet:'jupiter',last:true}], /* planet = travel.map.bodies id(탐험 지도 game/places의 행성 그림·갈 구역), last = 다른 곳을 모두 다녀와야 열림 */ /* rest: 번호 없는 쉼터(토성 — 2026-11-24 본편) — 아직 없는 곳은 zone null */
   /* 첫 화면·탐험 준비 곡(game/music 형식): 느린 72bpm, 패드 + 종 아르페지오 + 반짝이 — 잔잔하고 넓게 */
   /* 목소리(2026-11-15 — docs/voice/README.md): 대본 목록 docs/voice/script.csv의 번호 SPC-…, 파일 assets/voice/space/<번호>.mp3. stages = 구역마다 미리 읽을 스테이지 */
   voice:{dir:'space',stages:{'space-garden':'S1','space-mars':'S2','space-venus':'S3','space-saturn':'RS','space-jupiter':'S4'}},
@@ -139,14 +146,14 @@ export default {
     {text:'외계인 탈을 쓴 원더룹이 내려앉은 작은 회색 행성에는, 발자국으로 지도를 그리는 달토끼 보름 할아버지가 살고 있었어요.',cam:{at:[1.2,1,5.5],r:9,h:3.6,a:[.9,1.35],speed:.06,bob:[.3,.3]}},
     {text:'할아버지의 지도에는 아직 빈칸이 많아요. 행성을 하나씩 걸어 빈칸을 채우고, 커다란 줄무늬 행성까지 가 보는 거예요.',cam:{at:[0,1,6],r:22,h:9,a:[1.5,2.0],speed:.06,bob:[.6,.25]}}],
   /* 첫 미션 — 숨방울 목걸이(시간 제한·실패 없음). 2026-11-17: 시작 자리 바로 앞에 떠 있어 시작하면 바로 줍고 참(quick) — 자리는 구역(garden.js NECK)이 넣음 */
-  /* 전체 완료(2026-11-29 — 한곳): 이 구역을 끝내면 '모두 마침'(flags 'done:<세계 id>' — 일반 사용자에게 '장소 고르기'가 보이는 조건). 목성(STAGE 4)이 생기면 'space-jupiter'로 바꾼다 */
-  finalZone:'space-saturn',
+  /* 전체 완료(2026-11-29 — 한곳): 이 구역을 끝내면 '모두 마침'(flags 'done:<세계 id>' — 일반 사용자에게 '장소 고르기'가 보이는 조건). 2026-12-18 목성 본편이 생겨 'space-jupiter' */
+  finalZone:'space-jupiter',
   /* 다시 플레이(장소 고르기): 구역마다 '처음 온 것처럼' 되돌릴 깃발 — 끝이 ':'이면 그 글로 시작하는 것 모두. 모은 것은 game/state keep에 남는다 */
   replay:{'space-garden':['space:','clear:space-garden','talk:space-garden:','have:infinite-space:necklace','item:infinite-space:dalddeok','secret:infinite-space:icecave','secret:infinite-space:telescope','meet:infinite-space:bobo','meet:infinite-space:bunnies','moon:bgm-intro'],
     'space-mars':['mars:','clear:space-mars','talk:space-mars:','item:infinite-space:bluesunset-glass','secret:infinite-space:marssound','secret:infinite-space:bluesunset','secret:infinite-space:volcano','meet:infinite-space:pipi','meet:infinite-space:dungdung'],
     'space-venus':['venus:','clear:space-venus','talk:space-venus:','secret:infinite-space:venussun','secret:infinite-space:venusair','secret:infinite-space:venusday','meet:infinite-space:geokkuri','meet:infinite-space:munge','meet:infinite-space:ddo'],
     'space-saturn':['rest:','clear:space-saturn','talk:space-saturn:','secret:infinite-space:saturnfloat','meet:infinite-space:toring'],
-    'space-jupiter':['clear:space-jupiter','talk:space-jupiter:']},
+    'space-jupiter':['jup:','clear:space-jupiter','talk:space-jupiter:','secret:infinite-space:jupstorm','secret:infinite-space:jupbands','secret:infinite-space:jupsun','secret:infinite-space:jupaurora','item:infinite-space:sunlight']},
   firstMission:{
     item:{id:'necklace',name:'숨방울 목걸이',at:[-3.2,-15.2],y:.9,pickR:1.5,icon:()=>ICON_NECK(),model:necklace,wear,unwear,getScale:1.3,getTop:1.9,
       desc:'숨 쉴 공기를 동그랗게 담아 두는 목걸이. 걸면 탈 둘레에 옅은 숨방울 막이 생겨요.',where:'회색 정원에 도착하자마자'},
