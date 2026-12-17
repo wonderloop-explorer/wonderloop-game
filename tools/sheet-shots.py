@@ -29,7 +29,9 @@ window.SH=(()=>{const S=wlShot,sc=S.scene,cam=S.camera,R=S.renderer,WL=S.WL,U=WL
     U.riding=o.lift!=null?{y:P0.y+o.lift}:null;if(o.lift==null)WL.position.copy(P0);
     if(o.walk){U.riding=null;S.drive({x:0,z:-1});const th=WL.getObjectByName('thigh.L');let n=0;for(;n<90;n++){S.step(1);if(n>24&&th&&Math.abs(th.rotation.x)>.74)break;}S.drive(null);HERE=WL.position.clone();return {y:0,n,leg:th&&th.rotation.x};}
     if(o.action){U.action=o.action;U.at=0;}if(o.jump)U.jumpReq=true;if(o.react)S.game.react.react(o.react,{sound:null,face:false,punch:false});
-    S.step(o.steps||40);if(o.at!=null){U.at=o.at;S.step(1);}if(o.expr)U.setExpr(o.expr);if(o.prop&&o.prop!=='boat')this.prop(o.prop,o);return {y:WL.position.y-P0.y};},
+    if(o.peak){/* 가장 높은 순간: 한 번 돌려 보고(손 높이·몸 높이) 그 걸음 수만큼 다시 */const top=()=>{if(o.peak==='jump')return WL.position.y;let y=-9;const v=new T.Vector3();['upperarm.L','upperarm.R'].forEach(n=>{const b=WL.getObjectByName(n);b&&b.traverse(c=>{c.getWorldPosition(v);if(v.y>y)y=v.y;});});return y;};
+      const go=()=>{WL.position.copy(P0);U.action='서기';U.at=0;S.step(60);if(o.action){U.action=o.action;U.at=0;}if(o.jump)U.jumpReq=true;};go();let best=-9,bn=1;for(let n=1;n<=(o.steps||90);n++){S.step(1);const y=top();if(y>best+1e-5){best=y;bn=n;}}go();S.step(bn);o.peakN=bn;}
+    else S.step(o.steps||40);if(o.at!=null){U.at=o.at;S.step(1);}if(o.expr){U.setExpr(o.expr);S.step(1);}['eye.L','eye.R'].forEach(n=>{const e=WL.getObjectByName(n);if(e&&e.scale.y<.9)e.scale.y=1;}); /* 깜빡이는 순간에 걸리면 눈을 뜬 채로 */if(o.prop&&o.prop!=='boat')this.prop(o.prop,o);return {y:WL.position.y-P0.y,peakN:o.peakN};},
   prop(name,o){let g=made[name];if(!g){if(name==='umbrella')g=mods.cloud.makeUmbrella();else if(name==='boat')g=mods.cloud.makeIceBoat();g.traverse(m=>{m.frustumCulled=false;});sc.add(g);made[name]=g;extra.push(g);}
     g.visible=true;g.position.copy(WL.position);g.userData.follow=true;},
   reset(){HERE=null;U.riding=null;U.action='서기';U.at=0;U.setExpr('기본');WL.position.copy(P0);S.step(30);},
@@ -98,12 +100,14 @@ with sync_playwright() as p:
         W({'hood': 'alien'})
         pg.evaluate('SH.bubble(false)'); save(pg, 'wonderloop-space-off-34', dict(FULL, az=.7), '숨방울 막 끔'); pg.evaluate('SH.bubble(true)')
         save(pg, 'wonderloop-space-necklace-close', dict(wm=1.0, hm=.9, ppm=1500, az=.25, cy=.5, el=.05), '숨방울 목걸이')
+        save(pg, 'wonderloop-space-necklace-bust', dict(wm=1.9, hm=1.75, ppm=900, az=.2, cy=.86, el=.04), '숨방울 목걸이 — 상반신')
+        save(pg, 'wonderloop-space-necklace-zoom', dict(wm=.62, hm=.5, ppm=2200, az=.2, cy=.4, el=.04), '숨방울 목걸이 — 확대')
         save(pg, 'wonderloop-space-pack-close', dict(wm=1.1, hm=1.0, ppm=1300, az=PI, cy=.5, el=.05), '배낭과 나침반 키링')
         pg.evaluate('SH.bubble(false)'); save(pg, 'wonderloop-space-hood-nobubble-close', dict(wm=1.9, hm=1.5, ppm=900, az=.32, cy=1.02, el=.04), '숨방울 막 끔'); pg.evaluate('SH.bubble(true)')
         for e in info['exprs']:
-            W({'expr': e, 'steps': 4}); save(pg, 'wonderloop-space-expr-' + e.replace(' ', ''), dict(wm=1.5, hm=1.45, ppm=760, az=.22, cy=.98, el=.03), e)
+            W({'expr': e, 'steps': 4}); save(pg, 'wonderloop-space-expr-' + e.replace(' ', ''), dict(wm=1.7, hm=1.5, ppm=900, az=.18, cy=1.0, el=.03), e)
         pg.evaluate('SH.reset()')
-        ACTS = [('jump', '둥실 뛰기', {'jump': 1, 'steps': 22}, '기본', dict(wm=2.0, hm=3.4)),
+        ACTS = [('jump', '둥실 뛰기', {'jump': 1, 'peak': 'jump', 'steps': 70}, '기본', dict(wm=2.0, hm=3.4)),
                 ('tail', '별똥별 꼬리 잡기', {'action': '꼬리 잡기', 'lift': .7, 'steps': 50}, '반짝 신남', dict(wm=2.0, hm=3.0)),
                 ('arms', '두 팔 벌리고 떠다니기', {'action': '팔 벌리기', 'lift': .7, 'steps': 50}, '반짝 신남', dict(wm=2.4, hm=3.0)),
                 ('float', '둥실 헤엄치기', {'action': '둥실', 'lift': .7, 'steps': 60}, '반짝 신남', dict(wm=2.4, hm=3.0)),
@@ -112,13 +116,13 @@ with sync_playwright() as p:
                 ('toss', '고리 던지기', {'action': '뿌리기', 'steps': 75}, '기본', dict(wm=2.2, hm=2.4)),
                 ('umbrella', '우산 들고 내려오기', {'action': '우산 잡기', 'lift': .7, 'steps': 50, 'prop': 'umbrella'}, '기본', dict(wm=3.4, hm=3.6)),
                 ('hop', '폴짝', {'react': 'hop', 'steps': 14}, '신남', dict(wm=2.2, hm=3.0)),
-                ('wave', '손 흔들기', {'action': '손 흔들기', 'steps': 50}, '기쁨', dict(wm=2.2, hm=2.4)),
+                ('wave', '손 흔들기', {'action': '손 흔들기', 'peak': 'hand', 'steps': 90}, '신남', dict(wm=2.2, hm=2.4)),
                 ('sit', '앉기', {'action': '앉기', 'steps': 50}, '기본', dict(wm=2.4, hm=2.2)),
                 ('boat', '얼음 배 타기', {'prop': 'boat', 'steps': 40}, '기쁨', dict(wm=4.6, hm=2.9)),
                 ('boat-fly', '얼음 배 타고 날기', {'prop': 'boat', 'action': '팔 벌리기', 'steps': 50}, '반짝 신남', dict(wm=4.6, hm=2.9)),
                 ('boat-sit', '얼음 배에 앉기', {'prop': 'boat', 'action': '앉기', 'steps': 50}, '기본', dict(wm=4.6, hm=2.9))]
         for key, nm, o, ex, fr in ACTS:
-            pg.evaluate('SH.reset()'); r = W(dict(o, expr=ex)); save(pg, 'wonderloop-space-act-%s' % key, dict(fr, az=.55), '%s|표정: %s|떠 있는 높이 %.2fm' % (nm, ex, r['y']))
+            pg.evaluate('SH.reset()'); r = W(dict(o, expr=ex)); save(pg, 'wonderloop-space-act-%s' % key, dict(fr, az=.55), '%s|표정: %s|떠 있는 높이 %.2fm' % (nm, ex, r['y'])); print(key, r)
         pg.evaluate('SH.reset()'); W({}); save(pg, 'wonderloop-space-lineup', dict(FULL, az=0), '키 비교용 정면')
     if ONLY not in ('wl', 'walk'):
         if ONLY == 'friends': pg.evaluate('SH.wear()')

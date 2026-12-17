@@ -726,123 +726,123 @@
  },
  "wonderloop-space-act-arms": {
   "cut": [],
-  "cx": 337.0,
-  "ground": 1280.2,
-  "h": 919,
+  "cx": 339.0,
+  "ground": 1276.2,
+  "h": 915,
   "note": "두 팔 벌리고 떠다니기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.45,
+  "top_m": 2.443,
   "w": 769
  },
  "wonderloop-space-act-boat": {
   "cut": [],
   "cx": 761.0,
-  "ground": 1231.2,
-  "h": 1255,
+  "ground": 1220.2,
+  "h": 1244,
   "note": "얼음 배 타기|표정: 기쁨|떠 있는 높이 0.58m",
   "ppm": 520,
-  "top_m": 2.356,
+  "top_m": 2.335,
   "w": 1675
  },
  "wonderloop-space-act-boat-fly": {
   "cut": [],
   "cx": 761.0,
-  "ground": 1204.2,
-  "h": 1228,
+  "ground": 1216.2,
+  "h": 1240,
   "note": "얼음 배 타고 날기|표정: 반짝 신남|떠 있는 높이 0.58m",
   "ppm": 520,
-  "top_m": 2.304,
+  "top_m": 2.327,
   "w": 1675
  },
  "wonderloop-space-act-boat-sit": {
   "cut": [],
   "cx": 761.0,
-  "ground": 1103.2,
-  "h": 1127,
+  "ground": 1092.2,
+  "h": 1116,
   "note": "얼음 배에 앉기|표정: 기본|떠 있는 높이 0.34m",
   "ppm": 520,
-  "top_m": 2.11,
+  "top_m": 2.089,
   "w": 1675
  },
  "wonderloop-space-act-float": {
   "cut": [],
-  "cx": 381.0,
-  "ground": 1283.2,
-  "h": 918,
+  "cx": 363.0,
+  "ground": 1288.2,
+  "h": 923,
   "note": "둥실 헤엄치기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.456,
+  "top_m": 2.466,
   "w": 775
  },
  "wonderloop-space-act-hop": {
   "cut": [],
-  "cx": 374.0,
-  "ground": 1068.2,
-  "h": 1076,
+  "cx": 367.0,
+  "ground": 1073.2,
+  "h": 1081,
   "note": "폴짝|표정: 신남|떠 있는 높이 0.28m",
   "ppm": 520,
-  "top_m": 2.043,
-  "w": 773
+  "top_m": 2.052,
+  "w": 774
  },
  "wonderloop-space-act-jump": {
   "cut": [],
-  "cx": 355.0,
-  "ground": 1353.2,
-  "h": 972,
-  "note": "둥실 뛰기|표정: 기본|떠 있는 높이 0.74m",
+  "cx": 363.0,
+  "ground": 1364.2,
+  "h": 980,
+  "note": "둥실 뛰기|표정: 기본|떠 있는 높이 0.75m",
   "ppm": 520,
-  "top_m": 2.591,
-  "w": 756
+  "top_m": 2.612,
+  "w": 747
  },
  "wonderloop-space-act-pound-down": {
   "cut": [],
-  "cx": 428.0,
-  "ground": 914.2,
-  "h": 924,
-  "note": "떡메 찧기 — 내려치기|표정: 기본|떠 있는 높이 -0.00m",
+  "cx": 432.0,
+  "ground": 909.2,
+  "h": 919,
+  "note": "떡메 찧기 — 내려치기|표정: 기본|떠 있는 높이 -0.01m",
   "ppm": 520,
-  "top_m": 1.747,
+  "top_m": 1.737,
   "w": 787
  },
  "wonderloop-space-act-pound-up": {
   "cut": [],
-  "cx": 374.0,
-  "ground": 930.2,
-  "h": 940,
+  "cx": 356.0,
+  "ground": 928.2,
+  "h": 938,
   "note": "떡메 찧기 — 들기|표정: 기본|떠 있는 높이 0.00m",
   "ppm": 520,
-  "top_m": 1.777,
+  "top_m": 1.773,
   "w": 773
  },
  "wonderloop-space-act-sit": {
   "cut": [],
   "cx": 358.0,
-  "ground": 793.2,
-  "h": 833,
+  "ground": 801.2,
+  "h": 841,
   "note": "앉기|표정: 기본|떠 있는 높이 -0.23m",
   "ppm": 520,
-  "top_m": 1.514,
+  "top_m": 1.529,
   "w": 769
  },
  "wonderloop-space-act-tail": {
   "cut": [],
-  "cx": 341.0,
-  "ground": 1278.2,
-  "h": 917,
+  "cx": 359.0,
+  "ground": 1283.2,
+  "h": 922,
   "note": "별똥별 꼬리 잡기|표정: 반짝 신남|떠 있는 높이 0.70m",
   "ppm": 520,
-  "top_m": 2.447,
-  "w": 772
+  "top_m": 2.456,
+  "w": 771
  },
  "wonderloop-space-act-toss": {
   "cut": [],
-  "cx": 422.0,
+  "cx": 439.0,
   "ground": 922.2,
   "h": 932,
   "note": "고리 던지기|표정: 기본|떠 있는 높이 0.00m",
   "ppm": 520,
   "top_m": 1.762,
-  "w": 787
+  "w": 785
  },
  "wonderloop-space-act-umbrella": {
   "cut": [],
@@ -877,11 +877,11 @@
  "wonderloop-space-act-wave": {
   "cut": [],
   "cx": 321.0,
-  "ground": 923.2,
-  "h": 933,
-  "note": "손 흔들기|표정: 기쁨|떠 있는 높이 0.00m",
+  "ground": 917.2,
+  "h": 927,
+  "note": "손 흔들기|표정: 신남|떠 있는 높이 0.00m",
   "ppm": 520,
-  "top_m": 1.764,
+  "top_m": 1.752,
   "w": 777
  },
  "wonderloop-space-back": {
@@ -976,95 +976,94 @@
  },
  "wonderloop-space-expr-걱정": {
   "cut": [
-   "왼",
    "위",
    "아"
   ],
-  "cx": 570.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 663.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "걱정",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1099
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1329
  },
  "wonderloop-space-expr-궁금": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 559.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 724.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "궁금",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1120
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1350
  },
  "wonderloop-space-expr-기본": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 562.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 668.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "기본",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1121
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1329
  },
  "wonderloop-space-expr-기쁨": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 561.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 667.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "기쁨",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1121
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1329
  },
  "wonderloop-space-expr-놀람": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 560.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 665.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "놀람",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1121
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1328
  },
  "wonderloop-space-expr-반짝신남": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 557.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 661.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "반짝 신남",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1121
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1330
  },
  "wonderloop-space-expr-신남": {
   "cut": [
    "위",
    "아"
   ],
-  "cx": 558.0,
-  "ground": 1295.8,
-  "h": 1102,
+  "cx": 662.0,
+  "ground": 1575.0,
+  "h": 1350,
   "note": "신남",
-  "ppm": 760,
-  "top_m": 1.705,
-  "w": 1121
+  "ppm": 900,
+  "top_m": 1.75,
+  "w": 1329
  },
  "wonderloop-space-front": {
   "cut": [],
@@ -1211,13 +1210,25 @@
  },
  "wonderloop-space-lineup": {
   "cut": [],
-  "cx": 395.0,
-  "ground": 920.2,
-  "h": 930,
+  "cx": 397.0,
+  "ground": 931.2,
+  "h": 941,
   "note": "키 비교용 정면",
   "ppm": 520,
-  "top_m": 1.758,
-  "w": 771
+  "top_m": 1.779,
+  "w": 772
+ },
+ "wonderloop-space-necklace-bust": {
+  "cut": [
+   "위"
+  ],
+  "cx": 667.0,
+  "ground": 1561.5,
+  "h": 1572,
+  "note": "숨방울 목걸이 — 상반신",
+  "ppm": 900,
+  "top_m": 1.735,
+  "w": 1326
  },
  "wonderloop-space-necklace-close": {
   "cut": [
@@ -1233,6 +1244,21 @@
   "ppm": 1500,
   "top_m": 0.95,
   "w": 1500
+ },
+ "wonderloop-space-necklace-zoom": {
+  "cut": [
+   "왼",
+   "위",
+   "오",
+   "아"
+  ],
+  "cx": 682.0,
+  "ground": 1430.0,
+  "h": 1100,
+  "note": "숨방울 목걸이 — 확대",
+  "ppm": 2200,
+  "top_m": 0.65,
+  "w": 1364
  },
  "wonderloop-space-nobubble-front": {
   "cut": [],

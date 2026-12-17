@@ -67,6 +67,9 @@ h2{font-size:24px;margin:20px 0 14px}h2 small{font-size:15px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
 .g3{display:grid;grid-template-columns:5fr 4fr;gap:0 56px}
 .row{row-gap:16px}.nw{flex-wrap:nowrap}
+.h3{display:grid;grid-template-columns:repeat(3,1fr);row-gap:14px;justify-items:center;align-items:end}
+.gr{position:relative}.gr img{position:absolute;left:0;top:0}.gr .ln{position:absolute;left:-16px;right:-16px;border-top:2px solid #cdbb9f}.gr .sh{position:absolute;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(74,51,40,.3),rgba(74,51,40,0))}
+.zoom{border:2px solid #d9c9ae;border-radius:14px;overflow:hidden;background:#fbf5ea;align-self:center;display:flex}
 .line .nm{margin-top:46px}
 .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .card{background:#fbf5ea;border:1.5px solid #e4d6bd;border-radius:18px;padding:16px 14px 16px;display:flex;flex-direction:column}
@@ -85,24 +88,29 @@ def cutw(name, label, small='', h=300):  # 같은 높이로 맞춘 칸
 def act(name, label, small='', pxm=150):  # 같은 배율(화소/m)
     m, w, h, _g = scaled(name, pxm); return '<div class="cut"><div class="im"><img src="/assets/sheets/cuts/%s.png" width="%d" height="%d" alt=""></div><b>%s</b>%s</div>' % (name, w, h, E(label), ('<i>%s</i>' % E(small)) if small else '')
 
+def actg(name, label, small='', pxm=128):
+    m = MAN[name]; k = pxm / m['ppm']; w = round(m['w'] * k); h = round(m['h'] * k); g = round(m['ground'] * k); cx = round(m['cx'] * k); H = g + 12; sw = round(.95 * pxm)
+    return ('<div class="cut"><div class="gr" style="width:%dpx;height:%dpx"><div class="ln" style="top:%dpx"></div><div class="sh" style="left:%dpx;top:%dpx;width:%dpx"></div><img src="/assets/sheets/cuts/%s.png" width="%d" height="%d" alt=""></div><b>%s</b><i>%s</i></div>'
+            % (w, H, g, cx - sw // 2, g - 7, sw, name, w, h, E(label), E(small) or '&nbsp;'))
+
 def sheet_wl():
     V = [('front', '앞'), ('34', '3/4'), ('side', '옆'), ('back', '뒤')]; HN = {'none': '탈 없음', 'ant': '개미탈', 'hat': '탐험 모자', 'crown': '꽃 화관(봉오리)', 'crownBloom': '꽃 화관(핌)', 'alien': '외계인 탈'}
     base = '<h2>기본 모습 <small>연두 외계인 탈 · 숨방울 목걸이 · 파랑 옷과 노랑 목도리 — 같은 크기, 같은 조명</small></h2><div class="row nw">%s</div>' % ''.join(cut(P + k, n, h=345) for k, n in V)
-    hoods = '<h2>탈 전부 <small>게임에 들어 있는 여섯 가지 — 우주 탐방에서는 외계인 탈만 씀</small></h2><div class="row nw">%s</div>' % ''.join(cut(P + 'hood-%s-front' % h['key'], HN.get(h['key'], h['name']), h=172) for h in INFO['hoods'])
+    hoods = '<h2>탈 전부 <small>게임에 들어 있는 여섯 가지 — 우주 탐방에서는 외계인 탈만 씀</small></h2><div class="h3">%s</div>' % ''.join(cut(P + 'hood-%s-front' % h['key'], HN.get(h['key'], h['name']), h=178) for h in INFO['hoods'])
     tal = '<h2>외계인 탈 색 네 가지 <small>탐험 준비 화면에서 고름</small></h2><div class="row nw">%s</div>' % ''.join(
         '<div class="cut"><div class="im" style="gap:6px">%s%s</div><b>%s</b><i>앞 · 3/4</i></div>' % (img(P + 'tal%d-front' % (i + 1), 150), img(P + 'tal%d-34' % (i + 1), 150), E(t[0].split(' ')[0])) for i, t in enumerate(INFO['tal']))
     combo = '<h2>의상 조합 네 가지 <small>윗옷·바지 색 + 목도리 색</small></h2><div class="row nw">%s</div>' % ''.join(
         '<div class="cut"><div class="im" style="gap:6px">%s%s</div><b>%s</b><i>앞 · 3/4</i></div>' % (img(P + 'combo%d-front' % (i + 1), 150), img(P + 'combo%d-34' % (i + 1), 150), E(c['name'])) for i, c in enumerate(INFO['combos']))
     space = '<h2>우주에서만 나오는 모습 <small>숨방울 · 얼음 배</small></h2><div class="row nw">%s%s%s%s%s</div>' % (
         '<div class="cut"><div class="im dark" style="gap:12px">%s%s</div><b>숨방울 쓴 모습</b><i>왼쪽 숨방울 막 있음 · 오른쪽 없음 (막이 아주 옅어 어두운 바탕에서만 보임)</i></div>' % (img(P + 'tal1-close', 235), img(P + 'hood-nobubble-close', 235)),
-        cut(P + 'necklace-close', '숨방울 목걸이', '목에 차는 물건 — 손에 쥐지 않음', h=235),
+        '<div class="cut"><div class="im" style="gap:14px">%s<div class="zoom">%s</div></div><b>숨방울 목걸이</b><i>목에 차는 물건 — 손에 쥐지 않음 · 오른쪽은 목걸이 확대</i></div>' % (img(P + 'necklace-bust', 235), img(P + 'necklace-zoom', 130)),
         act(P + 'act-boat', '얼음 배 탄 모습', '금성 → 토성, 토성 도착', 118), act(P + 'act-boat-fly', '얼음 배 타고 날기', '두 팔 벌리기', 118), act(P + 'act-boat-sit', '얼음 배에 앉기', '토성에서 쉬기', 118))
     EX = INFO['exprs']
-    expr = '<h2>표정 <small>일곱 가지</small></h2><div class="row nw">%s</div>' % ''.join(cut(P + 'expr-' + e.replace(' ', ''), e, h=118) for e in EX)
-    ACT = [('walk-34', '걷기', '3/4'), ('walk-side', '걷기', '옆'), ('jump', '점프', '달에서는 둥실 뛰기'), ('wave', '손 흔들기', ''), ('sit', '앉기', ''), ('hop', '폴짝', '기쁠 때'), ('arms', '두 팔 벌리고 둥실', '행성 사이 이동'), ('umbrella', '우산 들고 날기', '금성 바람 타기')]
-    acts = '<h2>동작 <small>같은 배율</small></h2><div class="row nw" style="align-items:flex-end">%s</div>' % ''.join(act(P + 'act-' + k, n, s, 128) for k, n, s in ACT)
+    expr = '<h2>표정 <small>일곱 가지 — 게임의 표정 이름 그대로</small></h2><div class="row nw">%s</div>' % ''.join(cut(P + 'expr-' + e.replace(' ', ''), e, h=250) for e in EX)
+    ACT = [('walk-34', '걷기', '3/4'), ('walk-side', '걷기', '옆'), ('jump', '점프', '가장 높이 뜬 순간'), ('wave', '손 흔들기', '손을 가장 높이 든 순간'), ('sit', '앉기', '바닥에 다리 펴고 앉음'), ('hop', '폴짝', '기쁠 때'), ('arms', '두 팔 벌리고 둥실', '행성 사이 이동'), ('umbrella', '우산 들고 날기', '금성 바람 타기')]
+    acts = '<h2>동작 <small>같은 배율 · 가로줄이 바닥, 그 위 그림자가 선 자리</small></h2><div class="row nw" style="align-items:flex-end">%s</div>' % ''.join(actg(P + 'act-' + k, n, s, 128) for k, n, s in ACT)
     body = ('<h1>원더룹 <span style="font-weight:700;font-size:36px">· 우주 탐방</span></h1><div class="sub">캐릭터 시트 · 게임 화면 그대로 찍은 것 · 몸 키 1.38m(외계인 탈 꼭대기까지 약 1.52m)</div>'
-            '<div class="g3"><div>%s</div><div>%s%s</div></div><div class="g2"><div>%s</div><div>%s</div></div>%s%s') % (base, hoods, expr, tal, combo, space, acts)
+            '<div class="g3"><div>%s</div><div>%s</div></div>%s<div class="g2"><div>%s</div><div>%s</div></div>%s%s') % (base, hoods, expr, tal, combo, space, acts)
     return page2('원더룹 우주 탐방', body)
 
 CARDS = [  # (키, 이름, 사는 곳, 한 줄 소개 — 세계 설정 cards 그대로, 대표 동작 컷, 동작 이름)
