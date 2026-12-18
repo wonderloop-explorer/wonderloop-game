@@ -108,11 +108,11 @@ function endBig(ok=false){const B=BG;if(!B)return;BG=null;removeEventListener('p
   if(B.onDone)try{B.onDone(ok);}catch(e){console.error(e);}B.res(ok);}
 /* ---------- ② 귀환 비행 ---------- */
 let FL=null;
-function flight({vehicle,path,speed=3,seat=.35,onEnd=null,view=null}){if(!C)return Promise.resolve(false);
+function flight({vehicle,path,speed=3,seat=.35,onEnd=null,view=null,pose='앉기'}){if(!C)return Promise.resolve(false);
   if(FL){const f=FL;FL=null;f.res(false);} // 앞 비행이 끝나기 전에 새로 타면 앞 비행을 끝냄(부른 쪽이 그 탈것을 치움 — 시험 단추를 거듭 누르면 날개개미가 쌓였다)
   storybook(vehicle);if(!vehicle.parent)C.scene.add(vehicle);sfx('event-whoosh');cue({kind:'flight',who:'귀환 비행',text:'',dur:0});
   if(C.view){const p=path[0],q=path[Math.min(2,path.length-1)],dx=q[0]-p[0],dz=q[2]-p[2],L=Math.hypot(dx,dz)||1;C.view.start(view||{from:[p[0]-dz/L*6-dx/L*3,p[1]+3,p[2]+dx/L*6-dz/L*3]});} // 처음 각도만(옆 비스듬히) — 그 뒤는 플레이어 카메라
-  return new Promise(res=>{FL={vehicle,res,onEnd};ride({vehicle,path,speed,seat,pose:'앉기',onEnd:()=>{const f=FL;FL=null;sfx('land');if(f&&f.onEnd)try{f.onEnd();}catch(e){console.error(e);}res(true);}});});}
+  return new Promise(res=>{FL={vehicle,res,onEnd};ride({vehicle,path,speed,seat,pose,onEnd:()=>{const f=FL;FL=null;sfx('land');if(f&&f.onEnd)try{f.onEnd();}catch(e){console.error(e);}res(true);}});});}
 function tickFlight(dt){if(FL&&FL.vehicle.userData.tick)FL.vehicle.userData.tick(dt);}
 /* ---------- ③ 미니어처 하이라이트 ---------- */
 function curveOf(keys){const fr=new THREE.CatmullRomCurve3(keys.map(k=>new THREE.Vector3(...k.from)),false,'centripetal'),at=new THREE.CatmullRomCurve3(keys.map(k=>new THREE.Vector3(...k.at)),false,'centripetal');
@@ -198,7 +198,7 @@ function endLogo(W,text){const h=document.createElement('h2');h.className='logo2
   if(W.titleDeco&&W.titleDeco.svg){const d=document.createElement('div');d.className='wt-deco';d.setAttribute('aria-hidden','true');d.innerHTML=W.titleDeco.svg;h.insertBefore(d,h.firstChild);
     const at=Math.max(0,Math.min(spans.length-1,W.titleDeco.at|0)),place=()=>d.style.setProperty('--dx',spans[at].offsetLeft+'px');requestAnimationFrame(place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);}
   return h;}
-function ending(W,{bag=true,photo=null}={}){ /* photo:{src, save} = 그 세계의 기념사진을 액자로 걸고 '사진 저장' 단추(2026-12-18 목성 '다 같이 찰칵') */if(!C)return;closeEnding();if(!END_CSS){END_CSS=true;const st=document.createElement('style');st.textContent=ENDCSS+(W.titleDeco&&W.titleDeco.css?W.titleDeco.css.replaceAll('#wlTitle','#wlEnding'):'');document.head.appendChild(st);}
+function ending(W,{bag=true,photo=null}={}){ /* photo:{save} = 그 세계의 기념사진 '사진 저장' 단추(2026-12-18 목성 '다 같이 찰칵' — 액자는 뺌: 사진은 저장해서 봄) */if(!C)return;closeEnding();if(!END_CSS){END_CSS=true;const st=document.createElement('style');st.textContent=ENDCSS+(W.titleDeco&&W.titleDeco.css?W.titleDeco.css.replaceAll('#wlTitle','#wlEnding'):'');document.head.appendChild(st);}
   const F=W.finale||{},name=W.name||W.title,el=document.createElement('div');el.id='wlEnding';el.setAttribute('role','region');el.setAttribute('aria-label',name+' 탐방 끝');
   const rb=document.createElement('div');rb.className='ribbon';rb.innerHTML='<span></span>';rb.firstChild.textContent=RIBBON;el.appendChild(rb);el.appendChild(endLogo(W,name+' 탐방 끝'));
   if(W.parade&&W.parade.svg){const P=W.parade,t=document.createElement('div');t.className='trail';t.setAttribute('aria-hidden','true');const m=document.createElement('div');m.className='march';
@@ -207,9 +207,8 @@ function ending(W,{bag=true,photo=null}={}){ /* photo:{src, save} = 그 세계�
   const eb=document.createElement('div');eb.className='eb';const a=document.createElement('a');a.className='pri';a.href=YT;a.target='_blank';a.rel='noopener';a.textContent='▶ 원더룹 채널 보러 가기';eb.appendChild(a);
   const b=(txt,f)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;x.addEventListener('click',()=>{sfx('ui-click');f();});eb.appendChild(x);return x;};
   if(W.cert&&(!W.cert.when||W.cert.when()))b('인증서 보기',()=>cert(W));
-  if(photo&&photo.src){const fg=document.createElement('figure');fg.className='ephoto';const im=document.createElement('img');im.src=photo.src;im.alt='다 같이 찍은 기념사진';fg.appendChild(im);el.appendChild(fg);}
   if(bag)b('가방 보기',()=>openBag());
-  if(photo&&photo.src&&photo.save)b('사진 저장',()=>photo.save());
+  if(photo&&photo.save)b('사진 저장',()=>photo.save());
   b('처음부터 다시 하기',()=>{try{resetAll();}catch(e){}location.reload();});
   el.appendChild(eb);document.body.appendChild(el);document.body.classList.add('wl-ending');block('finale',true);
   const B=F.endBackdrop||W.backdrop;let t=0,last=performance.now();const fn=()=>{const now=performance.now();t+=Math.min(.1,(now-last)/1000);last=now;return backdropAt(B,t);};
