@@ -880,7 +880,8 @@ function makeBobo(){const root=new THREE.Group();root.name='bobo';
     [Cy(.035,.035,.012,10),'#e6d2a8',[.205,0,0],[0,0,PI/2]],[Cy(.035,.035,.012,10),'#e6d2a8',[-.205,0,0],[0,0,PI/2]]]);
   scroll.position.set(0,-.33,.06);scroll.rotation.set(0,.5,.9);scroll.visible=false;armR.add(scroll);
   let mode=0,mt=0;
-  function tick(dt,t,hop,wave){mt+=dt;if(mt>6.5){mt=0;mode=(mode+1)%2;}
+  function tick(dt,t,hop,wave,lift){mt+=dt;if(mt>6.5){mt=0;mode=(mode+1)%2;}
+    if(lift){armL.rotation.set(-2.75,0,.42);armR.rotation.set(-2.75,0,-.42);head.rotation.x=-.3;head.rotation.z=Math.sin(t*1.4)*.03;map.scale.x=.001;map.visible=false;scroll.visible=false;return;} // 두 팔을 머리 위로(다른 구역이 큰 지도를 들려 줄 때 — 목성 작별)
     if(wave){const P=wave,dx=P.x-root.position.x,dz=P.z-root.position.z;root.rotation.y+=Math.atan2(Math.sin(Math.atan2(dx,dz)-root.rotation.y),Math.cos(Math.atan2(dx,dz)-root.rotation.y))*Math.min(1,dt*3); // 별똥별 타고 가는 원더룹에게 두 팔 번쩍 손 흔들기
       armR.rotation.set(-2.5,0,-.25+Math.sin(t*8)*.45);armL.rotation.set(-2.5,0,.25-Math.sin(t*8+1.3)*.45);head.rotation.x=-.4;head.rotation.z=Math.sin(t*1.6)*.05;map.scale.x=.001;map.visible=false;scroll.visible=false;return;}
     const k=hop?0:ss(0,.6,mt)*ss(6.5,5.8,mt);// 동작 세기(들어갔다 나옴)
