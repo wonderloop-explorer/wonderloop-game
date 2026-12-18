@@ -81,8 +81,8 @@ const END_SONG={name:'목성 돌아가는 길(임시)',bpm:60,lead:'celesta',noV
 export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('space-jupiter:cloud'),RR=(a,b)=>a+R0()*(b-a),F=G.state.flags;
   G.profile.setup({world:WID,cards:SPACE.cards});G.sound.songs({'jupiter-bgm-code':BGM_SONG,'jupiter-play-code':PLAY_SONG,'jupiter-ending-code':END_SONG});
   const add=o=>{root.add(o);keep.push(o);return o;};
-  /* 하늘: 크림빛 지평선 → 위로 갈수록 캐러멜 갈색, 같은 크림색 안개(멀리 줄무늬 구름이 겹겹이 옅어짐). 칸 [낮, 저녁, 오로라 밤] — 평소는 낮(TB 0), 비밀 바람길에 오르면 밤으로(오로라가 또렷하게), ?jupdusk = 목성 전체 저녁 톤 시안 */
-  const DUSKALL=/[?&]jupdusk\b/.test(location.search),TB=DUSKALL?1:0;
+  /* 하늘: 크림빛 지평선 → 위로 갈수록 캐러멜 갈색, 같은 크림색 안개(멀리 줄무늬 구름이 겹겹이 옅어짐). 칸 [낮, 저녁, 오로라 밤] — 평소는 저녁(TB 1), 비밀 바람길에 오르면 밤으로(오로라가 또렷하게) */
+  const TB=/[?&]jupday\b/.test(location.search)?0:1; /* 목성 전체 저녁 톤(2026-12-18 확정) — ?jupday = 예전 낮 톤 비교용 */
   const KEY={top:'#c79a78',horizon:'#fdeed8',hemi:'#fff2e0',ground:'#d8ae8a',hemiI:.7,sun:'#fff3dc',sunI:.6,sunDir:[5,-6,-3],fill:.3,fog:'#f8e4cc',fogNear:30,fogFar:210,stars:0},
     DUSK={top:'#6a5596',horizon:'#f7b58c',hemi:'#f6c7a6',ground:'#a9788a',hemiI:.52,sun:'#ffb27c',sunI:.5,sunDir:[5,-3.2,-3],fill:.24,fog:'#ecb096',fogNear:30,fogFar:210,stars:0},
     NIGHT={top:'#191a4a',horizon:'#5d4a86',hemi:'#a59cd6',ground:'#5c4a6a',hemiI:.34,sun:'#b0b8ee',sunI:.14,sunDir:[5,-6,-3],fill:.16,fog:'#4a3d74',fogNear:30,fogFar:210,stars:1,milky:.7};
