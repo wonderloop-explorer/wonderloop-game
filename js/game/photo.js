@@ -147,13 +147,13 @@ async function shoot(){if(!on||PH.shooting)return;PH.shooting=true;const fl=el.q
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;};
 function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();}
 /* 틀대로 따로 그리기: 같은 카메라 자리·방향, setViewOffset으로 화면 속 틀 부분만 → 저장 크기 렌더 타깃(다중 표본 4) → 후처리(표본 40) → 화소 읽기 → 2D 캔버스(배경·로고) → PNG */
-async function capture(){const {renderer,scene,camera}=ctx,[W,H]=RATIOS[PH.ratio],f=frameRect();ensurePost();
+async function capture(o){const {renderer,scene,camera}=ctx,[W,H]=(o&&o.size)||RATIOS[PH.ratio],f=(o&&o.frame)||frameRect();ensurePost(); /* o = 구역 연출용 한 장(snap): 크기·틀을 직접, 흐림·미니어처 없이 */
   const cam=camera.clone();cam.setViewOffset(f.vw,f.vh,f.x,f.y,f.w,f.h);cam.updateProjectionMatrix();
   const rt=makeRT(W,H,4),out=new THREE.WebGLRenderTarget(W,H,{type:THREE.UnsignedByteType}); // 후처리 결과(이미 sRGB 값)를 그대로 담음
   const prev=renderer.getRenderTarget(),ac=renderer.autoClear;
   try{if(ctx.prerender)ctx.prerender(cam);renderer.setRenderTarget(rt);renderer.autoClear=true;renderer.clear();renderer.render(scene,cam);
     quad.material=shotMat;shotMat.uniforms.tCol.value=rt.texture;shotMat.uniforms.tDep.value=rt.depthTexture;setFocus(shotMat,cam,W,H);
-    const keepBlur=PH.blur,keepMini=PH.mini;shotMat.uniforms.uDof.value=keepBlur?1:0;shotMat.uniforms.uMini.value=keepMini?1:0;
+    const keepBlur=o&&o.plain?false:PH.blur,keepMini=o&&o.plain?false:PH.mini;shotMat.uniforms.uDof.value=keepBlur?1:0;shotMat.uniforms.uMini.value=keepMini?1:0;
     renderer.setRenderTarget(out);renderer.render(qScene,qCam);
     const px=new Uint8Array(W*H*4);renderer.readRenderTargetPixels(out,0,0,W,H,px);
     const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H),row=W*4;
@@ -163,6 +163,21 @@ async function capture(){const {renderer,scene,camera}=ctx,[W,H]=RATIOS[PH.ratio
     else g.putImageData(id,0,0);await logo(g,W,H);
     return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('toBlob')),'image/png'));}
   finally{renderer.setRenderTarget(prev);renderer.autoClear=ac;rt.depthTexture.dispose();rt.dispose();out.dispose();}}
+/* ---------- 구역 연출용 기념사진(2026-12-18 — 목성 '다 같이 찰칵') ----------
+   snap({size, cy}) 사진 모드에 들어가지 않고 지금 카메라 그대로 한 장(화면 표시 없음·로고 있음). 세로 화면은 4:5(1296×1620), 가로 화면은 3:2(1620×1080) — 화면 가운데(cy = 세로 자리 0~1)를 오려 냄.
+   돌려주는 값 {blob, file, url, name, frame}. saveShot(그 값 | {url, name}) = 저장: 휴대폰은 공유 창(안 되면 크게 띄워 길게 눌러 저장), 컴퓨터는 내려받기. 촬영 모드에서는 null */
+async function snap(o={}){if(!ctx)return null;const vw=innerWidth,vh=innerHeight,[W,H]=o.size||(vw<vh?[1296,1620]:[1620,1080]),r=W/H;let fw=vw,fh=vw/r;if(fh>vh){fh=vh;fw=vh*r;}
+  const f={vw,vh,w:fw,h:fh,x:(vw-fw)/2,y:Math.min(vh-fh,Math.max(0,(o.cy==null?.5:o.cy)*vh-fh/2))},blob=await capture({size:[W,H],frame:f,plain:true}),name='wonderloop-'+stamp()+'.png';
+  return {blob,name,file:new File([blob],name,{type:'image/png'}),url:URL.createObjectURL(blob),frame:f};}
+async function saveShot(s){if(!s||!s.url)return;const name=s.name||'wonderloop-'+stamp()+'.png';let f=s.file;
+  if(!f&&touchDev()){try{const b=await (await fetch(s.url)).blob();f=new File([b],name,{type:b.type||'image/png'});}catch(e){}}
+  if(touchDev()&&f&&navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'원더룹 사진'});return;}}catch(e){if(e&&e.name==='AbortError')return;}}
+  if(!touchDev()){download(s.url,name);return;}
+  const v=document.createElement('div');v.setAttribute('role','dialog');v.setAttribute('aria-label','기념사진');v.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(30,14,36,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;box-sizing:border-box';
+  const im=document.createElement('img');im.src=s.url;im.alt='기념사진';im.style.cssText='max-width:100%;max-height:72vh;border-radius:8px;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto';
+  const p=document.createElement('p');p.textContent='사진을 길게 눌러 ‘사진 앱에 저장’(이미지 저장)을 골라 주세요.';p.style.cssText='margin:0;color:#fff4e4;font:1rem "Gowun Dodum",sans-serif;text-align:center;word-break:keep-all';
+  const b=document.createElement('button');b.type='button';b.textContent='닫기';b.style.cssText='border:0;border-radius:999px;padding:.6rem 1.6rem;font:1rem "Jua","Gowun Dodum",sans-serif;background:#f2b63c;color:#1e1418';b.addEventListener('click',()=>v.remove());
+  v.append(im,p,b);document.body.appendChild(v);}
 /* 하늘 없는 구역은 캔버스가 투명(페이지 배경이 비침) — 저장 사진에는 그 배경을 깐다 */
 function paintBg(g,W,H){const cs=getComputedStyle(document.body),a=cs.getPropertyValue('--bg').trim()||'#f3e7d3',b=cs.getPropertyValue('--bg2').trim()||a;
   const gr=g.createRadialGradient(W*.5,H*.4,0,W*.5,H*.4,Math.hypot(W,H)*.6);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,W,H);}
@@ -266,4 +281,4 @@ function tick(){if(SHOT)return;placeBtn();}
 function initPhoto(c){if(SHOT)return;ctx=c;mobile=c.mobile;controlHooks.photoKey=key;build();setInterval(tick,500);tick();
   window.wlPhoto={enter,exit,shoot,state:PH,body:cam=>bodyRange(cam||ctx.camera),active:()=>on,setRatio:r=>{PH.ratio=r;layout();},setZoom:d=>{setD(d);PH.d=PH.dGoal;headPt(PH.tgt);},setAngle:(y,p)=>{PH.yaw=y;PH.pitch=p;},setBlur:b=>{PH.blur=!!b;layout();},setMini:b=>{PH.mini=!!b;layout();}};}
 const active=()=>on;
-export {active,cameraTick,enter,exit,initPhoto,render,shift,shoot,toggle};
+export {active,cameraTick,enter,exit,initPhoto,render,saveShot,shift,shoot,snap,toggle};
