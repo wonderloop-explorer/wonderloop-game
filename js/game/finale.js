@@ -162,12 +162,12 @@ body.wl-finale #wlJoy,body.wl-finale #wlJump,body.wl-finale #wlDash,body.wl-fina
 #wlEnding .trail::before{content:"";position:absolute;left:0;right:0;top:19px;border-top:3px dotted rgba(255,233,194,.45)}
 #wlEnding .march{display:flex;gap:var(--gap);width:max-content;animation:wtMarch var(--sec) linear infinite;color:var(--pc)}
 #wlEnding .march i{display:block;width:var(--w);height:var(--h);animation:wtStep var(--hop) steps(2) infinite}#wlEnding .march svg,#wlEnding .march img{width:100%;height:100%;display:block}
-#wlEnding .ephoto{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 4.5vh);margin:0;padding:8px 8px 24px;background:#fffaf0;border-radius:4px;box-shadow:0 10px 26px rgba(30,14,36,.45);transform:translateX(-50%) rotate(-3deg);opacity:0;animation:ephIn .9s cubic-bezier(.2,1.4,.4,1) 1.4s forwards}
+#wlEnding .ephoto{position:absolute;left:max(3vw,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 2.5vh);margin:0;padding:6px 6px 18px;background:#fffaf0;border-radius:4px;box-shadow:0 10px 26px rgba(30,14,36,.45);transform:rotate(-5deg);pointer-events:none;opacity:0;animation:ephIn .9s cubic-bezier(.2,1.4,.4,1) 1.4s forwards}
 #wlEnding .ephoto::before{content:"";position:absolute;left:50%;top:-11px;width:74px;height:22px;margin-left:-37px;background:rgba(246,164,174,.86);transform:rotate(2deg)}
-#wlEnding .ephoto img{display:block;max-width:min(52vw,18rem);max-height:29vh;border-radius:2px}
-@keyframes ephIn{from{opacity:0;transform:translateX(-50%) translateY(-34px) rotate(-10deg)}to{opacity:1;transform:translateX(-50%) rotate(-3deg)}}
+#wlEnding .ephoto img{display:block;max-width:27vw;max-height:16vh;border-radius:2px} /* 세로 화면: 왼쪽 위 귀퉁이에 작게(가운데 위는 원더룹, 가운데는 제목 — 2026-12-19) */
+@keyframes ephIn{from{opacity:0;transform:translateY(-34px) rotate(-12deg)}to{opacity:1;transform:rotate(-5deg)}}
 @keyframes ephInL{from{opacity:0;transform:translateY(-34px) rotate(-11deg)}to{opacity:1;transform:rotate(-4deg)}}
-@media (min-aspect-ratio:5/4){#wlEnding .ephoto{left:max(2.5vw,env(safe-area-inset-left,0px));top:8vh;transform:rotate(-4deg);animation-name:ephInL}#wlEnding .ephoto img{max-width:24vw;max-height:40vh}}
+@media (min-aspect-ratio:5/4){#wlEnding .ephoto{left:max(2.5vw,env(safe-area-inset-left,0px));top:8vh;transform:rotate(-4deg);animation-name:ephInL}#wlEnding .ephoto img{max-width:19vw;max-height:30vh}}
 @media (prefers-reduced-motion:reduce){#wlEnding .ephoto{animation:none;opacity:1}}
 #wlEnding .es{margin:0 0 1.6rem;font-size:1.15rem;letter-spacing:.04em;opacity:0;animation:endIn 2.4s ease 2.2s forwards}
 #wlEnding .eh{display:block;margin-top:.35rem;font-size:.9rem;letter-spacing:.06em;opacity:.85}
@@ -198,7 +198,7 @@ function endLogo(W,text){const h=document.createElement('h2');h.className='logo2
   if(W.titleDeco&&W.titleDeco.svg){const d=document.createElement('div');d.className='wt-deco';d.setAttribute('aria-hidden','true');d.innerHTML=W.titleDeco.svg;h.insertBefore(d,h.firstChild);
     const at=Math.max(0,Math.min(spans.length-1,W.titleDeco.at|0)),place=()=>d.style.setProperty('--dx',spans[at].offsetLeft+'px');requestAnimationFrame(place);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);}
   return h;}
-function ending(W,{bag=true,photo=null}={}){ /* photo:{save} = 그 세계의 기념사진 '사진 저장' 단추(2026-12-18 목성 '다 같이 찰칵' — 액자는 뺌: 사진은 저장해서 봄) */if(!C)return;closeEnding();if(!END_CSS){END_CSS=true;const st=document.createElement('style');st.textContent=ENDCSS+(W.titleDeco&&W.titleDeco.css?W.titleDeco.css.replaceAll('#wlTitle','#wlEnding'):'');document.head.appendChild(st);}
+function ending(W,{bag=true,photo=null}={}){ /* photo:{src,save} = 그 세계의 기념사진 액자 + '사진 저장' 단추(2026-12-18 목성 '다 같이 찰칵') */if(!C)return;closeEnding();if(!END_CSS){END_CSS=true;const st=document.createElement('style');st.textContent=ENDCSS+(W.titleDeco&&W.titleDeco.css?W.titleDeco.css.replaceAll('#wlTitle','#wlEnding'):'');document.head.appendChild(st);}
   const F=W.finale||{},name=W.name||W.title,el=document.createElement('div');el.id='wlEnding';el.setAttribute('role','region');el.setAttribute('aria-label',name+' 탐방 끝');
   const rb=document.createElement('div');rb.className='ribbon';rb.innerHTML='<span></span>';rb.firstChild.textContent=RIBBON;el.appendChild(rb);el.appendChild(endLogo(W,name+' 탐방 끝'));
   if(W.parade&&W.parade.svg){const P=W.parade,t=document.createElement('div');t.className='trail';t.setAttribute('aria-hidden','true');const m=document.createElement('div');m.className='march';
@@ -209,10 +209,11 @@ function ending(W,{bag=true,photo=null}={}){ /* photo:{save} = 그 세계의 기
   if(W.cert&&(!W.cert.when||W.cert.when()))b('인증서 보기',()=>cert(W));
   if(bag)b('가방 보기',()=>openBag());
   if(photo&&photo.save)b('사진 저장',()=>photo.save());
+  if(photo&&photo.src){const fg=document.createElement('figure');fg.className='ephoto';const im=document.createElement('img');im.src=photo.src;im.alt='다 같이 찍은 기념사진';fg.appendChild(im);el.appendChild(fg);} /* 기념사진 액자(2026-12-19 다시 — 제목과 겹치지 않는 왼쪽 위) */
   b('처음부터 다시 하기',()=>{try{resetAll();}catch(e){}location.reload();});
   el.appendChild(eb);document.body.appendChild(el);document.body.classList.add('wl-ending');block('finale',true);
   const B=F.endBackdrop||W.backdrop;let t=0,last=performance.now();const fn=()=>{const now=performance.now();t+=Math.min(.1,(now-last)/1000);last=now;return backdropAt(B,t);};
-  END={el,fn};if(C.view)C.view.hold(fn);if(W.music)playSong(W.music);cue({kind:'ending',who:'엔딩',text:name+' 탐방 끝',dur:0});}
+  END={el,fn};if(C.view)C.view.hold(fn,{orbit:true}); /* 방향키·끌기로 돌려도 원더룹이 화면 속 같은 높이에(제목 위 — 2026-12-19) */if(W.music)playSong(W.music);cue({kind:'ending',who:'엔딩',text:name+' 탐방 끝',dur:0});}
 function closeEnding(){if(!END)return;END.el.remove();if(C.view&&C.view.req&&C.view.req.fn===END.fn)C.view.hold(null);END=null;document.body.classList.remove('wl-ending');block('finale',false);}
 function cert(W){const c=W.cert||{},el=document.createElement('div');el.id='wlCert';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',c.title||'');
   el.innerHTML='<div class="ccard"><p class="ck"></p><h2></h2><p class="cn"></p><p class="cb"></p><p class="cg"></p><p class="cd"></p><button type="button">고마워요!</button></div>';

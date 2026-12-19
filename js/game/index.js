@@ -44,7 +44,7 @@ const view={camera:null,aim:null,
   get req(){return REQ;},set req(v){const o=REQ;REQ=v;if(o&&o!==v&&o.done)o.done();}, // 끝나거나 바뀌면 앞 연출의 Promise를 끝낸다
   start({from,at=null}){view.aim={from,at,t:0};},
   focus({at,from=null,dist=7,sec=2}){return new Promise(done=>{view.req={at,from,dist,sec,t:0,done};});},
-  hold(fn,o){view.req=fn?{fn,t:0,snap:!!(o&&o.snap)}:null;}}; // snap: fn이 지금 카메라 자리에서 시작할 때 — 섞지 않고 바로 그 길로(섞으면 곧은 선으로 질러가 원더룹 머리를 뚫었다, 2026-11-05)
+  hold(fn,o){view.req=fn?{fn,t:0,snap:!!(o&&o.snap),orbit:!!(o&&o.orbit)}:null;}}; /* orbit(2026-12-19 — 엔딩 화면): 플레이어가 끌기·방향키로 돌려도 풀리지 않고 보는 점 둘레로 좌우로만 돎(화면 속 높이·거리는 그대로) */ // snap: fn이 지금 카메라 자리에서 시작할 때 — 섞지 않고 바로 그 길로(섞으면 곧은 선으로 질러가 원더룹 머리를 뚫었다, 2026-11-05)
 /* 대화 카메라(2026-11-10 — 모든 세계): 등 뒤 카메라 그대로면 상대 얼굴(특히 키 큰 주민)이 원더룹 탈에 가려졌다 → 대화가 시작되면 두 얼굴이 다 보이는 옆 사선으로 부드럽게 옮기고(view.hold),
    끝나면 원래 카메라로. 지금 카메라에 가까운 쪽 옆으로, 원더룹 조금 뒤에서(상대 얼굴 3/4 + 원더룹 옆얼굴), 거리는 둘 사이 거리·상대 키에 맞춰, 세로 화면은 따라가기처럼 멀리.
    플레이어가 카메라를 만지면 08이 연출을 끝내고 넘겨줌(그 대화 동안 다시 잡지 않음). 벽이 있는 방(방 카메라에 가로 범위)·촬영 모드는 하지 않음.

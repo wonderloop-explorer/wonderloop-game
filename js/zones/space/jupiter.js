@@ -23,7 +23,7 @@ import * as G from '../../game/index.js';
 import {markChar} from '../../game/bend.js';
 import {sbMat} from '../../game/storybook.js';
 import {RIDE,arrival} from './meteor-ride.js';
-import {lump,M4,sph,makePipi,makeDungdung} from './martians.js';
+import {lump,M4,sph,makePipi,makeDungdung,makeWhirl} from './martians.js';
 import {makeBobo,makeBunny} from './garden.js';
 import {canvasTex} from './skyboard.js';
 import SPACE from '../../worlds/infinite-space.js';
@@ -159,8 +159,7 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
   const pool=(()=>{const g=new THREE.CircleGeometry(2.6,28);g.rotateX(-PI/2);const me=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:radialTex(64,[[0,1,.95,.76,.8],[.55,1,.9,.62,.34],[1,1,.88,.6,0]]),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
     me.position.set(EC[0],.06,EC[1]);me.name='jupiter-sunpool';me.userData.noMerge=true;me.visible=false;add(me);return me;})();
   /* ── 비밀 바람길: 오로라 빛(초록·파랑·보라·분홍) 바람 줄기 다섯(한 덩어리 — 흰색이면 뭔지 몰라 안 가게 됐다) + 오로라 커튼 셋(한 덩어리 — 바람길 위에 올랐을 때만, 저녁 하늘 위에 진한 색·꼭짓점을 CPU로 일렁임) ── */
-  const swirl=(()=>{const L=[],CS=['#4fe0a0','#5fb2ff','#a98bff','#f27cc2','#4fe0a0'];for(let k=0;k<5;k++)L.push([new THREE.TorusGeometry(1.3-k*.18,.075,6,24,PI*1.4).applyMatrix4(M4([0,.4+k*.74,0],[PI/2,0,k*1.9])),CS[k]]);
-    const me=lump(L,false,1.4);me.name='jupiter-windpath';me.position.set(WINDP[0],0,WINDP[1]);me.userData.noMerge=true;me.frustumCulled=false;me.visible=false;add(me);return me;})();
+  const swirl=makeWhirl(root,{radius:1.9,height:6,seed:2.2,rainbow:true});swirl.setBase(WINDP[0],0,WINDP[1]);swirl.show(false);keep.push(swirl.me); /* 비밀 바람길 = 화성 먼지 회오리와 같은 모양·움직임, 색만 무지개빛(2026-12-19 — 예전: 따로 뜬 색 고리 다섯) */
   const aurora=(()=>{const NK=3,N=MOB?44:64,ROW=[[0,0],[.05,1],[.28,.82],[.6,.45],[1,0]],NR=ROW.length,nv=NK*(N+1)*NR,pos=new Float32Array(nv*3),col=new Float32Array(nv*4),idx=[],CB=[[.2,1,.52],[.22,.92,.98],[.66,.52,1]],CT=[[.3,.55,1],[.78,.42,1],[1,.4,.7]]; /* 보통 섞기 — 더하기 섞기는 커튼 셋이 겹친 곳이 하얗게 날아갔다. 어두운 저녁 하늘이라 진한 색 그대로 보임 */
     for(let k=0;k<NK;k++){const base=k*(N+1)*NR;for(let i=0;i<=N;i++){const u=i/N,ed=ss(0,.1,u)*ss(1,.9,u),pl=.5+.5*Math.sin(u*67+k*2.3)*Math.sin(u*19+k); /* 세로 주름 */
         ROW.forEach(([v,a],r)=>{const o=(base+i*NR+r)*4;for(let c=0;c<3;c++)col[o+c]=lerp(CB[k][c],CT[k][c],v);col[o+3]=a*ed*(.42+.58*pl);});}
@@ -175,6 +174,23 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
   const boatG=new THREE.Group();let SEATY=.16;{const b=makeIceBoat();b.rotation.y=PI/2;boatG.add(b);try{SEATY=boatStand(b,0,0).y+.01;}catch(e){}}boatG.name='jupiter-boat';boatG.userData.noMerge=true;boatG.visible=false;add(boatG); /* 탈것은 진행 방향이 +z(game/ride) — 배의 긴 쪽을 z로 · SEATY = 배 한가운데 겉면 높이(발이 배 바닥에 닿게) */
   /* ── 친구들 ── */
   const bobo=makeBobo();bobo.root.position.set(BOBO[0],0,BOBO[1]);bobo.root.rotation.y=PI;add(bobo.root);
+  /* 작별 때 보름 할아버지가 펼치는 큰 지도(2026-12-19 다시 — 한가운데 빈칸에 붉은 폭풍이 그려짐) */
+  const MAPW=512,MAPH=352,mapCv=document.createElement('canvas');mapCv.width=MAPW;mapCv.height=MAPH;const mapTex=new THREE.CanvasTexture(mapCv);mapTex.colorSpace=THREE.SRGBColorSpace;
+  function mapDraw(k){const g=mapCv.getContext('2d'),w=MAPW,h=MAPH,cx=w/2,cy=h/2+4;g.clearRect(0,0,w,h);g.fillStyle='#f6e7c8';g.fillRect(0,0,w,h);g.strokeStyle='#b98a5a';g.lineWidth=10;g.strokeRect(5,5,w-10,h-10);
+    g.strokeStyle='rgba(185,138,90,.35)';g.lineWidth=2;for(let i=0;i<7;i++){g.beginPath();g.moveTo(24,40+i*46);g.lineTo(w-24,34+i*46+(i%2)*10);g.stroke();} /* 종이 결 */
+    const PL=[[92,92,30,'#c9ccd6','#9a9eaa'],[420,84,26,'#e58a5c','#b9603a'],[96,262,30,'#e9d3ee','#b99cc4'],[416,266,24,'#ecc978','#b88f3c']]; /* 달·화성·금성·토성 */
+    g.setLineDash([9,9]);g.strokeStyle='#a8603f';g.lineWidth=4;g.beginPath();g.moveTo(PL[0][0],PL[0][1]);g.quadraticCurveTo(250,40,PL[1][0],PL[1][1]);g.quadraticCurveTo(300,190,PL[2][0],PL[2][1]);g.quadraticCurveTo(260,320,PL[3][0],PL[3][1]);g.quadraticCurveTo(360,200,cx+52,cy+8);g.stroke();g.setLineDash([]);
+    PL.forEach(([x,y,r,c,d],i)=>{if(i===3){g.strokeStyle='#d9b25a';g.lineWidth=6;g.beginPath();g.ellipse(x,y,r*1.75,r*.5,-.3,0,PI*2);g.stroke();}g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,PI*2);g.fill();g.strokeStyle=d;g.lineWidth=3;g.stroke();
+      g.fillStyle='#f08fa0';g.beginPath();g.ellipse(x+r*.9,y+r*.95,6,9,.4,0,PI*2);g.fill();g.beginPath();g.ellipse(x+r*.9+13,y+r*.95-6,6,9,.4,0,PI*2);g.fill();}); /* 다녀온 발자국 */
+    const R=74,e=k<=0?0:1-Math.pow(1-Math.min(1,k),3);
+    if(e<1){g.globalAlpha=1-e;g.setLineDash([10,10]);g.strokeStyle='#b98a5a';g.lineWidth=4;g.beginPath();g.ellipse(cx,cy,R,R*.72,0,0,PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#b98a5a';g.font='bold 64px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('?',cx,cy+2);g.globalAlpha=1;}
+    if(e>0){const r=R*(.25+.75*e);g.save();g.beginPath();g.ellipse(cx,cy,r,r*.72,0,0,PI*2);g.closePath();g.fillStyle='#f3b27c';g.fill();g.clip();
+      ['#e98a5a','#e0683f','#d9502f'].forEach((c,i)=>{const q=r*(.78-i*.24);g.fillStyle=c;g.beginPath();g.ellipse(cx+i*3,cy,q,q*.7,0,0,PI*2);g.fill();});
+      g.strokeStyle='rgba(255,236,214,.85)';g.lineWidth=4;g.lineCap='round';g.beginPath();for(let a=0;a<PI*5*e;a+=.2){const q=4+a*r*.052,x=cx+Math.cos(a+k*1.5)*q,y=cy+Math.sin(a+k*1.5)*q*.7;a?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();g.restore();
+      g.strokeStyle='#a8452c';g.lineWidth=4;g.beginPath();g.ellipse(cx,cy,r,r*.72,0,0,PI*2);g.stroke();
+      if(k>.75){const s=Math.min(1,(k-.75)*4);g.fillStyle='#ffd94a';[[cx+R+16,cy-R*.6,13],[cx-R-12,cy+R*.5,10],[cx+R*.5,cy-R*.95,8]].forEach(([x,y,q])=>{const z=q*s;g.beginPath();g.moveTo(x,y-z);g.quadraticCurveTo(x,y,x+z,y);g.quadraticCurveTo(x,y,x,y+z);g.quadraticCurveTo(x,y,x-z,y);g.quadraticCurveTo(x,y,x,y-z);g.fill();});}}
+    mapTex.needsUpdate=true;}
+  const bigMap=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.03),new THREE.MeshBasicMaterial({map:mapTex,side:THREE.DoubleSide,fog:false}));bigMap.name='jupiter-bigmap';bigMap.position.set(0,2.02,.2);bigMap.rotation.x=-.12;bigMap.visible=false;bigMap.frustumCulled=false;bigMap.userData.noMerge=true;bobo.root.add(bigMap);
 
   const BUNDEF=[['콩콩','#d8d8e0','#ff9eb3'],['몽실','#e2d3bd','#9bd46b'],['보슬','#cdc6dc','#7fb6e8']];
   const buns=BUNDEF.map(([name,fur,scarf],i)=>{const m=makeBunny(fur,scarf);m.root.position.set(BUNS[i][0],0,BUNS[i][1]);m.root.rotation.y=PI*.85+i*.3;add(m.root);
@@ -208,7 +224,11 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
   const quest=q=>{if(q!==st.lastQ){st.lastQ=q;G.ui.setQuest(q);}};
   const faceTo=(o,x,z)=>{o.rotation.y=Math.atan2(x-o.position.x,z-o.position.z);};
   const HAS={};['jupiter-bgm','jupiter-play','jupiter-ending'].forEach(async id=>{try{const r=await fetch('assets/audio/'+id+'.mp3?v='+(window.WL_V||''),{method:'HEAD'});HAS[id]=r.ok&&r.headers.get('content-type')!=='text/html';}catch(e){HAS[id]=false;}st.has=(st.has||0)+1;});
-  const music=m=>{if(st.mus===m||(st.has||0)<3)return;st.mus=m;const id=m==='play'?'jupiter-play':m==='ending'?'jupiter-ending':'jupiter-bgm';if(HAS[id])G.sound.zoneMusic({id,fade:1.5,out:1.5});else G.sound.bed(id+'-code',{fade:1.2,out:1.5});};
+  /* 배경음(2026-12-19 곡 파일): 기본 → 띠 놀이 중 play → 끝나면 기본(멈췄던 자리부터) → 귀환 비행부터 ending. 앞 곡은 2~2.5초에 줄고 새 곡은 겹쳐 들어옴.
+     되풀이: 곡 끝 몇 초를 앞부분과 겹쳐 섞어 이음(loop 셋째 값) — 기본 곡은 끝 5초가 잦아들어 146.3초에서, 놀이 곡은 끝이 뚝 끊겨 91초에서, 엔딩 곡(1분 30초)은 엔딩 화면에 오래 머물러도 7초 자리로 이어 되풀이.
+     크기는 곡마다 잰 체감 크기(−16.2 LUFS)로 MIX.target에 맞춤. 대사 동안 줄이고 되돌리는 건 공통(game/sound MIX — 대화가 끝나고 1.5초 조용해야 1.8초에 걸쳐 살며시) */
+  const MUS={bgm:{id:'jupiter-bgm',lufs:-16.2,fade:2.2,out:2.2,loop:[2,146.3,2],intro:true,resume:true},play:{id:'jupiter-play',lufs:-16.2,fade:1.4,out:2.2,loop:[1.5,91,1],intro:true,resume:true},ending:{id:'jupiter-ending',lufs:-16.3,fade:2,out:2.5,loop:[7,89.3,2.5],intro:true}};
+  const music=m=>{if(st.mus===m||(st.has||0)<3)return;st.mus=m;(st.musLog=st.musLog||[]).push([m,+G.clock.t.toFixed(2)]);const o=MUS[m];if(HAS[o.id])G.sound.zoneMusic({...o});else G.sound.bed(o.id+'-code',{fade:1.2,out:1.5});};
   async function scene(fn){if(st.scene)return;const W=U0();if(!W)return;st.scene=true;const U=W.userData;if(U.stopWalk)U.stopWalk();U.sceneLock=true;G.goal.set(null);quest('');
     try{await fn(W,U);}catch(e){console.error(e);}finally{G.view.hold(null);st.fov=0;U.sceneLock=false;st.scene=false;st.lastQ=null;}}
   const had=k=>!!(G.state.had?G.state.had(k):F[k]),setGlide=on=>{const z=window.wlZone&&window.wlZone.cur;if(z&&z.name==='붉은 폭풍')z.glide=!!on;};
@@ -223,12 +243,15 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
         if(l<.08){f.to=null;const a=f.after;f.after=null;if(f.fade){f.fade=false;f.on=false;r.visible=false;if(a)a();continue;}if(a)a();} /* fade = 다 가면 사라짐(구름 덩이 뒤 — 작아지지 않는다) */
         else{const sp=Math.min(l,(f.sp||3.2)*dt);q.x+=dx/l*sp;q.z+=dz/l*sp;r.rotation.y=Math.atan2(dx,dz);md='walk';}}
       else if(f.look)turn(r,f.look[0],f.look[1],dt*6);
-      else if(!f.still&&!st.scene){const lk=(f.eye&&Math.hypot(P.x-EC[0],P.z-EC[1])>ER?EC:[P.x,P.z]);turn(r,lk[0],lk[1],dt*5);}
+      else if(!f.still){const lk=(f.eye&&Math.hypot(P.x-EC[0],P.z-EC[1])>ER?EC:[P.x,P.z]);turn(r,lk[0],lk[1],dt*5);}
       f.tk(md,dt,t,P);}}
   /* 안쪽 원으로 모이기(달떡) · 기념사진 자리로 모이기 — now면 걸어가지 않고 바로 */
   const RINGK=['pipi','dung','bobo','gg','ddo','tor','mun'];
-  function moveTo(f,q,now,look){f.on=true;f.eye=true;f.fade=false;f.sp=4.4;f.look=look;if(now){f.to=null;f.m.root.position.set(q[0],0,q[1]);faceTo(f.m.root,look[0],look[1]);}else f.to=q;}
-  function ringIn(now){RINGK.forEach(k=>moveTo(FR[k],slotAt(RSLOT[k],RIN),now,EC));const c=slotAt(RSLOT.bun,RIN+.2);st.bunTo=[[-.5,.1],[.45,.25],[0,-.45]].map(o=>[c[0]+o[0],c[1]+o[1]]);st.bunFace=EC;if(now)st.bunTo.forEach((q,i)=>{BUNS[i]=q.slice();});}
+  /* 골짜기(z<87) 안에 있으면 가운데 길·입구 한가운데를 거쳐 감 — 벽 속을 지나가지 않게 */
+  function via(f,q){const r=f.m.root.position;if(r.z<87){const pts=[];if(r.z<82)pts.push([clamp(r.x,-1,1),82]);pts.push([clamp(q[0],-1.6,1.6)*.5,87.6]);pts.push(q);f.to=pts.shift();const nx=()=>{if(pts.length){f.to=pts.shift();f.after=nx;}};f.after=nx;}else f.to=q;}
+  function moveTo(f,q,now,look){f.on=true;f.eye=true;f.fade=false;f.sp=4.4;f.look=look;if(now){f.to=null;f.m.root.position.set(q[0],0,q[1]);faceTo(f.m.root,look[0],look[1]);}else via(f,q);}
+  const RLK=[EC[0],EC[1]-16]; /* 모임 원에서 보는 곳: 눈 가운데가 아니라 카메라 쪽(남쪽) 한 점 — 가운데를 보면 남쪽 반원 친구(토링·아기 토끼)가 카메라에 등을 보였다(2026-12-19) */
+  function ringIn(now){RINGK.forEach(k=>moveTo(FR[k],slotAt(RSLOT[k],RIN),now,RLK));const c=slotAt(RSLOT.bun,RIN+.2);st.bunTo=[[-.5,.1],[.45,.25],[0,-.45]].map(o=>[c[0]+o[0],c[1]+o[1]]);st.bunFace=RLK;if(now)st.bunTo.forEach((q,i)=>{BUNS[i]=q.slice();});}
   function cluster(now){const lk=[PH0[0]+SX*30,PH0[1]];RINGK.forEach(k=>moveTo(FR[k],photoAt(PSLOT[k]),now,lk));st.bunTo=PBUN.map(photoAt);st.bunFace=lk;if(now)st.bunTo.forEach((q,i)=>{BUNS[i]=q.slice();});st.clustered=true;}
   /* 넓은 구도(세로 화면은 시야각을 넓혀서 — update가 st.fov 쪽으로 부드럽게) */
   const wide=on=>{st.fov=on&&por()?PFOV:0;};
@@ -361,11 +384,12 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
     wide(false);bandView(W.position,BANDS[2]);await wait(1.1);st.band=2;mark('play3');});}
   async function bandDone2(){await scene(async(W,U)=>{mark('b3');st.band=-1;st.goalB=null;U.lookOff=null;G.state.setFlag(K.b3,true);const P=W.position,hp=upBank(P,BANDS[2]);
     FR.tor.to=[hp[0]+1.9,hp[1]+1.6];await walkHero(W,hp[0],hp[1],4);await cheer(W,U);await arrive(FR.tor);faceTo(W,tor.root.position.x,tor.root.position.z);pair(tor,tor.head,{face:'both',near:[P.x+9,P.z-2]});FR.tor.mode='talk';await say('토링',T.t4,3.6,{cam:'both'});FR.tor.mode='idle';
-    gather('tor');const f=FR.tor;f.on=true;f.eye=true;f.fade=false;f.look=null;f.sp=4.6;f.to=[.8,80];f.after=()=>{f.to=slotOf('tor');};mark('done3');});} /* 토링은 앞장서 폭풍의 눈까지 걸어감(작아지며 사라지지 않는다) */
+    gather('tor');const f=FR.tor;f.on=true;f.eye=false;f.fade=false;f.look=null;f.sp=4.4;via(f,slotAt(RSLOT.tor,RIN));mark('done3');});} /* 토링은 앞장서(원더룹보다 조금 빨리) 폭풍의 눈 안쪽 원 자리까지 걸어감 — 골짜기 가운데 → 입구 한가운데 → 자리. eye=false: 늘 보임(2026-12-19: 셋째 띠를 막 건넜을 때 '눈 친구는 z 58 넘어야 보임'에 걸려 1.3초 사라졌고, 자리로 곧장 가면 벽 속을 지나갔고, 원더룹보다 느려 축하 카메라 밖에 남았다) */
   /* ── ⑤ 폭풍의 눈: 모두 안쪽 원으로 모여 축하(보름 할아버지 한 줄 — 원더룹은 가운데 앞에서 카메라 쪽을 보고 폴짝, 친구들은 뒤에서 손 흔듦). 달떡 놓기는 뺌(2026-12-18) ── */
   const cheerAll=on=>{RINGK.forEach(k=>{FR[k].mode=on&&k!=='mun'?'wave':'idle';});st.munSt=on?'wake':'sleep';st.bunJoy=on?1:0;};
   async function eyeIntro(){await scene(async(W,U)=>{mark('eye');const LC={look:{at:[EC[0],EC[1]-14],name:'모두'},pin:por()?'bottom':'top'};
-      ringIn(false);wide(true);G.view.hold(ringCam());await walkHero(W,HS[0],HS[1],7);W.rotation.y=PI;{const t0=G.clock.t;await G.core.until(()=>RINGK.every(k=>!FR[k].to)||G.clock.t-t0>4);}
+      ringIn(false);await walkHero(W,HS[0],HS[1],7);{const t0=G.clock.t;await G.core.until(()=>RINGK.every(k=>!FR[k].to)||G.clock.t-t0>8);} /* 늦게 들어오는 친구(토링)는 따라가기 카메라에 보이며 걸어 들어와 자리에 섬 → 그 뒤에 내려다보는 구도 */
+      W.rotation.y=PI;wide(true);G.view.hold(ringCam());await wait(.6);
       cheerAll(true);G.sound.sfx('mission-clear');mark('cheer');G.react.react('hop',{sound:null,face:'기쁨'});await say('보름 할아버지',T.b6,4.2,LC);
       G.react.react('hop',{sound:null,face:'기쁨'});await wait(1.1);cheerAll(false);if(U.setExpr)U.setExpr('기본');
       st.sunGo=true;G.state.setFlag(K.cake,true);mark('cakeDone');await sunPart(W,U);});} /* jup:cake = 축하 장면까지 봄(저장 이름은 그대로) */
@@ -409,8 +433,12 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
     const pt=por(),bye=()=>({at:[PH0[0]+SX*(pt?3.1:1.6),pt?1.1:1.3,PH0[1]],from:[BOATP[0]+SX*(pt?8.2:6.4),pt?5.4:2.6,BOATP[1]+(pt?1.9:3.8)]}); /* 배 뒤 위에서 — 앞에 원더룹 뒷모습, 그 너머로 손 흔드는 친구들(세로 화면은 폭이 좁아 거의 한 줄로) */G.view.hold(bye);await G.core.until(()=>st.boatT>=2.6);FR.tor.mode='idle';
     /* 원더룹이 배에 오르고(발은 배 바닥에) 뒤돌아 친구들을 바라봄 — 다 같이 손을 흔듦 */
     await carry(W,[BOATP[0],BOATP[1]],.8);U.sceneLock=true;st.onBoat=true;U.riding={y:.34+SEATY,carry:false};W.position.set(BOATP[0],.34+SEATY,BOATP[1]);faceTo(W,PH0[0],PH0[1]);U.action='손 흔들기';U.at=0;if(U.setExpr)U.setExpr('기쁨');
-    RINGK.forEach(k=>{FR[k].look=BOATP;FR[k].mode=k==='mun'?'idle':'wave';});st.munSt='wake';st.bunFace=BOATP;st.bunJoy=1;mark('wave');await wait(.5);
-    await say('보름 할아버지',T.byeB,5.2,{look:{at:[PH0[0],PH0[1]],name:'친구들'},pin:pt?'bottom':'top'});await wait(.4);mark('bye');}
+    RINGK.forEach(k=>{FR[k].look=BOATP;FR[k].mode=k==='mun'||k==='bobo'?'idle':'wave';});st.munSt='wake';st.bunFace=BOATP;st.bunJoy=1;mark('wave');await wait(.4);
+    /* 지도가 채워짐(약 2.5초): 할아버지가 지도를 머리 위로 펼치면 한가운데 빈칸에 붉은 폭풍이 그려짐 — 046은 지도를 펼칠 때 시작 */
+    {const B=bobo.root.position,dx=BOATP[0]-B.x,dz=BOATP[1]-B.z,L=Math.hypot(dx,dz)||1,D=pt?5.6:4.3,mc=()=>({at:[B.x,pt?1.75:1.7,B.z],from:[B.x+dx/L*D,pt?1.9:1.75,B.z+dz/L*D+.5]});
+      faceTo(bobo.root,BOATP[0],BOATP[1]);FR.bobo.look=null;FR.bobo.mode='map';mapDraw(0);bigMap.visible=true;bigMap.scale.set(.001,1,1);st.mapT=0;st.mapOn=true;G.sound.sfx('event-whoosh',{gain:.5,pitch:1.3});G.view.hold(mc);mark('map');}
+    const line=say('보름 할아버지',T.byeB,5.2,{look:{at:BOATP,name:'얼음 배'},pin:'bottom'});
+    await G.core.until(()=>st.mapT>=3);mark('mapDone');FR.bobo.mode='wave';G.view.hold(bye);await line;await wait(.6);mark('bye');}
   async function endScene(){await scene(endPart);depart();}
   /* 화면 위 자막(미니어처·비행 동안 — 대화창·안내 문구가 가려지는 때). who = 이름표(목성 설명 영상의 보름 할아버지 목소리) */
   const cap=(txt,who)=>{let e=document.getElementById('jupCap');if(!txt){if(e)e.remove();return;}if(!e){e=document.createElement('p');e.id='jupCap';e.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12vh);transform:translateX(-50%);z-index:31;margin:0;width:max-content;max-width:min(86vw,34rem);background:rgba(46,32,48,.9);color:#fbe9d8;border-radius:16px;padding:.7rem 1.1rem;font-family:"Gowun Dodum",sans-serif;font-size:1.02rem;line-height:1.5;text-align:center;word-break:keep-all;pointer-events:none';document.body.appendChild(e);}
@@ -428,8 +456,16 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
     await quietV(5);await wait(.5);cap(T.end2);G.sound.voice({text:T.end2,who:'나레이터'});mark('end2');await wait(2.2);await quietV(6);await wait(.4);cap(null);
     if(G.state.replayZone&&G.state.replayZone()===ZID)G.state.endReplay();
     /* 엔딩 배경: 보는 점을 원더룹보다 낮춰 원더룹이 화면 위쪽에(제목 글씨와 겹치지 않게 — 글씨는 아래쪽 배에 걸쳐도 됨) */
-    G.finale.ending({...SPACE,music:null,finale:{...SPACE.finale,endBackdrop:{at:[HOV[0],HOV[1]-ENDY(),HOV[2]],r:8.5,h:HOV[1]+1.6,speed:.07,a0:2.4}}},{photo:savedPhoto()});mark('ending');}
-  const ENDY=()=>.3;
+    const EB={at:[HOV[0],HOV[1]-.3,HOV[2]],r:8.5,h:HOV[1]+1.6,speed:.07,a0:2.4};
+    G.finale.ending({...SPACE,music:null,finale:{...SPACE.finale,endBackdrop:EB}},{photo:savedPhoto()});mark('ending');
+    /* 원더룹·얼음 배가 늘 제목 위 빈 공간에(2026-12-19): 엔딩 화면이 뜬 뒤 제목 글씨의 실제 위쪽 끝을 재서, 머리(배 바닥 위 약 2.1m)~배 바닥이
+       화면 맨 위 여백 ~ 제목 위 사이에 들어가게 카메라 거리·보는 점 높이를 정함. 방향키·끌기로는 좌우로만 돎(game/finale — view.hold orbit) */
+    const fit=()=>{const E=document.getElementById('wlEnding'),cam=G.view.camera;if(!E||!cam)return;const rs=[...E.children].filter(e=>!e.classList.contains('ephoto')).map(e=>e.getBoundingClientRect()).filter(r=>r.height>0);if(!rs.length)return;
+      const H=innerHeight,top=Math.min(...rs.map(r=>r.top)),ph=E.querySelector('.ephoto'),pt=por(),m0=(pt&&ph?ph.getBoundingClientRect().bottom+10:0)+H*.03, /* 위 여백(세로 화면은 왼쪽 위 액자 아래부터) */
+        nb=1-2*(top-H*.025)/H,nh=1-2*m0/H,T=Math.tan(cam.fov*PI/360),span=2.15,Dv=span/Math.max(.2,nh-nb)/T,Dh=2.4/(T*cam.aspect*.86), /* 세로 맞춤 · 가로 맞춤(얼음 배 양 끝이 화면 안 — 좁은 세로 화면) */
+        D=Math.min(46,Math.max(8,Dv,Dh)),a=(nb+nh)/2*D*T+.62-span/2; /* 머리~배 바닥 가운데를 빈 공간 가운데에 */
+      EB.r=D;EB.at[1]=HOV[1]+SEATY-a;EB.h=EB.at[1]+D*.06;st.endFit=[Math.round(top),Math.round(m0),+D.toFixed(1),+a.toFixed(2)];};
+    requestAnimationFrame(()=>requestAnimationFrame(fit));G.core.wait(2.6).then(fit);addEventListener('resize',()=>setTimeout(fit,80));}
   G.interact.add({root:boatG,at:[BOATP[0]-SX*1.9,BOATP[1]],face:BOATP,label:'배 타고 돌아가기',action:'들여다보기',dur:.7,near:2.8,once:false,when:()=>!!F[K.clear]&&!!st.boatOn&&!st.scene&&!st.leaving&&!st.endGo,onDone:()=>depart()});
   /* ── 비밀: 바람길을 타고 올라가 오로라 뒤편을 봄 ── */
   function windRide(W){const U=W.userData;st.wind={t:0,ph:0};st.scene=true;if(U.stopWalk)U.stopWalk();U.sceneLock=true;G.goal.set(null);quest('');st.lastQ=null;U.riding={y:0,carry:false};U.action='팔 벌리기';U.at=0;G.sound.sfx('event-whoosh');mark('wind');
@@ -445,8 +481,9 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
     aurora.visible=k>.01;if(aurora.visible){aurora.material.opacity=k*(.92+Math.sin(t*1.7)*.08);aurora.userData.wave(t);}}
   /* 햇빛·바람길·얼음 배·맴도는 배 */
   function tickFx(dt,t,W,P){
+    if(st.mapOn){st.mapT+=dt;const u=st.mapT;bigMap.scale.x=Math.max(.001,ss(0,.4,u));if(u>.5&&u<2.3)mapDraw((u-.5)/1.8);else if(u>=2.3&&!st.mapFin){st.mapFin=true;mapDraw(1);G.sound.sfx('event-sparkle');}if(u>.5&&!st.mapSfx){st.mapSfx=true;G.sound.sfx('travel-step',{step:3});}}
     st.sunK+=(st.sunT-st.sunK)*Math.min(1,dt*1.1);const sv=st.sunK>.01&&P.z>58;beam.visible=pool.visible=sv;if(sv){const cp=G.view.camera.position,ck=.14+.86*ss(4,12,Math.hypot(cp.x-EC[0],cp.z-EC[1])); /* 카메라가 빛 기둥 가까이·안에 있으면 옅게(더하기 섞기라 화면이 하얗게 날아갔다) */beam.material.opacity=st.sunK*ck*(.9+Math.sin(t*1.3)*.08);pool.material.opacity=st.sunK*.4*ck;beam.rotation.y=t*.05;}
-    swirl.visible=st.gathered&&P.z>78&&!st.leaving;if(swirl.visible)swirl.rotation.y=t*2.4;
+    {const on=st.gathered&&P.z>78&&!st.leaving;swirl.show(on);if(on)swirl.tick(dt);swirl.clear(!!st.wind);} /* 타는 동안은 옅게(화성과 같음) */
     if(st.boatOn&&!st.fly&&!st.hover){st.boatT=(st.boatT||0)+dt;const u=Math.min(1,st.boatT/2.6),e=1-(1-u)**3;const by=.34+(1-e)*16+Math.sin(t*1.4)*.03;boatG.position.set(BOATP[0],by,BOATP[1]);boatG.rotation.set(0,PI+(1-e)*5,Math.sin(t*1.1)*.02);if(st.onBoat&&W.userData.riding){W.position.y=by+SEATY;W.userData.riding.y=by+SEATY;}if(u>=1&&!st.boatLand){st.boatLand=true;G.sound.sfx('cloud-poof',{gain:.7});}}
     if(st.hover){const y=HOV[1]+Math.sin(t*.9)*.18;boatG.position.set(HOV[0],y,HOV[2]);boatG.rotation.set(0,boatG.rotation.y,Math.sin(t*.9)*.02);W.position.set(HOV[0],y+SEATY,HOV[2]);if(W.userData.riding)W.userData.riding.y=y+SEATY;}}
   /* 처음 상태 맞추기(저장된 진행) */
@@ -461,6 +498,6 @@ export function build({root}){const MOB=QUALITY.tier==='mobile',keep=[],R0=rng('
     sky:SK,far:230,ambience:'wind',charFog:.25,gravity:.62,jumpK:1.06,glide:false,groundY,ground:[ground],platforms,keepOut:keep,after:()=>({time:TB}),
     spots:{spawn:SPAWN,bobo:BOBO,buns:BUNS,pipi:PIPI,dung:DUNG,band:[BANDS[0].z0,BANDS[0].z1],bands:BANDS.map(b=>[b.z0,b.z1,b.dir]),icez:ICEZ,xr:XR,eye:EC,wind:WINDP,slots:Object.fromEntries(Object.keys(SLOT).map(k=>[k,slotOf(k)])),near:Object.fromEntries(Object.keys(SLOT).map(k=>[k,spotOf(k)])),sun:[EC[0],EC[1]-1.9]},
     state:()=>({vy:(w=>w&&w.userData.vert?[+w.userData.vert.y.toFixed(2),!!w.userData.vert.air,+w.position.y.toFixed(2)]:null)(U0()),cam:G.view.camera?G.view.camera.position.toArray().map(v=>+v.toFixed(1)):null,hero:(w=>w?[+w.position.x.toFixed(1),+w.position.z.toFixed(1),+w.rotation.y.toFixed(2)]:null)(U0()),boboP:[+bobo.root.position.x.toFixed(1),+bobo.root.position.z.toFixed(1)],done:st.done,landed:!!(arr&&arr.state.landT!=null),scene:st.scene,met:!!F[K.met],b1:!!F[K.b1],b2:!!F[K.b2],b3:!!F[K.b3],cakeF:!!F[K.cake],sunF:!!F[K.sun],clear:!!F[K.clear],band:st.band,bandOn:st.band>=0,on:st.on,fall:st.fall,miss:st.miss.slice(),umb:st.umb,carry:!!st.carry,bobo:st.bobo,mart:st.mart,gathered:st.gathered,cakeOn:!!st.cakeOn,photoF:!!F[K.photo],shut:!!st.shutOn,photo:st.photo?[st.photo.blob.size,st.photo.frame.w|0,st.photo.frame.h|0]:null,fov:G.view.camera?+G.view.camera.fov.toFixed(1):0,friends:G.profile&&G.profile.seen?KNOWN.filter(([id])=>G.profile.seen(id)).length:0,sunOn:!!st.sunOn,sunK:+st.sunK.toFixed(2),boatOn:!!st.boatOn,leaving:!!st.leaving,hover:!!st.hover,wind:st.wind?st.wind.ph:-1,aurora:!!F[K.aurora],ice:[st.iceOn,+st.iceV.toFixed(2),+st.iceR.toFixed(2)],
-      steps:ALLF.map(f=>[f.bi,+f.x.toFixed(2),f.z,f.act?1:0]),floats:FL.filter(f=>f.bi===0).map(f=>[+f.x.toFixed(2),f.z,+(f.s||0).toFixed(2)]),mus:st.mus,T:{...st.T},t:+G.clock.t.toFixed(2)}),
+      steps:ALLF.map(f=>[f.bi,+f.x.toFixed(2),f.z,f.act?1:0]),floats:FL.filter(f=>f.bi===0).map(f=>[+f.x.toFixed(2),f.z,+(f.s||0).toFixed(2)]),folk:[...FRL.map(f=>[f.name,f.m.root]),...buns.map((b,i)=>['아기 토끼'+i,b.root])].map(([n,r])=>[n,+r.position.x.toFixed(2),+r.position.y.toFixed(2),+r.position.z.toFixed(2),+r.rotation.y.toFixed(3),r.visible?1:0]),endFit:st.endFit||null,mus:st.mus,musLog:(st.musLog||[]).slice(),bedT:(b=>b?[b.id,+(b.pos||0).toFixed(1)]:null)(G.sound.bedTime&&G.sound.bedTime()),T:{...st.T},t:+G.clock.t.toFixed(2)}),
     dbg:{mini:()=>{G.finale.miniature({keys:TOUR,fov:MFOV});},wind:()=>{const W=U0();W.position.set(WINDP[0],0,WINDP[1]);},seat:()=>SEATY},
-    update,lateUpdate,dispose(){if(arr&&arr.dispose)arr.dispose();flowTex.dispose();stormTex.dispose();if(st.shutOff)st.shutOff();{const c=G.view.camera;if(c&&c.fov!==30&&!st.mini){c.fov=30;c.updateProjectionMatrix();}}puffGeo.dispose();floatM.dispose();iceGeo.dispose();iceM.dispose();G.ui.count(null);G.ui.setHints(true,'jup-end');cap(null);const W=U0();if(W){W.scale.set(1,1,1);W.userData.riding=null;W.userData.sceneLock=false;W.userData.lookOff=null;if(W.userData.setHeld)W.userData.setHeld(null);if(W.userData.setGlideProp)W.userData.setGlideProp(null);G.core.block('meteor',false);}}};}
+    update,lateUpdate,dispose(){if(arr&&arr.dispose)arr.dispose();flowTex.dispose();mapTex.dispose();stormTex.dispose();if(st.shutOff)st.shutOff();{const c=G.view.camera;if(c&&c.fov!==30&&!st.mini){c.fov=30;c.updateProjectionMatrix();}}puffGeo.dispose();floatM.dispose();iceGeo.dispose();iceM.dispose();G.ui.count(null);G.ui.setHints(true,'jup-end');cap(null);const W=U0();if(W){W.scale.set(1,1,1);W.userData.riding=null;W.userData.sceneLock=false;W.userData.lookOff=null;if(W.userData.setHeld)W.userData.setHeld(null);if(W.userData.setGlideProp)W.userData.setGlideProp(null);G.core.block('meteor',false);}}};}

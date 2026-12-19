@@ -270,7 +270,7 @@ function tickBody(){
     /* 카메라 규칙(CLAUDE.md): 탈것·활공 중에도 카메라를 붙박지 않는다. view.start는 처음 각도만 0.8초에 걸쳐 맞추고 놓아 준다.
        짧은 연출(view.focus·hold) 중에 플레이어가 끌기·두 손가락·휠·방향키로 카메라를 만지면 연출을 끝내고 지금 카메라 자리에서 바로 조작을 넘겨준다 */
     {const V=GAME.view;if(C.user!==C.userSeen){C.userSeen=C.user;V.aim=null;
-       if(V.req||C.fw>0){const ox=camera.position.x-WL.position.x,oy=camera.position.y-WL.position.y-.85,oz=camera.position.z-WL.position.z,L=Math.hypot(ox,oy,oz)||1;
+       if(V.req&&V.req.orbit){}else if(V.req||C.fw>0){const ox=camera.position.x-WL.position.x,oy=camera.position.y-WL.position.y-.85,oz=camera.position.z-WL.position.z,L=Math.hypot(ox,oy,oz)||1;
          C.yaw=Math.atan2(ox,oz);C.pitch=Math.min(1.15,Math.max(-.55,Math.asin(oy/L)));C.dist=Math.min(13,Math.max(CAM_MIN/fk,L/fk));V.req=null;C.fw=0;}}
      if(V.aim){const a=V.aim;if(!a.rel){const o=a.at||[WL.position.x,WL.position.y+.85,WL.position.z];a.rel=[a.from[0]-o[0],a.from[1]-o[1],a.from[2]-o[2]];}a.t+=dt;
        const [ox,oy,oz]=a.rel,L=Math.hypot(ox,oy,oz)||1,gy=Math.atan2(ox,oz),k=Math.min(1,dt*6);let dy=gy-C.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
@@ -291,7 +291,8 @@ function tickBody(){
      if(k<1)_cw.set(_ct.x+(_cw.x-_ct.x)*k,_ct.y+(_cw.y-_ct.y)*k,_ct.z+(_cw.z-_ct.z)*k);}
     /* 구역이 비춰 달라는 곳(game view.focus·hold): 그쪽 자리·보는 점으로 섞는다 — 들어갈 때·돌아올 때 0.45초 */
     {const V=GAME.view,r=V.req;let want=0;if(r){r.t+=dt;let at=null,from=null;
-       if(r.fn){const o=r.fn();if(o){at=o.at;from=o.from;want=1;if(r.snap)C.fw=1;}}else if(r.t<r.sec+.45){at=r.at;from=r.from;want=r.t<r.sec?1:0;
+       if(r.fn){const o=r.fn();if(o){at=o.at;from=o.from;want=1;if(r.snap)C.fw=1;
+         if(r.orbit){if(r.yaw0==null)r.yaw0=C.yaw;const q=C.yaw-r.yaw0,cs=Math.cos(q),sn=Math.sin(q),dx=from[0]-at[0],dz=from[2]-at[2];from=[at[0]+dx*cs+dz*sn,from[1],at[2]-dx*sn+dz*cs];}}} /* orbit: 방향키·끌기의 좌우만 보는 점 둘레 회전으로 */else if(r.t<r.sec+.45){at=r.at;from=r.from;want=r.t<r.sec?1:0;
          if(!from){const dx=WL.position.x-at[0],dz=WL.position.z-at[2],L=Math.hypot(dx,dz)||1;from=[at[0]+dx/L*r.dist,at[1]+r.dist*.55,at[2]+dz/L*r.dist];}}
        else V.req=null;if(at){C.fAt=at;C.fFrom=from;}}
      C.fw=(C.fw||0)+(want-(C.fw||0))*Math.min(1,dt/.45*2.2);if(C.fw<.002)C.fw=0;

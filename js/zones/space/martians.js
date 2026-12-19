@@ -107,7 +107,7 @@ export function makeMartian({skin,height,headR,torso,legs,armLen,lids=false,mout
 export const makePipi=()=>makeMartian({name:'pipi',skin:'#E8946A',height:.966,headR:.25,torso:.075,legs:.2,armLen:.27,mouth:'o',wrap:!NOWRAP}); /* 2026-11-25: 삐삐부터 얼굴을 겉면에 붙임(?nowrap = 예전 모습 — 비교용) */
 export const makeDungdung=()=>makeMartian({name:'dungdung',skin:'#C2633F',height:1.79,headR:.34,torso:.1,legs:.22,armLen:.66,lids:true,mouth:'smile',wrap:!NOWRAP});
 /* ── 먼지 회오리 ── */
-export function makeWhirl(root,{radius=1.9,height=6,seed=0,big=false}={}){
+export function makeWhirl(root,{radius=1.9,height=6,seed=0,big=false,rainbow=false}={}){ /* rainbow(2026-12-19 목성 오로라 바람길): 모양·움직임은 그대로, 색만 무지개빛 파스텔 */
   const RS=20,HS=14,pos=[],uv=[],idx=[];
   for(const layer of [0,1]){const o=pos.length/3,rk=layer?.62:1;
     for(let j=0;j<=HS;j++){const v=j/HS;for(let i=0;i<=RS;i++){const u=i/RS,a=u*PI*2+v*2.2*(layer?-1:1),r=(.18+radius*Math.pow(v,1.35))*rk;pos.push(Math.cos(a)*r,v,Math.sin(a)*r);uv.push(u,v);}}
@@ -123,7 +123,7 @@ export function makeWhirl(root,{radius=1.9,height=6,seed=0,big=false}={}){
       'void main(){float v=vU.y;float sw=vU.x*5.+v*2.6-uT*.55+uSeed;vec2 q=vec2(sw*1.6,v*7.-uT*1.3);float s='+(LOWFX?'n(q)*.62+n(q*2.7+5.)*.38;':'n(q)*.55+n(q*2.7+5.)*.3+n(q*6.+11.)*.15;')+ /* 휴대폰: 잡음 두 겹(2026-11-14 버벅거림 — 회오리 속에서 화면 전체를 여러 겹 덮는 셰이더) */
       'float band=smoothstep(.3,.5,s)*(.7+.3*smoothstep(.2,.8,fract(sw*.5+s*.6)));float edge=smoothstep(0.,.1,v)*(1.-smoothstep(.7,1.,v));float al=band*edge*uA;float fr=1.-abs(dot(normalize(vN+vec3(1e-5)),normalize(vV)));al*=mix(1.,mix(.38,1.,smoothstep(.25,.85,fr)),uRim);'+
       'if(uHole.z>0.){float dh=length(vec2((vS.x-uHole.x)*uHole.w,vS.y-uHole.y));al*=mix(.08,1.,smoothstep(uHole.z*.6,uHole.z*1.35,dh));}'+
-      'vec3 c=mix(vec3(.66,.40,.29),vec3(.87,.63,.46),smoothstep(.35,.8,s));c=mix(c,vec3(.95,.80,.64),smoothstep(.72,.95,s)*.55);'+(LOWFX?'':'c*=.9+.2*n(vec2(vU.x*40.,v*60.-uT*3.));')+'c=pow(c,vec3(2.2));gl_FragColor=vec4(c,al);\n#include <colorspace_fragment>\n}'});
+      (rainbow?'vec3 hc=clamp(abs(mod(fract(sw*.11+v*.42+uSeed*.1)*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);vec3 c=mix(vec3(1.),hc,.62)*mix(.8,1.,smoothstep(.35,.8,s));c=mix(c,vec3(1.,.98,.94),smoothstep(.72,.95,s)*.45);':'vec3 c=mix(vec3(.66,.40,.29),vec3(.87,.63,.46),smoothstep(.35,.8,s));c=mix(c,vec3(.95,.80,.64),smoothstep(.72,.95,s)*.55);')+(LOWFX?'':'c*=.9+.2*n(vec2(vU.x*40.,v*60.-uT*3.));')+'c=pow(c,vec3(2.2));gl_FragColor=vec4(c,al);\n#include <colorspace_fragment>\n}'});
   mat.userData.noStorybook=true;
   const me=new THREE.Mesh(geo,mat);me.frustumCulled=false;me.userData.noMerge=true;me.renderOrder=3;root.add(me);
   /* 날리는 알갱이: 깔때기 겉을 따라 나선으로 올라가며 도는 모래 알갱이(점 묶음 — 자리는 셰이더가 시간으로 계산, 그리기 1) */
@@ -133,7 +133,7 @@ export function makeWhirl(root,{radius=1.9,height=6,seed=0,big=false}={}){
     vertexShader:'#include <common>\nattribute vec3 seed;uniform float uT;uniform float uH;uniform float uR;uniform float uS;uniform vec4 uHole;varying float vA;varying float vK;void main(){float v=fract(seed.x+uT*(.16+.14*seed.y));float a=seed.z*6.2832+uT*(3.2-1.6*v)+v*5.;'+
       'float r=(.25+uR*pow(v,1.35))*(.85+.4*seed.y);vec4 w=modelMatrix*vec4(0.,0.,0.,1.);w.xyz+=vec3(cos(a)*r,v*uH,sin(a)*r);vA=smoothstep(0.,.08,v)*(1.-smoothstep(.75,1.,v));vK=seed.y;'+
       'vec4 mv=wlBend.x>0.?viewMatrix*wlBent(w):viewMatrix*w;gl_Position=projectionMatrix*mv;gl_PointSize=uS*(.6+.9*seed.z)*projectionMatrix[1][1]/max(.1,-mv.z);if(uHole.z>0.){vec2 s=gl_Position.xy/gl_Position.w;vA*=mix(.1,1.,smoothstep(uHole.z*.6,uHole.z*1.35,length(vec2((s.x-uHole.x)*uHole.w,s.y-uHole.y))));}}',
-    fragmentShader:'uniform float uA;varying float vA;varying float vK;void main(){vec2 d=gl_PointCoord-.5;float k=1.-smoothstep(.2,.5,length(d));vec3 c=pow(mix(vec3(.72,.46,.33),vec3(.95,.78,.6),vK),vec3(2.2));gl_FragColor=vec4(c,k*vA*min(1.,uA*1.7));\n#include <colorspace_fragment>\n}'});
+    fragmentShader:'uniform float uA;varying float vA;varying float vK;void main(){vec2 d=gl_PointCoord-.5;float k=1.-smoothstep(.2,.5,length(d));'+(rainbow?'vec3 c=pow(mix(vec3(1.),clamp(abs(mod(vK*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.),.55),vec3(2.2));':'vec3 c=pow(mix(vec3(.72,.46,.33),vec3(.95,.78,.6),vK),vec3(2.2));')+'gl_FragColor=vec4(c,k*vA*min(1.,uA*1.7));\n#include <colorspace_fragment>\n}'});
   gm.userData.noStorybook=true;const grains=new THREE.Points(gg,gm);grains.frustumCulled=false;grains.userData.noMerge=true;grains.renderOrder=4;me.add(grains);
   /* 2026-11-10: 너무 진해서 안에 탄 원더룹이 안 보였다 → 평소에도 옅게(.55), 누가 타는 동안(clear(true))은 훨씬 옅게(.16) — 0.4초쯤에 걸쳐 */
   let H=height,A0=U.uA.value,aGoal=A0,aCur=A0,vk=1,vg=1,vis=true;
