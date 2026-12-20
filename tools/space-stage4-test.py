@@ -11,7 +11,7 @@
 import json, os, re, sys, time
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-A = sys.argv[1:]; PHONE = '--phone' in A; WIND = '--wind' in A; HES = 0 if '--fast' in A else 1.5
+A = sys.argv[1:]; PHONE = '--phone' in A; WIND = '--wind' in A; BANDS = '--bands' in A; HES = 0 if '--fast' in A else 1.5
 OUT = os.path.join(ROOT, A[A.index('--out') + 1] if '--out' in A else 'docs/compare/space-stage4'); os.makedirs(OUT, exist_ok=True)
 pre = ('phone-' if PHONE else 'pc-') + ('wind-' if WIND else ''); R = {'dev': pre[:-1]}
 WID = 'infinite-space'
@@ -22,8 +22,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:300]) if m.type == 'error' and 'Failed to load' not in m.text else None)
     if os.environ.get('WL_INIT'): c.add_init_script(open(os.path.join(ROOT, os.environ['WL_INIT'])).read())
     Q = '&quality=' + ('mobile' if PHONE else 'high')
-    U = 'http://localhost:8000/?world=infinite-space&zone=space-jupiter&notitle' + ('' if WIND else '&arrive') + Q
-    flags = ['item:%s:bluesunset-glass' % WID, 'item:%s:dalddeok' % WID] + (['jup:met', 'jup:b1', 'jup:b2', 'jup:b3', 'jup:cake', 'jup:sun', 'jup:photo', 'clear:space-jupiter', 'item:%s:sunlight' % WID] + ['secret:%s:%s' % (WID, k) for k in ['jupstorm', 'jupbands', 'jupsun']] if WIND else [])
+    U = 'http://localhost:8000/?world=infinite-space&zone=space-jupiter&notitle' + ('' if WIND or BANDS else '&arrive') + Q
+    flags = ['item:%s:bluesunset-glass' % WID, 'item:%s:dalddeok' % WID] + (['jup:met', 'jup:b1', 'jup:b2', 'jup:b3', 'jup:cake', 'jup:sun', 'jup:photo', 'clear:space-jupiter', 'item:%s:sunlight' % WID] + ['secret:%s:%s' % (WID, k) for k in ['jupstorm', 'jupbands', 'jupsun']] if WIND else []) + (['jup:met'] if BANDS else [])
     c.add_init_script("if(!sessionStorage.getItem('__s4Seed')){sessionStorage.setItem('__s4Seed','1');localStorage.clear();localStorage.setItem('wl-help-seen','1');const fl=%s,f={};fl.forEach(k=>f[k]=true);localStorage.setItem('wl-state',JSON.stringify({flags:f,order:fl,after:{},last:'space-jupiter'}));}" % json.dumps(flags))  # 저장은 페이지 스크립트보다 먼저(게임이 뜬 페이지에 쓰면 덮어씀)
     pg.goto(U, wait_until='domcontentloaded', timeout=90000)
     pg.wait_for_function('window.wlZone&&wlZone.cur&&wlZone.cur.spots&&wlZone.cur.state&&wlZone.cur.name==="붉은 폭풍"', timeout=120000)
@@ -71,18 +71,20 @@ with sync_playwright() as p:
     TOR = """window.__tor=[];window.__torI=setInterval(()=>{try{const s=wlZone.cur.state(),f=s.folk.find(q=>q[0]==='토링'),cam=wlGame.view.camera,V=cam.position.constructor,v=new V(f[1],f[2]+.8,f[3]).project(cam);
       window.__tor.push([+wlGame.clock.t.toFixed(1),f[1],f[3],f[5],Math.abs(v.x)<1&&Math.abs(v.y)<1&&v.z<1?1:0,s.hero[1]]);}catch(e){}},100);"""
     def cross(bi):
+        # 2026-12-20: 띠 안에서는 서서 실려 가고, 앞(W)으로 밀면 다음 디딤돌로 저절로 폴짝 — W를 누른 채 건넘. 0.25초마다 사진·상태(<out>/burst/)
         bz0, bz1, _ = S['bands'][bi]
         walk(0, bz0 - .5, 12, .3, stop=False); pg.wait_for_timeout(int(900 + HES * 1000))
-        t = time.time(); jumps = 0; pg.keyboard.down('KeyW')
+        os.makedirs(os.path.join(OUT, 'burst'), exist_ok=True); log = []
+        t = time.time(); pg.keyboard.down('KeyW'); n = 0
         while time.time() - t < 40:
             s = st()
             if s['b%d' % (bi + 1)] or s['scene']: break
-            vy = s['vy']; air = vy and vy[1]
-            if not air and not s['carry']:
-                hz = hero()[1]
-                if (bz0 - 1.4 < hz < bz0 + .2) or s['on'] >= 0: pg.keyboard.press('Space'); jumps += 1; pg.wait_for_timeout(260)
-            idle(60)
-        pg.keyboard.up('KeyW'); R.setdefault('jumps', []).append(jumps)
+            h = hero(); vy = s['vy']
+            log.append([n, s['t'], h[0], h[1], vy, s['on'], s['hop'], s['stand'], s['fall'], s['carry']])
+            pg.screenshot(path=os.path.join(OUT, 'burst', '%sb%d-%03d.jpg' % (pre, bi, n)), type='jpeg', quality=70); n += 1
+            idle(120)
+        pg.keyboard.up('KeyW'); R.setdefault('jumps', []).append(st()['hops']); R.setdefault('burst', {})[bi] = log
+
     if WIND:
         until("wlZone.cur.state().gathered", 30); pg.wait_for_timeout(1500)
         # 끝낸 뒤 토링에게 말 걸기(049 — 비밀 바람길 귀띔)
@@ -96,8 +98,9 @@ with sync_playwright() as p:
         until("wlZone.cur.state().T.windEnd!=null", 40); pg.wait_for_timeout(600); shot('w4-down'); R['T'] = st()['T']
     else:
         # ① 도착 → 할아버지·설명 영상 → 발견 카드 1
-        until("wlZone.cur.state().done", 40); pg.wait_for_timeout(800); shot('01-arrive')
-        until("wlZone.cur.state().T.tour!=null", 60); pg.wait_for_timeout(3000); shot('02-tour')
+        if not BANDS:
+            until("wlZone.cur.state().done", 40); pg.wait_for_timeout(800); shot('01-arrive')
+            until("wlZone.cur.state().T.tour!=null", 60); pg.wait_for_timeout(3000); shot('02-tour')
         until("wlZone.cur.state().met&&" + free, 120)
         pg.evaluate(TOR)
         for bi in range(3):
@@ -109,6 +112,7 @@ with sync_playwright() as p:
             if bi == 1:  # 거꾸리 한 줄 장면 사진(또생일 방향)
                 pass
         R['tor'] = None
+    if not WIND and not BANDS:
         # ⑤ 폭풍의 눈 — 골짜기를 걸어 들어감(토링을 따라)
         until(free, 30); pg.wait_for_timeout(600); shot('10-valley')
         walk(0, 78, 30, .6, stop=False); shot('11-valley-mid'); walk(0, 86.5, 30, .5)

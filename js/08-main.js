@@ -34,7 +34,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   if(!ph&&GAME.clickNPC(ray))return; // 대화 중이면 다음 대사, NPC를 누르면 말 걸기
   if(!ph&&GAME.interact.click(ray))return; // 손으로 할 물건을 누르면 걸어가서 손 동작(game/interact)
   if(!ph&&zone.cur.click&&zone.cur.click(ray))return; // 구역의 클릭할 것 (베이스캠프: 버섯 램프)
-  {const U=WL.userData,c=GAME.core.blocking;if(U.sceneLock||U.riding||GAME.dialog.talking()||c('itemget')||c('caught')||c('bigget')||c('finale')||c('meteor')||c('fade')||c('front'))return;} /* 2026-11-17: 대화·이야기 장면·탈것·획득 연출 동안은 화면을 눌러도 걷지도 깡충 뛰지도 않음(조이스틱·키는 driveInput이 막고 있었지만 '눌러서 걷기'가 빠져 노을 장면에서 원더룹이 자리를 떠났다) */
+  {const U=WL.userData,c=GAME.core.blocking;if(U.sceneLock||U.stand||U.riding||GAME.dialog.talking()||c('itemget')||c('caught')||c('bigget')||c('finale')||c('meteor')||c('fade')||c('front'))return;} /* 2026-11-17: 대화·이야기 장면·탈것·획득 연출 동안은 화면을 눌러도 걷지도 깡충 뛰지도 않음(조이스틱·키는 driveInput이 막고 있었지만 '눌러서 걷기'가 빠져 노을 장면에서 원더룹이 자리를 떠났다) */
   if(ray.intersectObjects(wlHit,false).length){hopWL();return;}
   if(zone.cur.ground){const h=ray.intersectObjects(zone.cur.ground,false)[0];if(h)setWalkTarget(h.point.x,h.point.z);return;} // 높낮이 있는 땅
   const r0=ray.ray;if(r0.direction.y<-0.01){const tt=-r0.origin.y/r0.direction.y;setWalkTarget(r0.origin.x+r0.direction.x*tt,r0.origin.z+r0.direction.z*tt);}
@@ -44,7 +44,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 const _kf=new THREE.Vector3(),_ct=new THREE.Vector3(),_cw=new THREE.Vector3();
 let shotDrive=null; // 촬영 모드: 직접 조작 대신 wlShot.drive({x,z,run})로 미는 값(끼임 시험) — 평소 null
 function driveInput(){const I=GAME.controls.input,U=WL.userData;if(SHOT){U.drive=shotDrive;return;}
-  const sh=GAME.ui.cardShown(),lock=sh==='result'||sh==='cut'||GAME.core.blocking('fade')||GAME.core.blocking('front')||GAME.core.blocking('ward')||GAME.core.blocking('itemget')||GAME.core.blocking('caught')||GAME.core.blocking('bigget')||GAME.core.blocking('finale')||!!U.sceneLock; /* sceneLock: 구역 이야기 장면 동안 서 있기(대사 줄은 막지 않음 — core.block은 혼잣말 줄을 멈춰서, 2026-11-09 화성) */ // 아이템 획득 연출 동안도(game/itemget — 원본 ctrlLock). 첫 화면·옷 갈아입기 동안은 서 있는다
+  const sh=GAME.ui.cardShown(),lock=sh==='result'||sh==='cut'||GAME.core.blocking('fade')||GAME.core.blocking('front')||GAME.core.blocking('ward')||GAME.core.blocking('itemget')||GAME.core.blocking('caught')||GAME.core.blocking('bigget')||GAME.core.blocking('finale')||!!U.sceneLock||!!U.stand; /* stand: 구역이 원더룹을 제자리에 세워 둠(조작 단추는 그대로 보임 — 목성 디딤돌 위에서 실려 가기, 앞으로 밀면 구역이 폴짝) · sceneLock: 구역 이야기 장면 동안 서 있기(대사 줄은 막지 않음 — core.block은 혼잣말 줄을 멈춰서, 2026-11-09 화성) */ // 아이템 획득 연출 동안도(game/itemget — 원본 ctrlLock). 첫 화면·옷 갈아입기 동안은 서 있는다
   camera.getWorldDirection(_kf);_kf.y=0;if(lock||_kf.lengthSq()<1e-6){U.drive=null;I.jumpReq=I.dashReq=false;return;}
   const a=I.axes();_kf.normalize();U.drive={x:_kf.x*a.f-_kf.z*a.s,z:_kf.z*a.f+_kf.x*a.s,k:a.k};
   if(I.jumpReq){U.jumpReq=true;I.jumpReq=false;}
