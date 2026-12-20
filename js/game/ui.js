@@ -313,10 +313,12 @@ function hint(o){if(o.isObject3D){o.layers.enable(HINT_LAYER);o.userData.wlHint=
    연출이 표시를 숨긴 뒤에 연 사진 모드가 '숨김'을 기억 → 연출이 끝나며 되살린 것을 사진 모드를 닫을 때 다시 숨겼다. 이제 who('base' = 연출·첫 화면·영상 캡처, 'photo' = 사진 모드)별로 숨김을 쥐고,
    하나라도 쥐고 있으면 숨김 — 사진 모드는 닫을 때 자기 것만 푼다. hintsVisible()은 'base'만 본다(연출이 기억했다 되돌리는 값 — 사진 모드가 열려 있어도 흔들리지 않게) */
 const hintOff=new Set();
+/* 그리기 직전(08 renderFrame): 안내 표시를 숨긴 동안 구역 코드가 다시 켠 three 표시(체험 동그라미·발판 표시 등)도 그 프레임에서 숨김 — 영상 캡처·사진 모드(2026-12-20) */
+function enforceHints(){if(!hintOff.size)return;hintObjs.forEach(o=>{if(o.visible)o.visible=false;});}
 function setHints(on,who='base'){const was=hintOff.size===0;if(on)hintOff.delete(who);else hintOff.add(who);const now=hintOff.size===0;hintsOn=!hintOff.has('base');if(was===now)return;
   document.body.classList.toggle('wl-nohints',!now);hintObjs.forEach(o=>{if(!now){o.userData.wlWasVisible=o.visible;o.visible=false;}else if(o.userData.wlWasVisible!=null)o.visible=o.userData.wlWasVisible;});}
 const hintsVisible=()=>hintsOn;
-export {uiHooks,todo,count,badgeShown,closeBadge,stageBadge,profileCard,closeProfile,profileShown,itemCard,toast,closeItemCard,transition,HINT_LAYER,act as actButton,cardCloser,closeCut,cut,tickCut,closers as cardClosers,cardDone,enqueue as cardSlot,cardShown,cardsQueued,chooseResult,clearCards,closeNotice,closeSecret,secret,secretShown,dialogShown,hideDialog,hint,hintObjs,hintsVisible,notice,noticeShown,result,resultShown,setHints,setPrompt,setQuest,showDialog};
+export {enforceHints,uiHooks,todo,count,badgeShown,closeBadge,stageBadge,profileCard,closeProfile,profileShown,itemCard,toast,closeItemCard,transition,HINT_LAYER,act as actButton,cardCloser,closeCut,cut,tickCut,closers as cardClosers,cardDone,enqueue as cardSlot,cardShown,cardsQueued,chooseResult,clearCards,closeNotice,closeSecret,secret,secretShown,dialogShown,hideDialog,hint,hintObjs,hintsVisible,notice,noticeShown,result,resultShown,setHints,setPrompt,setQuest,showDialog};
 // 소리 안내 (개미굴과 같은 문구): 화면에 돌아왔는데 소리가 깨어나지 않으면, M으로 끄고 켤 때
 soundHooks.onWakeFail=()=>toast('소리가 멈췄다면 화면을 한 번 눌러 주세요');
 soundHooks.onMute=m=>toast(m?(coarse?'소리 꺼짐 (메뉴에서 다시 켜기)':'소리 꺼짐 (M으로 다시 켜기)'):'소리 켜짐'); /* 터치 기기는 키보드 글자 없이 */

@@ -15,10 +15,11 @@
    대본 모양 (견본: tools/capture/sample-indoor.js, 세계 대본은 wonderloop-studio/<세계>/capture/ — 촬영 서버가 /studio/ 로 보여 준다)
      export default {world:'santa', script:'opening', zone:'basecamp', setup:{outfit:1}, flags:{compass:true}, burnTitles:true, titleRibbon:'원더룹', titleDeco:(g,ch)=>{…},
        segments:[{name:'도착', noWL:false, async run(c){ c.place(0,2,0); c.camera('follow'); await c.walk(1,0); await c.settle(); }}]}
+   prepare(c)(선택): 첫 프레임을 찍기 전에 한 번 — 자리·카메라를 미리 맞춰 둔다(여기서 S.step(n)으로 돌린 시간은 영상·시점 기록에 안 들어감).
    c(구간 안에서 쓰는 것): wait(초) until(조건,최대초) place(x,z,방향) walk(x,z) go(구역,자리) talk(NPC 이름) say(누가,대사,초,소리id)
      narrate(대사 또는 {text,id}) title(로고 글자,{sec,ribbon,sub,burn,art}) — art:true(또는 대본 titleArt:true)면 세계 그림 타이틀(front.img) ending(로고 글자,{sec,ribbon,sub,sub2,burn}) camera('follow'|'room'|{az,pol,dist}) set({action,expr,outfit,light,hood})
      settle(초=3: 나레이션·대화·카드·이벤트가 다 끝난 뒤 여운) flag(이름,값) auto{dialog, linePad, card, result, resultHold} G S WL
-   저절로 하는 것: 대사는 목소리 길이 + 0.6초 뒤 넘김, 안내 카드·비밀 카드·도감 카드는 읽을 시간(최소 3.5초) 뒤 닫음, 결과창은 4초 뒤 첫 단추, 엔딩 화면은 6초 뒤 첫 단추. */
+   저절로 하는 것: 대사는 목소리 길이 + 0.6초 뒤 넘김, 안내 카드·비밀 카드·도감 카드는 읽을 시간(최소 3.5초) 뒤 닫음, 결과창은 4초 뒤 첫 단추, 친구 카드는 4.5초 뒤 닫음, 엔딩 화면은 6초 뒤 첫 단추. */
 import * as THREE from 'three';
 import {drawTitle,fontsReady,loadArt} from './game/title.js';
 const clamp01=x=>Math.max(0,Math.min(1,x));
@@ -194,8 +195,8 @@ async function take(aspect,opt={}){
   if(sc.setup)S.setup(sc.setup);
   S.size(W,H);frame.width=W;frame.height=H;thumbC.width=aspect==='9x16'?18:32;thumbC.height=aspect==='9x16'?32:18;
   const enc=await encoder(W,H,BITRATE[aspect],base+'.mp4');await makeGrain(W,H);
-  const t0=G.clock.t,n0=G.cues.length,vt=()=>+(G.clock.t-t0).toFixed(4);
-  const auto={dialog:true,linePad:.6,card:null,result:0,resultHold:4};let cardT=null,resT=null;
+  let t0=G.clock.t,n0=G.cues.length;const vt=()=>+(G.clock.t-t0).toFixed(4);
+  const auto={dialog:true,linePad:.6,card:null,result:0,resultHold:4};let cardT=null,resT=null,profT=null;
   const ctx={aspect,samples:[],thumbs:[],cues:[],duration:0};const segs=[];let curSeg=null,curDef=null;overlays.length=0;await fontsReady();
   const c={G,S,WL,auto,get zone(){return window.wlZone.cur;},
     wait:s=>G.core.wait(s),until:(fn,max=60)=>G.core.until(fn,max),
@@ -228,6 +229,7 @@ async function take(aspect,opt={}){
       const hold=auto.card??read(kind==='notice'?'#wlNotice .t,#wlNotice .s':'#wlStrip .t,#wlStrip .f');if(t-cardT>=hold)kind==='notice'?U.closeNotice():U.closeSecret();}
     else if(kind==='dex'||kind==='book'||kind==='ending'){if(cardT==null)cardT=t;const hold=auto.card??(kind==='ending'?6:read('#wlDex h2,#wlDex .fact'));if(t-cardT>=hold&&U.cardClosers[kind])U.cardClosers[kind]();}
     else cardT=null;
+    if(U.profileShown&&U.profileShown()){if(profT==null)profT=t;if(t-profT>=(auto.card??4.5))U.closeProfile();}else profT=null; // 친구 카드(2026-12-20): 4.5초 뒤 닫음(예전엔 12초 저절로)
     if(U.resultShown()){if(resT==null)resT=t;if(auto.result!=null&&t-resT>=auto.resultHold)U.chooseResult(auto.result);}else resT=null;}
   let fi=0,pngQ=[];
   async function grab(){if(renderer.domElement.width!==W||renderer.domElement.height!==H)S.size(W,H);
@@ -237,6 +239,7 @@ async function take(aspect,opt={}){
     if(png){const b=await new Promise(r=>frame.toBlob(r,'image/png'));pngQ.push(save(`${base}-png/${String(fi).padStart(5,'0')}.png`,b));if(pngQ.length>8)await pngQ.shift();}
     await enc.add(frame,fi);fi++;}
   // 시작 화면 → 구간들을 차례로
+  if(sc.prepare){await sc.prepare(c);t0=G.clock.t;n0=G.cues.length;} // 녹화 전 준비(2026-12-20): 원더룹·카메라를 첫 장면 자리에 — 첫 프레임부터 그 그림(S.step으로 미리 돌려도 영상에 안 들어감)
   S.render();await grab(); // 08 renderFrame — 흐려 보기 덧그리기까지
   let done=false,err=null;const MAX=(sc.max||600)*FPS;
   (async()=>{for(const sg of sc.segments){curDef=sg;curSeg={name:sg.name,t0:vt(),noWL:!!sg.noWL};segs.push(curSeg);msg(`${sg.name} 녹화 중…`);await sg.run(c);curSeg.t1=vt();}})()
@@ -249,7 +252,9 @@ async function take(aspect,opt={}){
   if(err)throw err;if(stop)throw new Error('멈췄어요');if(fi>=MAX)throw new Error(`대본이 ${sc.max||600}초 안에 끝나지 않았어요 ('${curSeg&&curSeg.name}' 구간)`);
   msg('영상 마무리 중…');
   ctx.duration=+(fi/FPS).toFixed(4);
-  ctx.cues=G.cues.slice(n0).map(q=>{const o={...q,t:+(q.t-t0).toFixed(4)};if(o.file)o.file=String(o.file).split('?')[0];return o;});
+  /* 녹화 전에 이미 울리던 배경음(구역에 들어올 때 튼 곡)도 0초부터 — from = 그때 곡이 흐른 초(2026-12-20) */
+  const carry=G.cues.slice(0,n0).filter(q=>q.kind==='music'&&q.t+(q.dur||0)>t0).map(q=>({...q,t:t0,dur:+(q.t+q.dur-t0).toFixed(3),from:+(t0-q.t).toFixed(3)}));
+  ctx.cues=carry.concat(G.cues.slice(n0)).map(q=>{const o={...q,t:+(q.t-t0).toFixed(4)};if(o.file)o.file=String(o.file).split('?')[0];return o;});
   const check=segs.map(s=>({구간:s.name,시작:s.t0,끝:s.t1,항목:checkSegment(s,segs,ctx)}));
   const name=`${sc.script}-${aspect}`;
   const cueDoc={world:sc.world,script:sc.script,aspect,width:W,height:H,fps:FPS,duration:ctx.duration,video:name+'.mp4',codec:enc.codec,zone:window.wlZone.cur.id,version:window.WL_V,

@@ -39,6 +39,9 @@ const VS=(()=>{try{const o=JSON.parse(localStorage.getItem('wl-voice')||'{}');re
 function voiceSet(o){if(o.on!=null)VS.on=!!o.on;if(o.vol!=null)VS.vol=Math.min(1.5,Math.max(.2,+o.vol||1));try{localStorage.setItem('wl-voice',JSON.stringify(VS));}catch(e){}
   if(ctx&&voiceOut)voiceOut.gain.setTargetAtTime(VS.on?VS.vol*MIX.voice*VHEAD:0,ctx.currentTime,.05);if(!VS.on&&CURV)CURV.stop();return VS;}
 const SHOT=/[?&]shot(?=&|=|$)/.test(location.search);
+/* 영상 캡처 모드(?shot&capture=…, 2026-12-20): 소리는 틀지 않지만 목소리 책은 읽는다 — 시점 기록(cues.json)에 대사·나레이션 파일과 실제 길이가 들어가고,
+   목소리가 '나오는 중'인 시간도 파일 길이만큼(VIRT — 다음 대사·장면이 실제 플레이와 같은 때에 이어짐). 기준 촬영(?shot만)은 예전 그대로 */
+const CAP=SHOT&&/[?&]capture=/.test(location.search),VIRT=CAP;
 function audio(){if(ctx)return ctx;try{ctx=new (window.AudioContext||window.webkitAudioContext)();
     out=ctx.createGain();out.gain.value=S.muted?0:.85;out.connect(ctx.destination);           // 전체 (개미굴 master)
     sfxBus=ctx.createGain();sfxBus.gain.value=.9;sfxBus.connect(out);                       // 효과음
@@ -106,7 +109,7 @@ function tts(text,who){if(!S.tts||!('speechSynthesis' in window)||!text)return;t
 const VB={dir:null,map:new Map(),lines:[],ready:null,log:[],max:0};
 const VTEMP=/[?&]voiceTemp(?=&|=|$)/.test(location.search);
 const vnorm=t=>String(t||'').replace(/\s+/g,' ').trim(),vbase=w=>String(w||'').replace(/\s*\(.*\)$/,'').trim();
-function voiceBook(dir){if(SHOT)return null;dir=dir||null;if(VB.dir===dir)return VB.ready;VB.dir=dir;VB.map.clear();VB.lines=[];if(!dir)return VB.ready=null;
+function voiceBook(dir){if(SHOT&&!CAP)return null;dir=dir||null;if(VB.dir===dir)return VB.ready;VB.dir=dir;VB.map.clear();VB.lines=[];if(!dir)return VB.ready=null;
   const root=(VTEMP?'assets/voice-temp/':'assets/voice/')+dir+'/';
   return VB.ready=fetch((window.wlVer?window.wlVer(root+'index.json'):root+'index.json')+(VTEMP?(root.includes('?')?'&':'?')+'t='+Date.now():'')).then(r=>r.ok?r.json():null).then(j=>{if(!j||VB.dir!==dir)return;
     for(const L of j.lines){L.url=root+L.file;VB.lines.push(L);if(L.fx)continue;const t=vnorm(L.text);VB.map.set(vbase(L.who)+'|'+t,L);if(!VB.map.has('*|'+t))VB.map.set('*|'+t,L);}}).catch(()=>{});}
@@ -125,10 +128,11 @@ const voiceLog=()=>({mute:VB.lines.filter(l=>l.mute&&!l.fx).map(l=>l.text),log:V
    → {dur, end, live(), stop()}. 한 번에 하나: 새 대사·나레이션이 시작되면 앞 목소리는 멈춘다(CURV). 파일을 아직 못 읽었으면 읽는 대로(1.2초 안) 틀고 길이를 고친다 */
 const SPEAK=new Set(); // 지금 말하는 목소리 (배경음 줄이기)
 let CURV=null,CURM=null;const MQ=[];
-function tickVoiceQ(){if(!MQ.length||(CURV&&CURV.live())||(CURM&&CURM.live()))return;const q=MQ.shift();if(clock.t-q.t>6){vlog('skip',null,q.v.text);return;}voice(q.v);} // 지금 나오는 큰 목소리(대사·나레이션) · 작은 목소리(말풍선·안내 문구)
+function tickVoiceQ(){for(const h of [CURV,CURM])if(h&&h.virt&&h.doneT==null&&clock.t>=h.end)h.doneT=h.end; /* 영상 캡처의 소리 없는 목소리: 끝난 시각 */
+  if(!MQ.length||(CURV&&CURV.live())||(CURM&&CURM.live()))return;const q=MQ.shift();if(clock.t-q.t>6){vlog('skip',null,q.v.text);return;}voice(q.v);} // 지금 나오는 큰 목소리(대사·나레이션) · 작은 목소리(말풍선·안내 문구)
 /* 다시 찾은 탐방(2026-11-27): 이미 끝낸 장소를 둘러볼 때는 목소리를 틀지 않고 글자만 — 구역이 voiceGag(true), 구역을 떠나면 저절로 풀림(clearZoneGame) */
 let GAG=false;function voiceGag(b){GAG=!!b;}
-function voice(v){let id=v.id,e=null;if(!GAG&&!id&&!SHOT&&VB.dir){e=vbFind(v.who,v.text);if(e&&e.has&&!e.mute){id='vo:'+e.id;SRC[id]=e.url;}}if(GAG)id=null;
+function voice(v){let id=v.id,e=null;if(!GAG&&!id&&(!SHOT||CAP)&&VB.dir){e=vbFind(v.who,v.text);if(e&&e.has&&!e.mute){id='vo:'+e.id;SRC[id]=e.url;}}if(GAG)id=null;
   const busy=!!(CURV&&CURV.live())||!!(v.minor&&CURM&&CURM.live()),can=!!id&&(VS.on||!e&&!String(id).startsWith('vo:'))&&!(v.minor&&busy);
   /* 작은 목소리 줄 세우기(2026-11-15 — 말풍선 대사가 연달아 뜰 때: 아기 토끼 떡방아 구경): 다른 작은 목소리가 나오는 중이면 건너뛰지 않고 줄을 섰다가 끝나면 차례로(6초 넘게 기다린 줄은 버림). 큰 목소리(대사·나레이션) 중이면 예전처럼 건너뜀 */
   if(v.minor&&!v._q&&id&&VS.on&&!(CURV&&CURV.live())&&CURM&&CURM.live()){if(MQ.length<3){MQ.push({v:{...v,_q:1},t:clock.t});vlog('queue',e&&e.id,v.text);}else vlog('skip',e&&e.id,v.text);return null;}
@@ -137,9 +141,9 @@ function voice(v){let id=v.id,e=null;if(!GAG&&!id&&!SHOT&&VB.dir){e=vbFind(v.who
   if(can&&!v.minor){if(CURV&&CURV.live()){vlog('replaced',CURV.id,v.text);CURV.stop();} /* 시험용 기록: 새 목소리가 앞 목소리를 끊음 */if(CURM&&CURM.live())CURM.stop();} /* 큰 목소리가 시작되면 앞 목소리(큰 것·작은 것)는 멈춤 */
   let src=null,ended=!can,stopped=false,pend=false;
   const c=cue({kind:v.kind||'dialogue',id:(e&&e.id)||v.id||null,file:SRC[id]||null,text:v.text||'',who:v.who||'',dur:+dur.toFixed(3)});
-  const H={id,dur,end:t0+dur,cue:c,hold:!!v.hold,doneT:null,live:()=>!stopped&&(pend||(!!src&&!ended)),
+  const H={id,dur,end:t0+dur,cue:c,hold:!!v.hold,doneT:null,live:()=>!stopped&&(pend||(!!src&&!ended)||(!!H.virt&&clock.t<H.end)),
     stop(why){if(H.live()){if(H.hold)vlog(why==='user'?'userclose':'cut',e&&e.id,v.text);else if(src&&!v.minor)vlog('stop',e&&e.id,v.text,clock.t-t0);} /* 시험용 기록: 끝나기 전에 멈춘 목소리(dur = 그때까지 나온 초) */stopped=true;if(H.doneT==null)H.doneT=clock.t;SPEAK.delete(sp);if(src){try{src.stop();}catch(x){}VOICES.delete(src);}if(S.tts)try{speechSynthesis.cancel();}catch(x){}if(CURV===H)CURV=null;if(CURM===H)CURM=null;if(clock.t<c.t+H.dur-1e-3)c.cut=+(clock.t-c.t).toFixed(4);}}; // 다 끝난 뒤 멈추면 끊김 아님
-  const start=()=>{src=play(id,{bus:'voice'});if(!src){ended=true;vlog('asleep',e&&e.id,v.text);return;}VOICES.add(src);VB.max=Math.max(VB.max,VOICES.size);vlog('play',(e&&e.id)||id,v.text,LEN[id]);
+  const start=()=>{src=play(id,{bus:'voice'});if(!src&&VIRT){H.virt=true;return;} /* 영상 캡처: 소리 없이 파일 길이만큼 나오는 것으로 */if(!src){ended=true;vlog('asleep',e&&e.id,v.text);return;}VOICES.add(src);VB.max=Math.max(VB.max,VOICES.size);vlog('play',(e&&e.id)||id,v.text,LEN[id]);
     src.onended=(f=>()=>{VOICES.delete(src);ended=true;if(H.doneT==null)H.doneT=clock.t;sp.end=Math.min(sp.end,clock.t);if(f)f();})(src.onended);};
   if(can){if(BUF[id])start();else{pend=true;load(id).then(b=>{pend=false;if(stopped||!b||clock.t>t0+1.2){ended=true;vlog('late',e&&e.id,v.text);return;}H.dur=b.duration;H.end=clock.t+b.duration;sp.end=H.end;c.dur=+b.duration.toFixed(3);start();});}
     if(v.minor)CURM=H;else CURV=H;}
@@ -163,7 +167,8 @@ const duckState=()=>ctx?{st:DK.st,k:+duckNow(ctx.currentTime).toFixed(4),bus:+mu
 function tickBed(dt){
   if(want){if(!cues.includes(want.cue))want.cue=bedCue(want); // 영상 캡처가 녹화 시작 때 기록을 비우면 그 시점부터 다시
     want.cue.dur=+(clock.t-want.cue.t).toFixed(3);}
-  if(!awake())return;const c=ctx;tickVoiceQ();
+  if(VIRT)tickVoiceQ(); /* 영상 캡처: 소리가 잠들어 있어도 목소리 차례·끝난 시각은 진행 */
+  if(!awake())return;const c=ctx;if(!VIRT)tickVoiceQ();
   {let talk=false;SPEAK.forEach(sp=>{if(clock.t<sp.end)talk=true;else SPEAK.delete(sp);});if(!talk&&hooks.talkBusy&&hooks.talkBusy())talk=true;
    /* 대화하는 동안 배경음 줄이기(값은 맨 위 MIX): 목소리가 나오거나 대화창이 떠 있으면 duck배로, 끝나고 hold초 조용하면 back초에 걸쳐 부드럽게(처음 느리게·끝에서 살며시) 원래 크기 MIX.bus로 정확히.
       예전(2026-11-13까지)에는 목소리가 끝나자마자 시상수 0.25초로 올라와 대사 한 줄마다 줄었다 커졌다 했고 갑자기 커져 크게 들렸다 */

@@ -208,7 +208,8 @@ if(!SHOT){const setPaused=p=>{if(p===paused)return;paused=p;if(!p)schedule();};
 /* 한 화면 그리기: 보통 그리기 + 흐려 보기 덧그리기(game/occlude — 세계 구역에서 원더룹을 가리는 조각만). 화면 통계는 둘을 합친 값 */
 renderer.info.autoReset=false;
 /* 둥근 땅(game/bend): 그리기 직전 카메라 자리를 넣는다(그림자 그리기도 같은 값) */
-function renderFrame(){setBend(camera,WL.position);renderer.info.reset();if(!GAME.photo.render(renderer,scene,camera))renderer.render(scene,camera); // 사진 모드 배경 흐림·미니어처(game/photo)면 후처리로
+const CAPQ=SHOT&&new URLSearchParams(location.search).has('capture');
+function renderFrame(){GAME.ui.enforceHints();setBend(camera,WL.position);renderer.info.reset();if(!GAME.photo.render(renderer,scene,camera))renderer.render(scene,camera); // 사진 모드 배경 흐림·미니어처(game/photo)면 후처리로
   GAME.occlude.overlayPass(renderer,scene,camera);}
 function tick(){let ok=false;try{tickBody();ok=true;}catch(e){const k=String(e&&e.stack||e);if(!tickErrSeen.has(k)){tickErrSeen.add(k);console.error('원더룹: 프레임 오류 (계속 진행)',e);}
   try{renderFrame();}catch(e2){}}if(!ok)nextFrame();}
@@ -307,7 +308,7 @@ function tickBody(){
       (C.carryP||(C.carryP=new THREE.Vector3())).copy(WL.position);if(rd.snap){rd.snap=false;camera.position.copy(_cw);controls.target.copy(_ct);}}else C.carryP=null;}
     camera.position.lerp(_cw,snap?1:SHOT?Math.min(1,dt*7):1-Math.exp(-dt*7));camera.position.y=Math.max(camera.position.y,groundY(camera.position.x,camera.position.z)+.6); // 따라오는 길에도 땅 속으로 들어가지 않게
     controls.target.lerp(_ct,snap?1:SHOT?Math.min(1,dt*10):1-Math.exp(-dt*10));camera.lookAt(controls.target);ui.camGoal=0;}
-  else if(GAME.view.req&&GAME.view.req.fn&&(C.hv=GAME.view.req.fn())){C.ready=false;const k=Math.min(1,dt*1.5); // 방 카메라 구역에서도 view.hold(첫 화면 배경 루프 — 베이스캠프): 개미굴 타이틀처럼 그 자리로 부드럽게
+  else if(GAME.view.req&&GAME.view.req.fn&&(C.hv=GAME.view.req.fn())){C.ready=false;const k=Math.min(1,dt*(CAPQ?3:1.5)); /* 영상 캡처: 장면 카메라가 바뀔 때 두 배 빨리(느리면 옮겨 가는 길에 주민이 원더룹을 가렸다, 2026-12-20) */ // 방 카메라 구역에서도 view.hold(첫 화면 배경 루프 — 베이스캠프): 개미굴 타이틀처럼 그 자리로 부드럽게
     camera.position.lerp(_fv.set(...C.hv.from),k);controls.target.lerp(_fv.set(...C.hv.at),k);camera.lookAt(controls.target);}
   else{C.ready=false;C.hv=null;const tg=follow?new THREE.Vector3(WL.position.x,WL.position.y+.85,WL.position.z):ROOM_T;const k=Math.min(1,dt*3);const dv=tg.clone().sub(controls.target).multiplyScalar(k);controls.target.add(dv);camera.position.add(dv);
    if(ui.camGoal){const off=camera.position.clone().sub(controls.target);const L=off.length(),nl=L+(ui.camGoal-L)*Math.min(1,dt*3);off.setLength(nl);camera.position.copy(controls.target).add(off);if(Math.abs(nl-ui.camGoal)<.05)ui.camGoal=0;}}
