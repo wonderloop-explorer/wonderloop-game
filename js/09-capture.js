@@ -19,7 +19,7 @@
    c(구간 안에서 쓰는 것): wait(초) until(조건,최대초) place(x,z,방향) walk(x,z) go(구역,자리) talk(NPC 이름) say(누가,대사,초,소리id)
      narrate(대사 또는 {text,id}) title(로고 글자,{sec,ribbon,sub,burn,art}) — art:true(또는 대본 titleArt:true)면 세계 그림 타이틀(front.img) ending(로고 글자,{sec,ribbon,sub,sub2,burn}) camera('follow'|'room'|{az,pol,dist}) set({action,expr,outfit,light,hood})
      noWL(true|false: 원더룹을 일부러 안 담는 컷 — 확인표 '원더룹 보임'·'카메라 가림'에서 뺌) settle(초=3: 나레이션·대화·카드·이벤트가 다 끝난 뒤 여운) flag(이름,값) auto{dialog, linePad, card, result, resultHold} G S WL
-   저절로 하는 것: 대사는 목소리 길이 + 0.6초 뒤 넘김, 안내 카드·비밀 카드·도감 카드는 읽을 시간(최소 3.5초) 뒤 닫음, 결과창은 4초 뒤 첫 단추, 친구 카드는 4.5초 뒤 닫음, 엔딩 화면은 6초 뒤 첫 단추. */
+   저절로 하는 것: 대사는 목소리 길이 + 0.6초 뒤 넘김, 안내 카드·비밀 카드·도감 카드는 읽을 시간(최소 3.5초) 뒤 닫음(안내·비밀 카드는 나오는 목소리가 끝날 때까지 기다림), 결과창은 4초 뒤 첫 단추, 친구 카드는 4.5초 뒤 닫음, 엔딩 화면은 6초 뒤 첫 단추. */
 import * as THREE from 'three';
 import {drawTitle,fontsReady,loadArt} from './game/title.js';
 import {sphereInfo} from './game/bend.js';
@@ -253,7 +253,7 @@ async function take(aspect,opt={}){
     if(auto.dialog&&G.dialog.talking()){const e=G.dialog.lineEnd();if(e!=null&&t>=e+auto.linePad)G.dialog.act();}
     const read=sel=>Math.max(3.5,[...document.querySelectorAll(sel)].map(e=>e.textContent).join('').replace(/\s+/g,'').length*.07+1.5); // 읽을 시간
     const kind=U.cardShown();if(kind==='notice'||kind==='secret'){if(cardT==null)cardT=t;
-      const hold=auto.card??read(kind==='notice'?'#wlNotice .t,#wlNotice .s':'#wlStrip .t,#wlStrip .f');if(t-cardT>=hold)kind==='notice'?U.closeNotice():U.closeSecret();}
+      const hold=auto.card??read(kind==='notice'?'#wlNotice .t,#wlNotice .s':'#wlStrip .t,#wlStrip .f');if(t-cardT>=hold&&!(t-cardT<30&&G.sound.voiceBusy&&G.sound.voiceBusy()))kind==='notice'?U.closeNotice():U.closeSecret();} // 카드 나레이션이 끝날 때까지는 닫지 않음(2026-12-21 — 읽을 시간이 나레이션보다 짧으면 끊겼다, 30초 상한)
     else if(kind==='dex'||kind==='book'||kind==='ending'){if(cardT==null)cardT=t;const hold=auto.card??(kind==='ending'?6:read('#wlDex h2,#wlDex .fact'));if(t-cardT>=hold&&U.cardClosers[kind])U.cardClosers[kind]();}
     else cardT=null;
     if(U.profileShown&&U.profileShown()){if(profT==null)profT=t;if(t-profT>=(auto.card??4.5))U.closeProfile();}else profT=null; // 친구 카드(2026-12-20): 4.5초 뒤 닫음(예전엔 12초 저절로)
