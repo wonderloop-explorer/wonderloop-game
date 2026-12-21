@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script id="wl-buildcheck">window.WL_SINGLE="cd58307ef6";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
+<script id="wl-buildcheck">window.WL_SINGLE="cb45c6cff2";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
 <!-- 원더룹 — 시리즈 공통 틀 (개미굴 설정)
-     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 b63f4c6, 버전 97a822cb43, 2026-12-20)
+     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 7e76e2f, 버전 f374f2fa3e, 2026-12-21)
      서버 없이 이 파일을 더블클릭하면 열린다. 구조: 맨 끝 시작 스크립트가 아래 text/x-wl-module 칸(원본 경로별 모듈, 코드는 원본 그대로)을
      이어 붙여 실행하고, WL_FILES(data URI)로 그림·목록을 돌려준다. 자세한 것은 시작 스크립트 주석. -->
 <meta charset="utf-8">
@@ -348,8 +348,8 @@ body.wl-world .bar .hint:not(#stats),body:not(.wl-devhead) .bar .hint:not(#stats
 
 
 <script>/* 스테이지 설정 (tools/build-single.js) */
-window.WL_V="97a822cb43";
-window.WL_BUILD={"commit":"b63f4c6","date":"2026-12-20","stage":"basecamp"};
+window.WL_V="f374f2fa3e";
+window.WL_BUILD={"commit":"7e76e2f","date":"2026-12-21","stage":"basecamp"};
 window.WL_START_ZONE="basecamp";
 window.WL_REMOTE="https://wonderloop-explorer.github.io/wonderloop-game/"; /* 소리 파일을 받아 올 공개 주소 */
 </script>
@@ -2184,7 +2184,7 @@ if(SHOT&&new URLSearchParams(location.search).has('capture'))import('./09-captur
      대사·나레이션·효과음·카드·타이틀은 시점 기록(cues.json)에 남겨 편집 때 놓는다(tools/cues-to-ae.py).
    - 타이틀·엔딩 로고(js/game/title.js, 개미굴 .logo2 모양)는 영상에 직접 그려 넣을 수 있다. 켜고 끄기: 대본 burnTitles(기본 켜짐)
      → 구간 burnTitles → c.title/c.ending의 {burn}. 그려 넣어도 시점 기록에는 남는다(burned:true).
-   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
+   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 뒤통수만 보임(대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
    결과: captures/<세계>/<대본>-<화면비>.mp4 · .cues.json · .check.json (&png 를 붙이면 프레임 PNG도 <대본>-<화면비>-png/ 에)
 
    대본 모양 (견본: tools/capture/sample-indoor.js, 세계 대본은 wonderloop-studio/<세계>/capture/ — 촬영 서버가 /studio/ 로 보여 준다)
@@ -2231,7 +2231,9 @@ function occluders(){const z=window.wlZone.cur;if(occZone===z)return occList;occ
 /* 작은 행성(game/bend 구): 카메라는 그려지는 자리(휜 공간)에 있고 구역 물체는 평평한 자리 — 가림 판정은 카메라를 평평한 자리로 되돌려서(2026-12-20: 낮고 가까운 카메라에서 땅을 가림으로 잘못 셌다). 꼭대기 = 원더룹 자리 */
 function flatCam(){const s=sphereInfo(),c=S.camera.position;if(!s)return _a.copy(c);const R=s.R,cx=WL.position.x,cz=WL.position.z,dx=c.x-cx,dz=c.z-cz,pl=Math.hypot(dx,dz),Y=c.y+R,th=Math.atan2(pl,Y),y=Math.hypot(pl,Y)-R,r=th*(R+Math.max(0,y-4)),k=pl>1e-5?r/pl:1;return _a.set(cx+dx*k,y,cz+dz*k);}
 function blockedTo(p){flatCam();_b.copy(p).sub(_a);const d=_b.length();ray.set(_a,_b.normalize());ray.near=.05;ray.far=d-.12;
-  return ray.intersectObjects(occluders(),false).length>0;}
+  return ray.intersectObjects(occluders(),false).some(h=>!pieceHidden(h));}
+/* 작은 소품 조각(game/occlude pieces — 정점마다 wlPiece 번호, 재질의 wlPieceU 표가 불투명도)을 0.5 아래로 숨긴 조각은 가림으로 안 셈(2026-12-21 — 대본이 숨긴 빨랫줄 기둥을 가림으로 셌다) */
+function pieceHidden(h){const m=h.object.material,U=m&&m.userData&&m.userData.wlPieceU,a=h.object.geometry&&h.object.geometry.attributes.wlPiece;if(!U||!a||!h.face)return false;return U.value[Math.round(a.getX(h.face.a))]<.5;}
 function wlSample(){WL.updateMatrixWorld(true);box.makeEmpty();
   for(const k in bones){bones[k].getWorldPosition(_a);box.expandByPoint(_a);}box.expandByScalar(.22);box.max.y+=.18; // 머리 위·모자
   const cam=S.camera;cam.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,behind=false;
@@ -2245,7 +2247,9 @@ function wlSample(){WL.updateMatrixWorld(true);box.makeEmpty();
   const W=frame.width,H=frame.height,rx0=(x0+1)/2*W,rx1=(x1+1)/2*W,ry0=(1-y1)/2*H,ry1=(1-y0)/2*H,parea=Math.max(1,(rx1-rx0)*(ry1-ry0));
   let tcover=0;for(const r of titleRects){const ix=Math.max(0,Math.min(rx1,r.x1)-Math.max(rx0,r.x0)),iy=Math.max(0,Math.min(ry1,r.y1)-Math.max(ry0,r.y0));tcover=Math.max(tcover,ix*iy/parea);}
   const cd=cam.getWorldDirection(new THREE.Vector3()),cp=cam.position;
-  return {cam:[cp.x,cp.y,cp.z],dir:[cd.x,cd.y,cd.z],dist:cp.distanceTo(WL.position),inside,h:(y1-y0)/2,cy:1-((y0+y1)/2+1)/2,occ:blockedTo(head)&&blockedTo(chest),hint:hintOn,title:titleRects.length>0,tcover};}
+  /* 얼굴 방향(2026-12-21): 머리 뼈 앞(+z)과 머리 → 카메라 방향의 내적 — 음수면 뒤통수 쪽 */
+  let face=1;if(bones.head){const hf=bones.head.getWorldDirection(new THREE.Vector3()),tc=cp.clone().sub(head).normalize();face=hf.dot(tc);}
+  return {cam:[cp.x,cp.y,cp.z],dir:[cd.x,cd.y,cd.z],dist:cp.distanceTo(WL.position),face,inside,h:(y1-y0)/2,cy:1-((y0+y1)/2+1)/2,occ:blockedTo(head)&&blockedTo(chest),hint:hintOn,title:titleRects.length>0,tcover};}
 const thumbC=document.createElement('canvas'),tg=thumbC.getContext('2d',{willReadFrequently:true});
 function thumb(){tg.drawImage(frame,0,0,thumbC.width,thumbC.height);const d=tg.getImageData(0,0,thumbC.width,thumbC.height).data,g=new Uint8Array(d.length/4);
   for(let i=0;i<g.length;i++)g[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)|0;return g;}
@@ -2274,6 +2278,12 @@ function checkSegment(seg,all,ctx){const R=[];const inSeg=x=>x.t>=seg.t0-1e-6&&x
     if(smpW.length&&hAvg<.06){if(res===OK)res=WARN;notes.push(`작게 보임 (화면 높이의 ${Math.round(hAvg*100)}%)`);}
     if(ctx.aspect==='9x16'){const low=runs(smpW,s=>s.cy>.8||s.cy<.12);if(low&&low.b-low.a>=1){if(res===OK)res=WARN;notes.push(`쇼츠 글씨 자리(위 12%·아래 20%)에 ${f1(low.b-low.a)}초`);}}
     add('원더룹 보임',res,(notes.join(', ')||`화면 높이의 평균 ${Math.round(hAvg*100)}%`)+cutNote);}
+  // 2-2. 뒤통수만 보임(2026-12-21): 원더룹이 화면 높이의 15% 넘게 크게 나오면서 얼굴이 카메라 반대쪽(내적 −0.2 아래 — 약 100° 넘게 돌아섬)인 시간을 대사·나레이션이 나오는 동안만 더함. 걸어가는 뒷모습은 괜찮다.
+  //       '원더룹 없는 컷'(noWL)도 셈 — 어깨 너머 구도에서 크게 걸린 뒤통수를 빼지 않으려고. 구간 합 5초 넘으면 고칠 것
+  if(!seg.noWL){const vc=ctx.cues.filter(c=>VOICE(c.kind)),talking=t=>vc.some(c=>t>=c.t&&t<endOf(c));
+    const bk=smp.filter(s=>s.h>.15&&s.face<-.2&&s.inside>.3&&talking(s.t)),sec=bk.length*SMP/FPS;
+    const at=bk.length?` (${f1(bk[0].t)}~${f1(bk[bk.length-1].t)}초 사이)`:'';
+    add('뒤통수만 보임',sec>5?FIX:sec>=1?WARN:OK,sec>0?`대사·나레이션 중 뒤통수가 크게 나온 시간 합 ${f1(sec)}초${at}${sec>5?' — 5초 넘음: 얼굴이 보이는 쪽으로':''}`:'대사·나레이션 중 크게 나온 뒤통수 없음');}
   // 3. 같은 장면 반복: 구간 안에서 화면이 4초 넘게 그대로(카드·타이틀이 덮는 동안은 빼고) / 앞 구간과 비슷한 장면
   {const notes=[];let still=null,cur=null;const over=ctx.cues.filter(c=>c.kind==='card'||c.kind==='title'),covered=t=>over.some(c=>t>=c.t&&t<=c.t+c.dur);
     for(let i=1;i<th.length;i++){if(tdiff(th[i].g,th[i-1].g)<.004&&!covered(th[i].t)){if(!cur)cur={a:th[i-1].t,b:th[i].t};cur.b=th[i].t;if(!still||cur.b-cur.a>still.b-still.a)still={...cur};}else cur=null;}
