@@ -27,7 +27,7 @@ import {logoEl} from './title.js';
 import {icon,mk,setIcons,setTheme,tape} from './felt.js';
 import {backdropAt,render as renderTitle} from './titlescreen.js';
 import {popCss,popShown} from './popup.js';
-const Q=new URLSearchParams(location.search),SHOT=Q.has('shot'),NO=SHOT||Q.has('notitle');
+const Q=new URLSearchParams(location.search),SHOT=Q.has('shot'),CAPT=Q.has('capture'),NO=SHOT||Q.has('notitle');
 const coarse=matchMedia('(pointer:coarse)').matches;
 const LOOK_KEY='wl-look2',HELP_KEY='wl-help-seen';
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
@@ -163,7 +163,8 @@ const look={vest:0,scarf:0,name:'',deco:''};try{Object.assign(look,JSON.parse(st
 const T0=(()=>{const q=Q.get('time');if(q!==null&&q!=='')return Math.max(0,Math.min(2,+q|0));return Math.floor(Math.random()*3);})();
 function startTime(){const Z=zone();if((!SHOT||Q.has('weather'))&&Z&&Z.sky)weatherZone(Z);} // 하늘 시간 = 그 판의 날씨(game/weather — 열 때 한 번 무작위, 2026-11-04)
 /* 08 zoneLook이 세계 옷을 입힌 뒤 부른다: 플레이어가 고른 조끼·목수건 색, 화관(열린 것만). 옷·머리는 세계 기본(탐험복·지그재그 단발) */
-function applyLook(U){if(SHOT||!U)return;const X=worldX();if(X){applyWorldLook(U,X);return;}if(U.setVest)U.setVest(look.vest|0);if(U.setScarf)U.setScarf(look.scarf|0);
+function applyLook(U){if(SHOT&&CAPT&&U){const X=worldX();if(X){U.setOutfit&&U.setOutfit('ant');X.talModel&&U.setHood&&U.setHood(X.talModel);if(U.setTint&&X.talColors){const h=X.talColors[0];U.setTint('hood',[h[1],h[2]]);}U.setCombo&&U.setCombo(0);U.wlDeco=null;}return;} /* 영상 캡처(2026-12-21): 게임과 같은 세계 차림을 기본 색으로(저장값은 안 읽음 — 예전엔 촬영 모드라 건너뛰어 평상복으로 찍혔다) */
+  if(SHOT||!U)return;const X=worldX();if(X){applyWorldLook(U,X);return;}if(U.setVest)U.setVest(look.vest|0);if(U.setScarf)U.setScarf(look.scarf|0);
   const D=decoList();if(look.deco&&U.setHood){const d=D.find(x=>x.hood===look.deco);if(d&&(!d.flag||flags[d.flag]))U.setHood(d.hood);}}
 /* 세계 설정 explorer(js/worlds — 2026-11-04): 탐험가 소개 창(새로 시작)과 게임 중 '옷 갈아입기'가 같은 목록·같은 저장값 look.w[세계 id] = {hood, outfit, deco} */
 /* 이 세계의 구역 = 첫 화면 구역 + 모험 지도(map)의 스테이지 구역들(2026-11-10 — 화성 'space-mars'가 빠져 있어 STAGE 2에서는 옛 가방 화면이 떴다: 유리 조각·만난 친구가 안 보이고 '에서 받을 수 있어요'만) */
