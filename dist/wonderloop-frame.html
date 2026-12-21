@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script id="wl-buildcheck">window.WL_SINGLE="fb920fdfbc";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
+<script id="wl-buildcheck">window.WL_SINGLE="5d10fb9735";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
 <!-- 원더룹 — 시리즈 공통 틀 (개미굴 설정)
-     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 2508f6b, 버전 ff3b77a0ef, 2026-12-21)
+     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 a6c1eb6, 버전 5634c1c135, 2026-12-21)
      서버 없이 이 파일을 더블클릭하면 열린다. 구조: 맨 끝 시작 스크립트가 아래 text/x-wl-module 칸(원본 경로별 모듈, 코드는 원본 그대로)을
      이어 붙여 실행하고, WL_FILES(data URI)로 그림·목록을 돌려준다. 자세한 것은 시작 스크립트 주석. -->
 <meta charset="utf-8">
@@ -348,8 +348,8 @@ body.wl-world .bar .hint:not(#stats),body:not(.wl-devhead) .bar .hint:not(#stats
 
 
 <script>/* 스테이지 설정 (tools/build-single.js) */
-window.WL_V="ff3b77a0ef";
-window.WL_BUILD={"commit":"2508f6b","date":"2026-12-21","stage":"basecamp"};
+window.WL_V="5634c1c135";
+window.WL_BUILD={"commit":"a6c1eb6","date":"2026-12-21","stage":"basecamp"};
 window.WL_START_ZONE="basecamp";
 window.WL_REMOTE="https://wonderloop-explorer.github.io/wonderloop-game/"; /* 소리 파일을 받아 올 공개 주소 */
 </script>
@@ -2184,7 +2184,7 @@ if(SHOT&&new URLSearchParams(location.search).has('capture'))import('./09-captur
      대사·나레이션·효과음·카드·타이틀은 시점 기록(cues.json)에 남겨 편집 때 놓는다(tools/cues-to-ae.py).
    - 타이틀·엔딩 로고(js/game/title.js, 개미굴 .logo2 모양)는 영상에 직접 그려 넣을 수 있다. 켜고 끄기: 대본 burnTitles(기본 켜짐)
      → 구간 burnTitles → c.title/c.ending의 {burn}. 그려 넣어도 시점 기록에는 남는다(burned:true).
-   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 조용한 구간(말이 없는 6초 넘게 카메라·원더룹 자리가 거의 그대로), 뒤통수만 보임(대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
+   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 조용한 구간(말이 없는 6초 넘게 카메라·원더룹 자리가 거의 그대로), 뒤통수만 보임(말 없는 동안도 셈, 편 전체 15% 넘으면 고칠 것 — 대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
    결과: captures/<세계>/<대본>-<화면비>.mp4 · .cues.json · .check.json (&png 를 붙이면 프레임 PNG도 <대본>-<화면비>-png/ 에)
 
    대본 모양 (견본: tools/capture/sample-indoor.js, 세계 대본은 wonderloop-studio/<세계>/capture/ — 촬영 서버가 /studio/ 로 보여 준다)
@@ -2258,6 +2258,10 @@ const tdiff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);re
 /* ---------- 확인표 ---------- */
 const OK='통과',WARN='주의',FIX='고칠 것',NA='해당 없음';
 const VOICE=k=>k==='narration'||k==='dialogue';
+const isBack=x=>x.h>.15&&x.face<-.2&&x.inside>.3;
+function backAll(segs,ctx){const ok=x=>segs.some(g=>!g.noWL&&x.t>=g.t0-1e-6&&x.t<g.t1-1e-6),bk=ctx.samples.filter(x=>ok(x)&&isBack(x)),sec=bk.length*SMP/FPS,r=ctx.duration>0?sec/ctx.duration:0;
+  const top=segs.map(g=>[g.name,bk.filter(x=>x.t>=g.t0-1e-6&&x.t<g.t1-1e-6).length*SMP/FPS]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(a=>`${a[0]} ${f1(a[1])}초`).join(' · ');
+  return {구간:'전체',시작:0,끝:ctx.duration,항목:[{항목:'뒤통수 비율',결과:r>.15?FIX:r>.08?WARN:OK,내용:`뒤통수가 크게 나온 시간 ${f1(sec)}초 = 편 길이의 ${Math.round(r*100)}%${r>.15?' — 15% 넘음: 걸어가는 컷도 앞·옆에서':''}${top?` (많은 구간: ${top})`:''}`}]};} // 편 전체 뒤통수 비율(2026-12-21)
 const endOf=c=>c.t+(c.cut!=null?c.cut:(c.dur||0));
 function runs(samples,test,dt=SMP/FPS){let best=null,cur=null;for(const s of samples){if(test(s)){if(!cur)cur={a:s.t,b:s.t};cur.b=s.t+dt;if(!best||cur.b-cur.a>best.b-best.a)best={...cur};}else cur=null;}return best;}
 const f1=x=>(Math.round(x*10)/10).toFixed(1);
@@ -2278,12 +2282,13 @@ function checkSegment(seg,all,ctx){const R=[];const inSeg=x=>x.t>=seg.t0-1e-6&&x
     if(smpW.length&&hAvg<.06){if(res===OK)res=WARN;notes.push(`작게 보임 (화면 높이의 ${Math.round(hAvg*100)}%)`);}
     if(ctx.aspect==='9x16'){const low=runs(smpW,s=>s.cy>.8||s.cy<.12);if(low&&low.b-low.a>=1){if(res===OK)res=WARN;notes.push(`쇼츠 글씨 자리(위 12%·아래 20%)에 ${f1(low.b-low.a)}초`);}}
     add('원더룹 보임',res,(notes.join(', ')||`화면 높이의 평균 ${Math.round(hAvg*100)}%`)+cutNote);}
-  // 2-2. 뒤통수만 보임(2026-12-21): 원더룹이 화면 높이의 15% 넘게 크게 나오면서 얼굴이 카메라 반대쪽(내적 −0.2 아래 — 약 100° 넘게 돌아섬)인 시간을 대사·나레이션이 나오는 동안만 더함. 걸어가는 뒷모습은 괜찮다.
-  //       '원더룹 없는 컷'(noWL)도 셈 — 어깨 너머 구도에서 크게 걸린 뒤통수를 빼지 않으려고. 구간 합 5초 넘으면 고칠 것
+  // 2-2. 뒤통수만 보임(2026-12-21, 같은 날 바꿈 — 말 없는 동안도 셈): 원더룹이 화면 높이의 15% 넘게 크게 나오면서 얼굴이 카메라 반대쪽(내적 −0.2 아래 — 약 100° 넘게 돌아섬)인 시간.
+  //       대사·나레이션 중 구간 합 5초 넘으면 고칠 것, 그 밖은 주의로 시간만. 편 전체 판정(길이의 15% 넘으면 고칠 것)은 맨 끝 '전체' 줄(backAll) —
+  //       연두 탈은 뒤통수가 큰 녹색 공이라 말 없이 걸어가는 뒷모습도 화면을 막는다(걸어가는 컷은 앞·옆에서 따라가기)
   if(!seg.noWL){const vc=ctx.cues.filter(c=>VOICE(c.kind)),talking=t=>vc.some(c=>t>=c.t&&t<endOf(c));
-    const bk=smp.filter(s=>s.h>.15&&s.face<-.2&&s.inside>.3&&talking(s.t)),sec=bk.length*SMP/FPS;
+    const bk=smp.filter(isBack),bt=bk.filter(x=>talking(x.t)),sec=bk.length*SMP/FPS,tsec=bt.length*SMP/FPS;
     const at=bk.length?` (${f1(bk[0].t)}~${f1(bk[bk.length-1].t)}초 사이)`:'';
-    add('뒤통수만 보임',sec>5?FIX:sec>=1?WARN:OK,sec>0?`대사·나레이션 중 뒤통수가 크게 나온 시간 합 ${f1(sec)}초${at}${sec>5?' — 5초 넘음: 얼굴이 보이는 쪽으로':''}`:'대사·나레이션 중 크게 나온 뒤통수 없음');}
+    add('뒤통수만 보임',tsec>5?FIX:sec>=1?WARN:OK,sec>0?`뒤통수가 크게 나온 시간 합 ${f1(sec)}초(그중 대사·나레이션 중 ${f1(tsec)}초)${at}${tsec>5?' — 대사 중 5초 넘음: 얼굴이 보이는 쪽으로':''}`:'크게 나온 뒤통수 없음');}
   // 3. 같은 장면 반복: 구간 안에서 화면이 4초 넘게 그대로(카드·타이틀이 덮는 동안은 빼고) / 앞 구간과 비슷한 장면
   {const notes=[];let still=null,cur=null;const over=ctx.cues.filter(c=>c.kind==='card'||c.kind==='title'),covered=t=>over.some(c=>t>=c.t&&t<=c.t+c.dur);
     for(let i=1;i<th.length;i++){if(tdiff(th[i].g,th[i-1].g)<.004&&!covered(th[i].t)){if(!cur)cur={a:th[i-1].t,b:th[i].t};cur.b=th[i].t;if(!still||cur.b-cur.a>still.b-still.a)still={...cur};}else cur=null;}
@@ -2457,7 +2462,7 @@ async function take(aspect,opt={}){
   /* 녹화 전에 이미 울리던 배경음(구역에 들어올 때 튼 곡)도 0초부터 — from = 그때 곡이 흐른 초(2026-12-20) */
   const carry=G.cues.slice(0,n0).filter(q=>q.kind==='music'&&q.t+(q.dur||0)>t0).map(q=>({...q,t:t0,dur:+(q.t+q.dur-t0).toFixed(3),from:+(t0-q.t).toFixed(3)}));
   ctx.cues=carry.concat(G.cues.slice(n0)).map(q=>{const o={...q,t:+(q.t-t0).toFixed(4)};if(o.file)o.file=String(o.file).split('?')[0];return o;});
-  const check=segs.map(s=>({구간:s.name,시작:s.t0,끝:s.t1,항목:checkSegment(s,segs,ctx)}));
+  const check=segs.map(s=>({구간:s.name,시작:s.t0,끝:s.t1,항목:checkSegment(s,segs,ctx)}));check.push(backAll(segs,ctx)); // 맨 끝 '전체' 줄
   const name=`${sc.script}-${aspect}`;
   const cueDoc={world:sc.world,script:sc.script,aspect,width:W,height:H,fps:FPS,duration:ctx.duration,video:name+'.mp4',codec:enc.codec,zone:window.wlZone.cur.id,version:window.WL_V,
     segments:segs.map(s=>({name:s.name,t:s.t0,dur:+(s.t1-s.t0).toFixed(4)})),cues:ctx.cues};
