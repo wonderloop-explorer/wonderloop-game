@@ -12,6 +12,7 @@
    톱니 메뉴의 옷·머리·표정 단추는 시험용으로 그대로 둔다(촬영 도구가 누른다) — 플레이어용은 이것 하나.
    2026-11-03 개미굴 흐름으로: 첫 화면(로고·소개 두 줄·새로 시작|조작법·소리 안내) → 탐험가 소개 패널(옷 갈아입기 창이 이것 — 이름·소개·목표·색·화관·표정·모험 지도) → 이야기 소개(front.story) → 게임.
    왼쪽 위는 받은 물건 칩 대신 '가방' 단추 하나 → 탐험 가방 창(front.bag — 받은 물건·만난 친구·숨겨진 비밀). 시간대는 열 때마다 무작위(startTime). */
+import * as THREE from 'three';
 import {block,blocking} from './core.js';
 import {bed,preload,register,setMuted,sfx,songs,soundSettings,voice,voiceSet,voiceSettings} from './sound.js';
 import {startMission} from './mission.js';
@@ -163,7 +164,7 @@ const look={vest:0,scarf:0,name:'',deco:''};try{Object.assign(look,JSON.parse(st
 const T0=(()=>{const q=Q.get('time');if(q!==null&&q!=='')return Math.max(0,Math.min(2,+q|0));return Math.floor(Math.random()*3);})();
 function startTime(){const Z=zone();if((!SHOT||Q.has('weather'))&&Z&&Z.sky)weatherZone(Z);} // 하늘 시간 = 그 판의 날씨(game/weather — 열 때 한 번 무작위, 2026-11-04)
 /* 08 zoneLook이 세계 옷을 입힌 뒤 부른다: 플레이어가 고른 조끼·목수건 색, 화관(열린 것만). 옷·머리는 세계 기본(탐험복·지그재그 단발) */
-function applyLook(U){if(SHOT&&CAPT&&U){const X=worldX();if(X){U.setOutfit&&U.setOutfit('ant');X.talModel&&U.setHood&&U.setHood(X.talModel);if(U.setTint&&X.talColors){const h=X.talColors[0];U.setTint('hood',[h[1],h[2]]);}U.setCombo&&U.setCombo(0);U.wlDeco=null;}return;} /* 영상 캡처(2026-12-21): 게임과 같은 세계 차림을 기본 색으로(저장값은 안 읽음 — 예전엔 촬영 모드라 건너뛰어 평상복으로 찍혔다) */
+function applyLook(U){if(SHOT&&CAPT&&U){const X=worldX();if(X){U.setOutfit&&U.setOutfit('ant');X.talModel&&U.setHood&&U.setHood(X.talModel);if(U.setTint&&X.talColors){const h=X.talColors[0];U.setTint('hood',[h[1],h[2]]);}U.setCombo&&U.setCombo(0);U.wlDeco=null;const it=X.firstMission&&X.firstMission.item,Z=zone&&zone();if(it&&it.wear&&Z&&X.backdrop&&Z.id!==X.backdrop.zone)it.wear(ctx.WL,THREE);}return;} /* 첫 구역이 아니면 첫 미션 물건(숨방울 목걸이)을 건 채 — 게임은 시작 때 startMission이 다시 걸지만 촬영 모드는 그 단계를 지나지 않는다 */ /* 영상 캡처(2026-12-21): 게임과 같은 세계 차림을 기본 색으로(저장값은 안 읽음 — 예전엔 촬영 모드라 건너뛰어 평상복으로 찍혔다) */
   if(SHOT||!U)return;const X=worldX();if(X){applyWorldLook(U,X);return;}if(U.setVest)U.setVest(look.vest|0);if(U.setScarf)U.setScarf(look.scarf|0);
   const D=decoList();if(look.deco&&U.setHood){const d=D.find(x=>x.hood===look.deco);if(d&&(!d.flag||flags[d.flag]))U.setHood(d.hood);}}
 /* 세계 설정 explorer(js/worlds — 2026-11-04): 탐험가 소개 창(새로 시작)과 게임 중 '옷 갈아입기'가 같은 목록·같은 저장값 look.w[세계 id] = {hood, outfit, deco} */
