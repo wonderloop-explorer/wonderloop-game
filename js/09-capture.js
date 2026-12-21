@@ -9,7 +9,7 @@
      대사·나레이션·효과음·카드·타이틀은 시점 기록(cues.json)에 남겨 편집 때 놓는다(tools/cues-to-ae.py).
    - 타이틀·엔딩 로고(js/game/title.js, 개미굴 .logo2 모양)는 영상에 직접 그려 넣을 수 있다. 켜고 끄기: 대본 burnTitles(기본 켜짐)
      → 구간 burnTitles → c.title/c.ending의 {burn}. 그려 넣어도 시점 기록에는 남는다(burned:true).
-   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 뒤통수만 보임(대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
+   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 조용한 구간(말이 없는 6초 넘게 카메라·원더룹 자리가 거의 그대로), 뒤통수만 보임(대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
    결과: captures/<세계>/<대본>-<화면비>.mp4 · .cues.json · .check.json (&png 를 붙이면 프레임 PNG도 <대본>-<화면비>-png/ 에)
 
    대본 모양 (견본: tools/capture/sample-indoor.js, 세계 대본은 wonderloop-studio/<세계>/capture/ — 촬영 서버가 /studio/ 로 보여 준다)
@@ -74,7 +74,7 @@ function wlSample(){WL.updateMatrixWorld(true);box.makeEmpty();
   const cd=cam.getWorldDirection(new THREE.Vector3()),cp=cam.position;
   /* 얼굴 방향(2026-12-21): 머리 뼈 앞(+z)과 머리 → 카메라 방향의 내적 — 음수면 뒤통수 쪽 */
   let face=1;if(bones.head){const hf=bones.head.getWorldDirection(new THREE.Vector3()),tc=cp.clone().sub(head).normalize();face=hf.dot(tc);}
-  return {cam:[cp.x,cp.y,cp.z],dir:[cd.x,cd.y,cd.z],dist:cp.distanceTo(WL.position),face,inside,h:(y1-y0)/2,cy:1-((y0+y1)/2+1)/2,occ:blockedTo(head)&&blockedTo(chest),hint:hintOn,title:titleRects.length>0,tcover};}
+  return {wl:[WL.position.x,WL.position.y,WL.position.z],cam:[cp.x,cp.y,cp.z],dir:[cd.x,cd.y,cd.z],dist:cp.distanceTo(WL.position),face,inside,h:(y1-y0)/2,cy:1-((y0+y1)/2+1)/2,occ:blockedTo(head)&&blockedTo(chest),hint:hintOn,title:titleRects.length>0,tcover};}
 const thumbC=document.createElement('canvas'),tg=thumbC.getContext('2d',{willReadFrequently:true});
 function thumb(){tg.drawImage(frame,0,0,thumbC.width,thumbC.height);const d=tg.getImageData(0,0,thumbC.width,thumbC.height).data,g=new Uint8Array(d.length/4);
   for(let i=0;i<g.length;i++)g[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)|0;return g;}
@@ -121,6 +121,12 @@ function checkSegment(seg,all,ctx){const R=[];const inSeg=x=>x.t>=seg.t0-1e-6&&x
     for(let i=0;i<smp.length;i++){let j=i;while(j+1<smp.length&&near(smp[i],smp[j+1]))j++;const len=smp[j].t-smp[i].t+SMP/FPS;if(!best||len>best.b-best.a)best={a:smp[i].t,b:smp[i].t+len};if(j+1>=smp.length)break;}
     if(!best)add('카메라 정지',NA,'기록 없음');
     else add('카메라 정지',best.b-best.a>=8?FIX:OK,`가장 오래 그대로인 구도 ${f1(best.b-best.a)}초 (${f1(best.a)}~${f1(best.b)}초)${best.b-best.a>=8?' — 8초 넘음: 컷을 나누거나 카메라를 움직이기':''}`);}
+  // 3-3. 조용한 구간(2026-12-21): 대사·나레이션이 없는 동안 6초 넘게 카메라 자리(1m 안)·보는 방향(15° 안)·원더룹 자리(0.5m 안)가 모두 거의 그대로 — 카메라가 조금씩 돌기만 하면 눈으로는 정지 화면이다
+  {const vc=ctx.cues.filter(c=>VOICE(c.kind)),talking=t=>vc.some(c=>t>=c.t&&t<endOf(c));let best=null;
+    const still=(a,b)=>Math.hypot(a.cam[0]-b.cam[0],a.cam[1]-b.cam[1],a.cam[2]-b.cam[2])<1&&a.dir[0]*b.dir[0]+a.dir[1]*b.dir[1]+a.dir[2]*b.dir[2]>Math.cos(15*Math.PI/180)&&Math.hypot(a.wl[0]-b.wl[0],a.wl[1]-b.wl[1],a.wl[2]-b.wl[2])<.5;
+    for(let i=0;i<smp.length;i++){if(talking(smp[i].t))continue;let j=i;while(j+1<smp.length&&!talking(smp[j+1].t)&&still(smp[i],smp[j+1]))j++;const len=smp[j].t-smp[i].t+SMP/FPS;if(!best||len>best.b-best.a)best={a:smp[i].t,b:smp[i].t+len};}
+    if(!best)add('조용한 구간',OK,'말 없는 구간 없음');
+    else add('조용한 구간',best.b-best.a>6?FIX:OK,`말 없이 화면이 그대로인 가장 긴 시간 ${f1(best.b-best.a)}초 (${f1(best.a)}~${f1(best.b)}초)${best.b-best.a>6?' — 6초 넘음: 원더룹이 움직이거나 보여 줄 것을 보여 주기':''}`);}
   // 4. 소리 끊김: 끊긴 목소리, 목소리 겹침, 영상 끝에서 잘림, 소리 없는 긴 구간, 녹음 파일 없음
   {const notes=[];let res=OK;const voices=cues.filter(c=>VOICE(c.kind));
     for(const c of voices)if(c.cut!=null){res=FIX;notes.push(`끊긴 ${c.kind==='narration'?'나레이션':'대사'} "${String(c.text).slice(0,18)}" (${f1(c.t+c.cut)}초)`);}
