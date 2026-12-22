@@ -9,7 +9,7 @@
      대사·나레이션·효과음·카드·타이틀은 시점 기록(cues.json)에 남겨 편집 때 놓는다(tools/cues-to-ae.py).
    - 타이틀·엔딩 로고(js/game/title.js, 개미굴 .logo2 모양)는 영상에 직접 그려 넣을 수 있다. 켜고 끄기: 대본 burnTitles(기본 켜짐)
      → 구간 burnTitles → c.title/c.ending의 {burn}. 그려 넣어도 시점 기록에는 남는다(burned:true).
-   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 조용한 구간(말이 없는 6초 넘게 카메라·원더룹 자리가 거의 그대로), 뒤통수만 보임(말 없는 동안도 셈, 편 전체 15% 넘으면 고칠 것 — 대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
+   - 구간마다 자동 확인표(check.json): 게임 표시 숨김, 카메라 가림, 타이틀과 원더룹 겹침, 원더룹이 잘 보이는지, 같은 장면 반복, 깜빡임(한 프레임만 딴 그림이 끼었다 돌아옴 — 프레임마다 작은 화면을 견줌), 카메라 정지(8초 넘게 자리·방향·거리가 거의 그대로), 조용한 구간(말이 없는 6초 넘게 카메라·원더룹 자리가 거의 그대로), 뒤통수만 보임(말 없는 동안도 셈, 편 전체 15% 넘으면 고칠 것 — 대사·나레이션 중 화면 높이 15% 넘는 뒤통수 합 5초), 소리 끊김, 타이틀 3초 이상, 나레이션 뒤 3초 여운.
    결과: captures/<세계>/<대본>-<화면비>.mp4 · .cues.json · .check.json (&png 를 붙이면 프레임 PNG도 <대본>-<화면비>-png/ 에)
 
    대본 모양 (견본: tools/capture/sample-indoor.js, 세계 대본은 wonderloop-studio/<세계>/capture/ — 촬영 서버가 /studio/ 로 보여 준다)
@@ -121,6 +121,8 @@ function checkSegment(seg,all,ctx){const R=[];const inSeg=x=>x.t>=seg.t0-1e-6&&x
     for(const o of all){if(o===seg)break;const oth=ctx.thumbs.filter(x=>x.t>=o.t0&&x.t<o.t1);if(!oth.length||!th.length)continue;
       const same=th.filter(a=>oth.some(b=>tdiff(a.g,b.g)<.02)).length/th.length;if(same>=.6)notes.push(`앞 구간 '${o.name}'와 비슷한 장면 (${Math.round(same*100)}%)`);}
     add('같은 장면 반복',notes.length?WARN:OK,notes.join(', ')||'반복 없음');}
+  // 3-1. 깜빡임(2026-12-22): 이어지는 프레임 사이에 화면이 한 장만 크게 바뀌었다 돌아옴 — 2초 간격 사진으로는 안 잡힌다
+  {const fk=(ctx.flicks||[]).filter(inSeg);add('깜빡임',fk.length?FIX:OK,fk.length?`한 프레임만 다른 그림 ${fk.length}번 (${fk.slice(0,6).map(x=>f1(x.t)).join('·')}초${fk.length>6?' …':''}) — 같은 컷 안에서 상태가 번갈아 나옴`:'없음');}
   // 3-2. 카메라 정지(2026-12-20): 카메라 자리·보는 방향·원더룹까지 거리가 8초 넘게 거의 그대로(자리 0.6m·방향 4°·거리 0.4m 안) — 화면 속 인물이 움직여도 정지 화면처럼 보인다
   {let best=null;const near=(a,b)=>Math.hypot(a.cam[0]-b.cam[0],a.cam[1]-b.cam[1],a.cam[2]-b.cam[2])<.6&&a.dir[0]*b.dir[0]+a.dir[1]*b.dir[1]+a.dir[2]*b.dir[2]>Math.cos(4*Math.PI/180)&&Math.abs(a.dist-b.dist)<.4;
     for(let i=0;i<smp.length;i++){let j=i;while(j+1<smp.length&&near(smp[i],smp[j+1]))j++;const len=smp[j].t-smp[i].t+SMP/FPS;if(!best||len>best.b-best.a)best={a:smp[i].t,b:smp[i].t+len};if(j+1>=smp.length)break;}
@@ -229,7 +231,7 @@ async function take(aspect,opt={}){
   let t0=G.clock.t,n0=G.cues.length;const skips=[];let paused=false,grabbing=false; /* 녹화 멈춤(c.offscreen — 2026-12-22): 그동안 흐른 게임 시간 [시작, 길이]는 영상·시점 기록에서 뺌 */
   const mapT=t=>{let s=0;for(const [a,l] of skips){if(t>=a+l)s+=l;else if(t>a)s+=t-a;}return t-t0-s;},vt=()=>+mapT(G.clock.t).toFixed(4);
   const auto={dialog:true,linePad:.6,card:null,result:0,resultHold:4};let cardT=null,resT=null,profT=null;
-  const ctx={aspect,samples:[],thumbs:[],cues:[],duration:0};const segs=[];let curSeg=null,curDef=null;overlays.length=0;await fontsReady();
+  const ctx={aspect,samples:[],thumbs:[],cues:[],duration:0,flicks:[],fl:{}};const segs=[];let curSeg=null,curDef=null;overlays.length=0;await fontsReady();
   const c={G,S,WL,auto,get zone(){return window.wlZone.cur;},
     wait:s=>G.core.wait(s),until:(fn,max=60)=>G.core.until(fn,max),
     place:(x,z,ry)=>S.place(x,z,ry),
@@ -274,7 +276,8 @@ async function take(aspect,opt={}){
   async function grab0(){if(renderer.domElement.width!==W||renderer.domElement.height!==H)S.size(W,H);
     compose();const at=fi/FPS;
     if(fi%SMP===0)ctx.samples.push({t:at,...wlSample(),nowl:noWLcut});
-    if(fi%THUMB===0)ctx.thumbs.push({t:at,g:thumb()});
+    {const g=thumb();if(fi%THUMB===0)ctx.thumbs.push({t:at,g}); /* 깜빡임(2026-12-22): 한 프레임만 딴 그림이 끼었다 바로 돌아옴(A-B-A) — 컷이 바뀌는 것(A-B-B)은 아님 */
+      const F=ctx.fl;if(F.b&&F.a){const d1=tdiff(F.b,F.a),d2=tdiff(g,F.a);if(d1>.02&&d2<d1*.4)ctx.flicks.push({t:(fi-1)/FPS,d:d1});}F.a=F.b;F.b=g;}
     if(png){const b=await new Promise(r=>frame.toBlob(r,'image/png'));pngQ.push(save(`${base}-png/${String(fi).padStart(5,'0')}.png`,b));if(pngQ.length>8)await pngQ.shift();}
     await enc.add(frame,fi);fi++;}
   // 시작 화면 → 구간들을 차례로

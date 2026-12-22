@@ -8,6 +8,7 @@
   - 목소리 파일은 그대로(0dB), 배경음은 --bed-db만큼 줄여서(기본 −18dB: −13.8 LUFS 곡이면 약 −32 LUFS — 나레이션이 거의 내내 흐르는 다큐라 덕킹한 크기로 고정)
   - 대사는 기록된 길이(dur)가 파일보다 짧으면 거기서 자른다(앞부분만 쓰는 줄).
   - 효과음(kind sfx)은 captures/<세계>/sfx/<종류>.wav가 있으면 넣는다(tools/ae-prep.py --sfx로 그려 둔 것, −6dB. 연달아 나오는 voice-mumble은 둘째를 낮은 목소리로).
+  - 소리는 그림 길이에 정확히 맞춘다(모자라면 무음으로 채움 — 구간을 이어 붙여도 밀리지 않게). 배경음은 구간 처음·끝에서 --fade초(기본 1) 동안 키우고 줄인다.
   - --bed-from 초: 배경음을 그 시각부터(앞은 비움). --waves 초: 처음부터 그 시각까지 조용한 파도 소리(잡음으로 만든 것 — 오프닝 모래사장).
   - 결과: 같은 폴더 <대본>-<화면비>.preview.mp4 (세로 --h 화소, H.264 + AAC). captures/는 공개 저장소에 올리지 않는다.
 """
@@ -17,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
 
 def main():
-    a = sys.argv[1:]; opt = {'--bed': 'assets/audio/moon-bgm.mp3', '--loop': '14.44,87.04', '--bed-db': '-18', '--h': '720', '--bed-from': '0', '--waves': '0'}; files = []
+    a = sys.argv[1:]; opt = {'--bed': 'assets/audio/moon-bgm.mp3', '--loop': '14.44,87.04', '--bed-db': '-18', '--h': '720', '--bed-from': '0', '--waves': '0', '--fade': '1'}; files = []
     i = 0
     while i < len(a):
         if a[i] in opt: opt[a[i]] = a[i + 1]; i += 2
@@ -35,8 +36,10 @@ def main():
         if bed and not os.path.isfile(bed): bed = None
         if bed:
             la, lb = [float(v) for v in opt['--loop'].split(',')]
-            cmd += ['-i', bed, '-stream_loop', '-1', '-ss', str(la), '-t', str(lb - la), '-i', bed]      # 처음(0~끝) + 되풀이 구간 되풀이
-            fc.append('[1:a]atrim=0:%s,asetpts=N/SR/TB[b0];[2:a]asetpts=N/SR/TB[b1];[b0][b1]concat=n=2:v=0:a=1,atrim=0:%s,volume=%sdB,afade=t=in:d=1.5,adelay=%d:all=1,afade=t=out:st=%s:d=2[bed]' % (lb, max(1, dur - bf), opt['--bed-db'], int(bf * 1000), max(0, dur - 2)))
+            sr = int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=sample_rate', '-of', 'csv=p=0', bed], capture_output=True, text=True).stdout.strip() or 44100)
+            cmd += ['-i', bed, '-i', bed]      # 처음(0~되풀이 끝) + 되풀이 구간을 끝없이(aloop — 2026-12-22: 예전 -stream_loop + -t는 한 번만 돌아 긴 구간 끝에서 배경음이 끊겼다)
+            fd = float(opt['--fade'])
+            fc.append('[1:a]atrim=0:%s,asetpts=N/SR/TB[b0];[2:a]atrim=%s:%s,asetpts=N/SR/TB,aloop=loop=-1:size=%d[b1];[b0][b1]concat=n=2:v=0:a=1,atrim=0:%s,volume=%sdB,afade=t=in:d=%s,adelay=%d:all=1,afade=t=out:st=%s:d=%s[bed]' % (lb, la, lb, int((lb - la) * sr), max(1, dur - bf), opt['--bed-db'], fd, int(bf * 1000), max(0, dur - fd), fd))
             mix.append('[bed]'); n = 3
         if wv > 0:      # 파도 소리: 갈색 잡음을 낮게 걸러 약 8초 주기로 밀려왔다 빠지게
             cmd += ['-f', 'lavfi', '-t', str(wv + 1.5), '-i', 'anoisesrc=color=brown:amplitude=0.5:sample_rate=44100']
@@ -52,9 +55,9 @@ def main():
             if not os.path.isfile(f): continue
             low = q['id'] == 'voice-mumble' and q['t'] - last.get(q['id'], -99) < 4; last[q['id']] = q['t']
             cmd += ['-i', f]; fc.append('[%d:a]%svolume=-6dB,adelay=%d:all=1[s%d]' % (n, 'asetrate=48000*0.62,aresample=48000,' if low else '', int(round(q['t'] * 1000)), ns)); mix.append('[s%d]' % ns); n += 1; ns += 1
-        fc.append('%samix=inputs=%d:normalize=0:duration=longest,atrim=0:%s[a]' % (''.join(mix), len(mix), dur))
+        fc.append('%samix=inputs=%d:normalize=0:duration=longest,apad,atrim=0:%s,aresample=48000[a]' % (''.join(mix), len(mix), dur))
         fc.append('[0:v]scale=-2:%s[v]' % opt['--h'])
-        cmd += ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out]
+        cmd += ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-t', str(dur), '-movflags', '+faststart', out]
         subprocess.run(cmd, check=True)
         print('미리보기:', os.path.relpath(out, ROOT), '· 길이 %.1f초 · 목소리 %d줄 · 배경음 %s' % (dur, len(voices), opt['--bed'] if bed else '없음'))
 
