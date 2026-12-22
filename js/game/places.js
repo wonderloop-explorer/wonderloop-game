@@ -1,8 +1,8 @@
 /* 원더룹 — 탐험 지도(장소 고르기) (시리즈 공통, 2026-11-26 — 구조 변경 v2 ④)
    시작 화면 '장소 고르기' · 옷 고르기(탐험 준비)의 '모험 지도' · 게임 중 메뉴 '탐험 지도'가 모두 이 화면 하나를 쓴다(game/front가 연다).
    세계 설정 map[{name, zone, planet, rest, last}] + travel.map.bodies(행성 색·고리)로 장소 카드를 그린다 — HTML만(3D 그리기 0).
-   잠금(placeState): 첫 장소(map[0])는 늘 열림 · 가운데 장소들은 첫 장소를 끝낸 뒤(flags 'clear:<첫 구역>') 모두 열림 ·
-     마지막 장소(map[].last — 목성)는 다른 장소를 모두 다녀와야 열림(다녀옴 = 'visit:<구역>' 또는 'clear:<구역>') — 그 전에는 구름에 가려진 모습 + "다른 행성을 모두 다녀오면 열려요".
+   잠금(placeState): 첫 장소(map[0])는 늘 열림 · 가운데 장소는 바로 앞 장소를 끝내면(flags 'clear:<앞 구역>') 하나씩 순서대로 열림(2026-12-22 — 예전: 첫 장소만 끝내면 모두 열림) ·
+     마지막 장소(map[].last — 목성)는 다른 장소를 모두 다녀오고 바로 앞 장소를 끝내야 열림(다녀옴 = 'visit:<구역>' 또는 'clear:<구역>') — 그 전에는 구름에 가려진 모습 + "다른 행성을 모두 다녀오면 열려요".
    장소마다 발견 카드 수(세계 finds 가운데 where가 그 장소 이름인 것 — n/m).
    열린 장소를 누르면 o.onGo(구역 id) — 지금 있는 장소면 그냥 닫힘. 맨 아래 '처음부터'는 한 번 더 묻고 o.onReset().
    팝업 공통 틀(game/popup): .wl-pop > .wl-pop-card > .wl-pop-body + .wl-pop-foot, 바깥을 누르거나 Esc로 닫힘. */
@@ -51,11 +51,11 @@ const visited=(F,z)=>!!z&&!!(F['visit:'+z]||F['clear:'+z]);
 /* 마지막 장소(목성)까지 다녀왔는지 — 다 마친 기록 */
 /* 전체 완료(2026-11-29 — 한곳): 세계 설정 finalZone을 끝냈는지(flags 'done:<세계>' — 그 구역을 끝내는 순간 game/index가 켬, 예전 저장은 'clear:<finalZone>'로도 인정). F에는 모은 것까지 합친 값(state shown())을 준다 */
 export function allDone(W,F){if(!W||!W.finalZone)return false;return !!(F['done:'+W.id]||F['clear:'+W.finalZone]);}
-export function placeState(W,F,curZone,openAll){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],first=M[0]&&M[0].zone,FD=(W&&W.finds)||[];
+export function placeState(W,F,curZone,openAll){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],FD=(W&&W.finds)||[];
   const mids=M.filter(m=>!m.last);
-  return M.map((m,i)=>{const b=B.find(x=>x.id===m.planet)||{},zone=m.zone||b.zone||null,here=zone===curZone,been=here||visited(F,zone);let open=true,why='';
-    if(m.last){open=mids.every(q=>q.zone===curZone||visited(F,q.zone));if(!open)why='다른 행성을 모두 다녀오면 열려요';}
-    else if(i>0){open=!!F['clear:'+first]||been;if(!open)why=M[0].name+'을 먼저 둘러보면 열려요';}
+  return M.map((m,i)=>{const b=B.find(x=>x.id===m.planet)||{},zone=m.zone||b.zone||null,here=zone===curZone,been=here||visited(F,zone),prev=M[i-1],after=i===0||!!F['clear:'+prev.zone];let open=true,why='';
+    if(m.last){open=been||(after&&mids.every(q=>visited(F,q.zone)));if(!open)why='다른 행성을 모두 다녀오면 열려요';}
+    else if(i>0){open=after||been;if(!open)why=prev.name+((prev.name.charCodeAt(prev.name.length-1)-0xAC00)%28?'을':'를')+' 먼저 둘러보면 열려요';}
     if(openAll&&zone){open=true;why='';} /* 개발용 스위치(js/config.js DEV_OPEN_ALL): 잠금 없이 모두 열림 */
     if(!zone){open=false;why=why||'준비 중이에요';}
     const fs=FD.filter(f=>f.where===m.name);
