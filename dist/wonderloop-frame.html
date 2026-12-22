@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<script id="wl-buildcheck">window.WL_SINGLE="2834bb0946";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
+<script id="wl-buildcheck">window.WL_SINGLE="4141c32cdd";if(/^https?:/.test(location.protocol))fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=j["wonderloop-frame.html"];if(v&&v!==window.WL_SINGLE){const u=new URL(location.href);if(u.searchParams.get('_b')!==v){u.searchParams.set('_b',v);location.replace(u);}}}).catch(()=>{});</script>
 <!-- 원더룹 — 시리즈 공통 틀 (개미굴 설정)
-     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 9e4279b, 버전 a204a5e6e3, 2026-12-22)
+     한 파일 빌드: node tools/build-single.js basecamp (원본 저장소 wonderloop-game, 커밋 a7955a4, 버전 4b965fa2d0, 2026-12-22)
      서버 없이 이 파일을 더블클릭하면 열린다. 구조: 맨 끝 시작 스크립트가 아래 text/x-wl-module 칸(원본 경로별 모듈, 코드는 원본 그대로)을
      이어 붙여 실행하고, WL_FILES(data URI)로 그림·목록을 돌려준다. 자세한 것은 시작 스크립트 주석. -->
 <meta charset="utf-8">
@@ -348,8 +348,8 @@ body.wl-world .bar .hint:not(#stats),body:not(.wl-devhead) .bar .hint:not(#stats
 
 
 <script>/* 스테이지 설정 (tools/build-single.js) */
-window.WL_V="a204a5e6e3";
-window.WL_BUILD={"commit":"9e4279b","date":"2026-12-22","stage":"basecamp"};
+window.WL_V="4b965fa2d0";
+window.WL_BUILD={"commit":"a7955a4","date":"2026-12-22","stage":"basecamp"};
 window.WL_START_ZONE="basecamp";
 window.WL_REMOTE="https://wonderloop-explorer.github.io/wonderloop-game/"; /* 소리 파일을 받아 올 공개 주소 */
 </script>
@@ -2519,14 +2519,14 @@ start();
 /* ===== 원본: js/config.js ===== */
 /* 원더룹 — 설정 한곳 (2026-11-27)
    DEV_OPEN_ALL: 개발하는 동안 행성을 하나씩 살펴보기 편하게 — true면 시작 화면에 '장소 고르기'가 늘 보이고 모든 장소(목성 포함)를 잠금 없이 바로 골라 갈 수 있다.
-     정식 공개 전에 false로 바꾸면 '처음 하는 사람' 규칙(js/game/front.js openTitle·showPlaces, js/game/places.js placeState):
+     false(2026-12-22부터 — 공개)면 '처음 하는 사람' 규칙(js/game/front.js openTitle·showPlaces, js/game/places.js placeState):
        · 기록 없음: [시작하기] [조작법] — 달부터 순서대로
        · 하다 만 기록: [이어서 하기] [처음부터] [조작법] — 처음부터는 한 번 더 물음
        · 마지막 장소(목성)까지 다녀옴: [이어서 하기] [장소 고르기] [처음부터] [조작법]
        · 탐험 준비(옷 고르기)의 '모험 지도'·게임 중 메뉴 '탐험 지도'는 다 마치기 전엔 보기만, 지도의 잠금 안내("다른 행성을 모두 다녀오면 열려요")도 이때만 나온다.
    기록 초기화: 주소 끝에 ?reset(또는 &reset)을 붙여 열면 이 브라우저에 저장된 원더룹 기록(진행·가방·발견·옷·설정 — 이름이 'wl-'로 시작하는 것 모두)을 지우고
      reset을 뗀 주소로 다시 연다 → '처음 하는 사람' 상태. (유튜브 녹화 전에 쓴다. 기기마다 따로 해야 한다.) 설명 docs/dev-switch.md */
-const SWITCH=true; /* ← 이 값 하나: 개발 중 true, 정식 공개 전에 false */
+const SWITCH=false; /* ← 이 값 하나: 개발 중 true, 공개 false (2026-12-22 공개로 바꿈 — 개발·확인할 때는 주소에 &devopen=1) */
 /* 확인용: 주소에 ?devopen=0(또는 1)을 붙이면 이 값을 그 페이지에서만 바꿔 본다(스위치를 끈 모습을 미리 볼 때) */
 /* 자유 탐방 모드(2026-11-29 — '다시 찾은 탐방': 끝낸 행성을 미션 없이 둘러보기, 글자 말풍선만·길 안내 없음)는 평소 숨김 — 주소에 &revisit=1을 붙였을 때만.
    평소 '장소 고르기'는 그 행성을 처음 온 것처럼 처음부터 다시 플레이한다(game/state startReplay). 구역은 window.WL_REVISIT를 본다 */
@@ -5652,8 +5652,8 @@ export {active,cameraTick,enter,exit,initPhoto,render,saveShot,shift,shoot,snap,
 /* 원더룹 — 탐험 지도(장소 고르기) (시리즈 공통, 2026-11-26 — 구조 변경 v2 ④)
    시작 화면 '장소 고르기' · 옷 고르기(탐험 준비)의 '모험 지도' · 게임 중 메뉴 '탐험 지도'가 모두 이 화면 하나를 쓴다(game/front가 연다).
    세계 설정 map[{name, zone, planet, rest, last}] + travel.map.bodies(행성 색·고리)로 장소 카드를 그린다 — HTML만(3D 그리기 0).
-   잠금(placeState): 첫 장소(map[0])는 늘 열림 · 가운데 장소들은 첫 장소를 끝낸 뒤(flags 'clear:<첫 구역>') 모두 열림 ·
-     마지막 장소(map[].last — 목성)는 다른 장소를 모두 다녀와야 열림(다녀옴 = 'visit:<구역>' 또는 'clear:<구역>') — 그 전에는 구름에 가려진 모습 + "다른 행성을 모두 다녀오면 열려요".
+   잠금(placeState): 첫 장소(map[0])는 늘 열림 · 가운데 장소는 바로 앞 장소를 끝내면(flags 'clear:<앞 구역>') 하나씩 순서대로 열림(2026-12-22 — 예전: 첫 장소만 끝내면 모두 열림) ·
+     마지막 장소(map[].last — 목성)는 다른 장소를 모두 다녀오고 바로 앞 장소를 끝내야 열림(다녀옴 = 'visit:<구역>' 또는 'clear:<구역>') — 그 전에는 구름에 가려진 모습 + "다른 행성을 모두 다녀오면 열려요".
    장소마다 발견 카드 수(세계 finds 가운데 where가 그 장소 이름인 것 — n/m).
    열린 장소를 누르면 o.onGo(구역 id) — 지금 있는 장소면 그냥 닫힘. 맨 아래 '처음부터'는 한 번 더 묻고 o.onReset().
    팝업 공통 틀(game/popup): .wl-pop > .wl-pop-card > .wl-pop-body + .wl-pop-foot, 바깥을 누르거나 Esc로 닫힘. */
@@ -5702,11 +5702,11 @@ const visited=(F,z)=>!!z&&!!(F['visit:'+z]||F['clear:'+z]);
 /* 마지막 장소(목성)까지 다녀왔는지 — 다 마친 기록 */
 /* 전체 완료(2026-11-29 — 한곳): 세계 설정 finalZone을 끝냈는지(flags 'done:<세계>' — 그 구역을 끝내는 순간 game/index가 켬, 예전 저장은 'clear:<finalZone>'로도 인정). F에는 모은 것까지 합친 값(state shown())을 준다 */
 export function allDone(W,F){if(!W||!W.finalZone)return false;return !!(F['done:'+W.id]||F['clear:'+W.finalZone]);}
-export function placeState(W,F,curZone,openAll){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],first=M[0]&&M[0].zone,FD=(W&&W.finds)||[];
+export function placeState(W,F,curZone,openAll){const M=(W&&W.map)||[],B=(W&&W.travel&&W.travel.map&&W.travel.map.bodies)||[],FD=(W&&W.finds)||[];
   const mids=M.filter(m=>!m.last);
-  return M.map((m,i)=>{const b=B.find(x=>x.id===m.planet)||{},zone=m.zone||b.zone||null,here=zone===curZone,been=here||visited(F,zone);let open=true,why='';
-    if(m.last){open=mids.every(q=>q.zone===curZone||visited(F,q.zone));if(!open)why='다른 행성을 모두 다녀오면 열려요';}
-    else if(i>0){open=!!F['clear:'+first]||been;if(!open)why=M[0].name+'을 먼저 둘러보면 열려요';}
+  return M.map((m,i)=>{const b=B.find(x=>x.id===m.planet)||{},zone=m.zone||b.zone||null,here=zone===curZone,been=here||visited(F,zone),prev=M[i-1],after=i===0||!!F['clear:'+prev.zone];let open=true,why='';
+    if(m.last){open=been||(after&&mids.every(q=>visited(F,q.zone)));if(!open)why='다른 행성을 모두 다녀오면 열려요';}
+    else if(i>0){open=after||been;if(!open)why=prev.name+((prev.name.charCodeAt(prev.name.length-1)-0xAC00)%28?'을':'를')+' 먼저 둘러보면 열려요';}
     if(openAll&&zone){open=true;why='';} /* 개발용 스위치(js/config.js DEV_OPEN_ALL): 잠금 없이 모두 열림 */
     if(!zone){open=false;why=why||'준비 중이에요';}
     const fs=FD.filter(f=>f.where===m.name);
